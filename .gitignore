@@ -1,0 +1,55 @@
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Local secrets and editor files
+.env
+.env.*
+!.env.example
+.DS_Store
+.idea/
+.vscode/
+
+# ImageNet/raw or processed data and archives (keep data outside this repository)
+data/*
+!data/indices/
+data/indices/*
+!data/indices/README.md
+!data/indices/*.json
+!data/indices/*.csv
+!data/indices/*.txt
+datasets/
+ILSVRC*/
+imagenet*/
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.7z
+*.npy
+*.npz
+*.h5
+*.hdf5
+*.lmdb/
+
+# Model weights and local training artifacts (store checkpoints in cloud storage)
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.tfevents.*
+*.log
+wandb/
+mlruns/
+
+# Local OS/editor swap files
+*.swp
+*.swo
+*~

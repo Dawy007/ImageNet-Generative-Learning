@@ -1,0 +1,19 @@
+# Milestone 2 starter template; use the selected Milestone 1 VAE and fixed data splits.
+seed: 473
+vae_checkpoint_id: PENDING
+class_conditional_method: PENDING  # Conditional VAE or class-specific latent distribution.
+
+quality_metrics:
+  implementation: PENDING  # Name and keep one FID/KID implementation throughout.
+  reference_split: train
+  generated_images_per_model: 10000
+  fid_kid_seed: 473
+
+synthetic_training:
+  ratios_per_real_labeled_image: [0.0, 0.25, 0.5, 1.0]
+  label_fractions: [0.10, 1.0]
+  repeat_seeds: [473, 474, 475]
+
+output:
+  run_record_dir: results/runs
+  checkpoint_dir: /content/drive/MyDrive/imagenet-representation-learning/checkpoints

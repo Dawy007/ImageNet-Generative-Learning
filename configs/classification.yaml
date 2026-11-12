@@ -1,0 +1,28 @@
+# Shared rules for fair image-classifier comparisons; set the step budget before trials.
+seed: 473
+data_config: configs/dataset.yaml
+num_classes: 10
+input_channels: 3
+image_size: 64
+
+training:
+  max_steps: null  # Choose once and keep the maximum fixed across image classifiers.
+  batch_size: 128
+  optimizer: adamw
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  early_stopping_patience: null  # Define and apply the same VAL rule to every image model.
+  augmentation: PENDING  # Specify once; keep identical across required comparisons.
+  num_workers: 2
+  checkpoint_every_steps: 500
+  device: auto
+
+label_efficiency:
+  fraction: 0.10
+  subset_seed: 473
+  subset_index_file: data/indices/train_labeled_10_percent.npy
+  repeat_seeds: [473, 474, 475]
+
+output:
+  run_record_dir: results/runs
+  checkpoint_dir: /content/drive/MyDrive/imagenet-representation-learning/checkpoints

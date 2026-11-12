@@ -1,0 +1,28 @@
+# Initial experiment template only; choose and justify defaults with the team.
+run_name: vae_baseline
+seed: 473
+data_config: configs/dataset.yaml
+
+model:
+  input_channels: 3
+  image_size: 64
+  latent_dim: 128  # Starting point to evaluate, not an assignment-mandated value.
+
+objective:
+  reconstruction_likelihood: PENDING  # State likelihood and explain loss scaling.
+  beta: 1.0
+  kl_warmup: false
+  kl_warmup_steps: 0
+
+training:
+  epochs: null  # Set one epoch budget shared by all required VAE comparisons.
+  batch_size: 128
+  optimizer: adam
+  learning_rate: 0.001
+  num_workers: 2
+  checkpoint_every_steps: 500
+  device: auto
+
+output:
+  run_record_dir: results/runs
+  checkpoint_dir: /content/drive/MyDrive/imagenet-representation-learning/checkpoints

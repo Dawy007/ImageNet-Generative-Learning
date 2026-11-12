@@ -1,0 +1,14 @@
+# Starter dependencies; pin the resolved environment before reporting final results.
+torch
+torchvision
+numpy
+pandas
+matplotlib
+scikit-learn
+pillow
+tqdm
+pyyaml
+scipy
+seaborn
+umap-learn
+pytest

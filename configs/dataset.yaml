@@ -1,0 +1,41 @@
+# Fill the class entries from the team's assignment card. Do not guess class IDs.
+assignment_card_status: pending
+class_count: 10
+classes:
+  - {name: PENDING, wordnet_id: PENDING, assigned_label: null}
+  - {name: PENDING, wordnet_id: PENDING, assigned_label: null}
+  - {name: PENDING, wordnet_id: PENDING, assigned_label: null}
+  - {name: PENDING, wordnet_id: PENDING, assigned_label: null}
+  - {name: PENDING, wordnet_id: PENDING, assigned_label: null}
+  - {name: PENDING, wordnet_id: PENDING, assigned_label: null}
+  - {name: PENDING, wordnet_id: PENDING, assigned_label: null}
+  - {name: PENDING, wordnet_id: PENDING, assigned_label: null}
+  - {name: PENDING, wordnet_id: PENDING, assigned_label: null}
+  - {name: PENDING, wordnet_id: PENDING, assigned_label: null}
+
+source:
+  kind: PENDING  # imagenet, kaggle_mirror, or huggingface
+  raw_root: /path/to/raw/imagenet
+
+preprocessing:
+  output_height: 64
+  output_width: 64
+  color_mode: RGB
+  grayscale_conversion: convert_to_rgb
+  cmyk_conversion: convert_to_rgb
+  resize_crop_method: resize_shorter_then_center_crop  # Confirm and document before building data.
+  interpolation: lanczos
+  reject_policy: record_reason_and_skip
+
+splits:
+  seed: 473  # Keep fixed and record it with the generated index files.
+  validation_fraction: 0.10
+  validation_stratified: true
+  test_source: official_ilsvrc2012_validation
+  official_test_images_per_class: 50
+  index_directory: data/indices
+  index_format: json
+
+artifacts:
+  processed_array: imagenet10_64_rgb.npy  # Store in Drive; copy to the Colab VM before training.
+  manifest: results/tables/dataset_manifest.csv
