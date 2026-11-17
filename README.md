@@ -29,8 +29,20 @@ report/                  Milestone reports (PDF)
 
 - **Classes:** use the ten ImageNet-1k (ILSVRC-2012) classes on the team's assignment card. Record each class name, WordNet ID, and assigned label number in `configs/dataset.yaml`. Do not substitute classes from another source.
 - **Source and access:** obtain ILSVRC-2012 from ImageNet, its Kaggle mirror, or the Hugging Face `ILSVRC/imagenet-1k` dataset. Accept and follow the ImageNet terms of access (non-commercial research and education). Never redistribute source images.
+- **Class-specific Hugging Face links:** the following links were provided for the team's ten classes. Check each dataset card and follow the original ImageNet terms before downloading or using its images; a Hugging Face link by itself does not change those terms.
+  - [Acorn squash](https://huggingface.co/datasets/mlnomad/imnet1k_acorn_squash)
+  - [Stone wall](https://huggingface.co/datasets/mlnomad/imnet1k_stone_wall)
+  - [Pop bottle / soda bottle](https://huggingface.co/datasets/mlnomad/imnet1k_pop_bottle_soda_bottle)
+  - [Eft](https://huggingface.co/datasets/mlnomad/imnet1k_eft)
+  - [Forklift](https://huggingface.co/datasets/mlnomad/imnet1k_forklift)
+  - [Clog / geta / patten / sabot](https://huggingface.co/datasets/mlnomad/imnet1k_clog_geta_patten_sabot)
+  - [Greater Swiss Mountain dog](https://huggingface.co/datasets/mlnomad/imnet1k_Greater_Swiss_Mountain_dog)
+  - [Miniature pinscher](https://huggingface.co/datasets/mlnomad/imnet1k_miniature_pinscher)
+  - [Slug](https://huggingface.co/datasets/mlnomad/imnet1k_slug)
+  - [King snake / kingsnake](https://huggingface.co/datasets/mlnomad/imnet1k_king_snake_kingsnake)
+  Confirm that the downloaded splits match this project protocol; TEST must still use the official ILSVRC-2012 validation images and labels described below.
 - **Subset:** keep only the assigned classes and produce deterministic 64 x 64 RGB images. Document the resize/crop and interpolation choices. Convert grayscale and CMYK images to RGB, and record any rejected or converted files. The eventual subset-building script must reproduce the same output from the raw data.
-- **Storage and loading:** the full source is too large for a Colab session. Build the small subset where the source data is available, store the processed subset as a single array file in Google Drive, copy it to the Colab VM for each session, and load it into memory. Avoid thousands of individual reads from Drive.
+- **Storage and loading:** keep downloaded source images outside the Git repository. Build the small subset where the source data is available, store the processed subset as a single array file in Google Drive, copy it to the Colab VM for each session, and load it into memory. Avoid thousands of individual reads from Drive.
 - **TRAIN and VAL:** use up to 1,300 available training images per class. Make one fixed-seed, class-stratified 10% VAL split from those images; the remainder is TRAIN. Save split membership as index files and keep those same splits for both milestones.
 - **TEST:** use the 50 official ILSVRC-2012 validation images per class (500 total for the team's classes) and the official validation ground-truth labels. Save their indices. Use TEST only for the final evaluation of each selected model; do not use TEST results, or anything generated from TEST, to choose settings or make project decisions.
 - Fit preprocessing statistics and models on TRAIN. Use VAL for choices, early stopping, and comparisons. Keep VAL labels available as specified by the assignment.
@@ -134,9 +146,10 @@ After the private GitHub repository has been created and this scaffold pushed:
    ```
 
    Each member should use their own token and set the repository's Git author name/email to the identity they report to the teaching team before committing. Keep the token out of notebook outputs and never print it.
-5. Mount Google Drive in the notebook and create a project folder for data, checkpoints, and run artifacts. Grant access only when Colab displays the Drive authorization prompt. Keep the processed ImageNet subset and checkpoints in this Drive folder, not in GitHub.
-6. Copy the single processed subset array from Drive to the Colab VM, load it into memory, and write checkpoints/run outputs back to Drive at regular intervals. Colab VMs are temporary and may disconnect.
-7. Make and review code changes in the private repository, commit them using your own account and consistent author identity, and push them to GitHub. Keep notebooks in `notebooks/` if they are project deliverables; avoid committing outputs that contain ImageNet images or private data.
+5. Keep the downloaded class images on your laptop outside the repository, for example `~/datasets/imagenet10/raw/` (Windows: `C:\Users\YOUR_NAME\datasets\imagenet10\raw\`). Point `source.raw_root` in your local `configs/dataset.yaml` at that folder when building the subset there, but do not commit a machine-specific path. Do not put image files under Git-tracked source folders.
+6. Mount Google Drive in the notebook and create a durable project folder such as `MyDrive/imagenet-representation-learning/` with `data/raw/`, `data/processed/`, `checkpoints/`, and `runs/` subfolders. If you want to prepare the subset in Colab, put the downloaded class files in `data/raw/`; keep the processed array (for example, `data/processed/imagenet10_64_rgb.npy`), checkpoints, and run artifacts in Drive. Keep split-index files in the repository's `data/indices/` folder as documented there; you can also copy them to Drive as a backup. Grant access only when Colab displays the Drive authorization prompt. Keep image arrays and checkpoints out of GitHub.
+7. Clone the repository in Colab under `/content/imagenet-representation-learning/`. For preprocessing in Colab, copy the needed raw files from Drive to a temporary runtime folder under `/content/data/raw/` first; for training, copy the processed array to `/content/data/processed/imagenet10_64_rgb.npy` and load it from there. Write checkpoints and run outputs back to Drive regularly. The `/content/` runtime is temporary and may be cleared when Colab disconnects; do not use it as the only copy of data or results. Avoid thousands of individual reads from Drive.
+8. Make and review code changes in the private repository, commit them using your own account and consistent author identity, and push them to GitHub. Keep notebooks in `notebooks/` if they are project deliverables; avoid committing outputs that contain ImageNet images or private data.
 
 Google's Colab FAQ describes loading notebooks from GitHub and notes that free runtimes may terminate without warning. The official Colab I/O notebook documents mounting Drive. These are separate roles: GitHub stores project code; Drive stores data and resumable outputs; Colab provides temporary compute.
 
