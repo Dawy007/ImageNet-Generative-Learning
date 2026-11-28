@@ -14,9 +14,12 @@ replace a prediction after seeing results; append a correction if needed.
 
 ## Label efficiency
 
-- Date:
-- Member:
-- Prediction and reason:
+- Date: 2026-11-28
+- Member: Ahmed
+- Prediction and reason: At 10% of the labels, the fine-tuned VAE encoder will
+  reach higher VAL macro-F1 than the supervised baseline trained from random
+  weights. The VAE saw all ~11,700 TRAIN images during pretraining, while the
+  baseline sees only ~1,170 labelled images and is likely to overfit them.
 
 ## Advanced classifiers
 
