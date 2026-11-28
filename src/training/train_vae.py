@@ -42,9 +42,9 @@ def _flatten_config(cfg: dict) -> dict:
     model, objective = cfg["model"], cfg["objective"]
     training, output = cfg["training"], cfg["output"]
     reconstruction_likelihood = objective.get("reconstruction_likelihood", "gaussian")
-    if reconstruction_likelihood not in {"gaussian", "laplace"}:
+    if reconstruction_likelihood not in {"gaussian", "laplace", "mse"}:
         raise ValueError(
-            "objective.reconstruction_likelihood must be 'gaussian' or 'laplace'"
+            "objective.reconstruction_likelihood must be 'gaussian', 'laplace', or 'mse'"
         )
     if training.get("optimizer", "adam").lower() != "adam":
         raise ValueError("the current VAE trainer implements the Adam optimizer")
@@ -105,10 +105,11 @@ def train(
     model = VAE(settings["latent_dim"]).to(chosen_device)
     optimizer = torch.optim.Adam(model.parameters(), lr=settings["lr"])
     checkpoint_path = Path(settings["ckpt_dir"]) / f"{settings['run_name']}_last.pt"
-    run_kind = (
-        "vae" if settings["reconstruction_likelihood"] == "gaussian"
-        else "vae_laplace_experiment"
-    )
+    run_kind = {
+        "gaussian": "vae",
+        "laplace": "vae_laplace_experiment",
+        "mse": "vae_mse_experiment",
+    }[settings["reconstruction_likelihood"]]
     record = RunRecord(settings["runs_dir"], settings["run_name"], config=cfg,
                        seed=settings["seed"], kind=run_kind)
 
@@ -285,7 +286,7 @@ def main() -> None:
     parser.add_argument("--latent-dim", "--latent_dim", dest="latent_dim", type=int)
     parser.add_argument("--beta", type=float)
     parser.add_argument(
-        "--reconstruction-likelihood", choices=("gaussian", "laplace")
+        "--reconstruction-likelihood", choices=("gaussian", "laplace", "mse")
     )
     parser.add_argument("--laplace-scale", type=float)
     parser.add_argument("--kl-warmup", "--kl_warmup", dest="kl_warmup",

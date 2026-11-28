@@ -1,11 +1,14 @@
 """Convolutional VAE for 64x64 RGB images in [0, 1], written from scratch.
 
 Loss (state this in the report):
-  Likelihood  p(x|z) = N(x_hat, sigma2 * I)  ->  recon = SUM_pixels (x - x_hat)^2 / (2*sigma2)
+  Gaussian likelihood -> recon = SUM_pixels (x - x_hat)^2 / (2*sigma2)
+  Laplace likelihood  -> recon = SUM_pixels |x - x_hat| / laplace_scale
+  MSE objective       -> recon = SUM_pixels (x - x_hat)^2
   KL          KL(q(z|x) || N(0, I)) summed over latent dimensions
   Both terms are SUMMED per image (never averaged over pixels) and only the batch is
   averaged. Averaging over pixels would silently multiply beta by 12,288 and collapse
-  the posterior. With beta = 1 the loss is the negative ELBO (up to a constant).
+  the posterior. The Gaussian and Laplace objectives are negative ELBOs up to constants
+  at beta=1; the MSE objective is a squared-error objective plus KL.
 sigma2 plays the role of an inverse weight on reconstruction: smaller sigma2 means
 sharper reconstructions and a weaker effective KL.
 """
@@ -96,9 +99,11 @@ def vae_loss(
         if laplace_scale <= 0:
             raise ValueError("laplace_scale must be positive")
         recon = (x_hat - x).abs().sum(dim=(1, 2, 3)) / laplace_scale
+    elif reconstruction_likelihood == "mse":
+        recon = (x_hat - x).pow(2).sum(dim=(1, 2, 3))
     else:
         raise ValueError(
-            "reconstruction_likelihood must be 'gaussian' or 'laplace'"
+            "reconstruction_likelihood must be 'gaussian', 'laplace', or 'mse'"
         )
     kl = kl_per_dim(mu, logvar).sum(dim=1)
     total = recon + beta * kl

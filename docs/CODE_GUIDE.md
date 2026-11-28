@@ -180,9 +180,10 @@ Implements the convolutional variational autoencoder and its loss.
 - `kl_per_dim(mu, logvar)`: computes each latent dimension's KL divergence
   from a unit Gaussian.
 - `vae_loss(x_hat, x, mu, logvar, beta, sigma2, reconstruction_likelihood, laplace_scale)`:
-  sums Gaussian squared error or optional Laplace absolute error over pixels
-  and KL over latent dimensions for each image, then averages over the batch.
-  Gaussian remains the default; Laplace is a separate sharpness experiment.
+  sums Gaussian squared error, Laplace absolute error, or raw squared error
+  (`mse`) over pixels and KL over latent dimensions for each image, then
+  averages over the batch. Gaussian remains the default; the other objectives
+  are selectable experiments.
 - `beta_at_step(step, beta, warmup, warmup_steps)`: returns constant beta or
   the linear warm-up value at the given step.
 
@@ -243,6 +244,26 @@ validates on VAL, and writes metrics and curves.
   configuration, checks that the required VAE pre-study prediction is filled,
   and starts training. `--no-live-plot` disables the live graph window while
   preserving CSV history output.
+
+### `src/training/run_vae_grid.py`
+
+Runs a Cartesian product of reconstruction objectives, latent dimensions, and
+beta values by invoking the normal VAE trainer once per unique combination.
+The defaults are 3 methods (`gaussian`, `laplace`, `mse`), 4 latent dimensions
+(`32,64,128,256`), and 4 beta values (`0.25,0.5,1,4`), for 48 sequential runs.
+It asks for confirmation because the sweep can take a long time. Each run has
+its own checkpoint and JSON record; rerunning the same grid resumes compatible
+checkpoints and rejects records whose principal configuration no longer
+matches. At completion it writes a CSV containing the validation pixel MSE,
+reconstruction term, KL, beta=1 objective, active-unit count, and run time.
+
+- `METHODS`: accepted reconstruction objectives.
+- `_parse_latent_dims`, `_parse_betas`, `_parse_methods`: validate the
+  comma-separated grid axes.
+- `_beta_slug` and `_run_id`: create stable, filesystem-friendly run names.
+- `_write_comparison`: combines finished run records into the comparison CSV.
+- `main()`: loads the VAE config, applies local path overrides, confirms and
+  runs every combination, and writes the comparison table.
 
 ### `src/training/train_classifiers.py`
 
@@ -513,10 +534,10 @@ Controls the default VAE training run.
 - `model.input_channels`, `image_size`, and `latent_dim`: input shape and size
   of the VAE's latent representation.
 - `objective.reconstruction_likelihood`: `gaussian` by default; `laplace` is
-  also implemented. `sigma2` is the Gaussian observation variance, `beta`
-  weights the KL term, `kl_warmup` toggles its schedule, and
+  and `mse` are also implemented. `sigma2` is the Gaussian observation
+  variance, `beta` weights the KL term, `kl_warmup` toggles its schedule, and
   `kl_warmup_steps` is the warm-up duration. `laplace_scale` is used when the
-  Laplace likelihood is selected.
+  Laplace objective is selected.
 - `training.epochs` or `training.max_steps`: sets the total training budget;
   choose one rather than both. `batch_size`, `optimizer`,
   `learning_rate`, and `device` control optimization and compute placement.

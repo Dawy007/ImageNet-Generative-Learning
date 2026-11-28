@@ -13,7 +13,7 @@ not Git.
 - Raw-folder and Hugging Face dataset builders, deterministic RGB
   preprocessing, fixed stratified TRAIN/VAL splits, a fixed 10%-label subset,
   and TEST indexing.
-- A convolutional 64 x 64 RGB VAE with Gaussian and optional Laplace
+- A convolutional 64 x 64 RGB VAE with Gaussian, Laplace, and summed-MSE
   reconstruction losses, validation metrics, resumable checkpoints, run
   records and curves.
 - Classifier models/training, a TEST-use gate and Milestone 1 table/figure
@@ -258,6 +258,33 @@ python -m src.training.train_vae --config configs/vae.yaml --beta 0.25 --run-nam
 python -m src.training.train_vae --config configs/vae.yaml --beta 4 --run-name vae_z128_b4_wu0
 python -m src.training.train_vae --config configs/vae.yaml --beta 1 --kl-warmup true --run-name vae_z128_b1_wu1
 ```
+
+For a local Cartesian sweep of four latent dimensions, four beta values, and
+Gaussian, Laplace, and summed-MSE reconstruction objectives (48 runs total),
+use the grid runner instead of launching each command manually. It asks for
+confirmation before starting, uses the same seed and training budget from the
+config for every run, saves separate checkpoints/records, and writes a CSV
+comparison when all runs finish:
+
+```bash
+python -m src.training.run_vae_grid \
+  --config configs/vae.yaml \
+  --data "$DATASET_ROOT/imagenet10_64_rgb.npz" \
+  --runs-dir results/local_vae/runs \
+  --checkpoints-dir results/local_vae/checkpoints
+```
+
+The defaults are latent sizes `32,64,128,256` and betas `0.25,0.5,1,4`;
+override them with `--latent-dims` and `--betas` if needed. The output table is
+`results/local_vae/runs/grid_comparison.csv`. To continue an interrupted sweep,
+run the same command with the same settings. Use a new `--run-prefix` if
+changing the training budget or other run settings. Compare `val_mse_per_pixel`
+across objectives as the common reconstruction metric; reconstruction and
+beta=1 objective values use method-specific scales. The MSE option sums
+squared pixel errors (rather than averaging them); it is not a true
+probabilistic likelihood, so interpret its objective value accordingly. The
+VAE training script also requires the VAE prediction fields in
+`docs/predictions.md` to be completed before it will start.
 
 Then complete and commit the label-efficiency prediction and run the
 classifier comparison and analysis:

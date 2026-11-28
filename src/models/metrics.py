@@ -53,9 +53,11 @@ def evaluate_vae(
         if laplace_scale <= 0:
             raise ValueError("laplace_scale must be positive")
         recon = absolute_error / n / laplace_scale
+    elif reconstruction_likelihood == "mse":
+        recon = sse / n
     else:
         raise ValueError(
-            "reconstruction_likelihood must be 'gaussian' or 'laplace'"
+            "reconstruction_likelihood must be 'gaussian', 'laplace', or 'mse'"
         )
     kl = kl_dim.sum().item()
     active = int((mu_all.var(dim=0, unbiased=False) > ACTIVE_THRESHOLD).sum().item())

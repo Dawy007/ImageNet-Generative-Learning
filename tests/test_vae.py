@@ -59,6 +59,17 @@ def test_laplace_loss_sums_absolute_error_over_pixels():
     assert kl.item() == 0.0
 
 
+def test_mse_loss_sums_squared_error_over_pixels():
+    x = torch.zeros(2, 3, 64, 64)
+    x_hat = torch.full_like(x, 0.1)
+    mu = logvar = torch.zeros(2, 8)
+    _, recon, kl = vae_loss(
+        x_hat, x, mu, logvar, beta=1.0, reconstruction_likelihood="mse",
+    )
+    assert recon.item() == pytest.approx(0.01 * 12288, rel=1e-4)
+    assert kl.item() == 0.0
+
+
 def test_beta_warmup_schedule():
     assert beta_at_step(0, 4.0, False, 100) == 4.0
     assert beta_at_step(0, 4.0, True, 100) == 0.0
@@ -106,6 +117,23 @@ def test_laplace_evaluation_reports_laplace_reconstruction_term():
         reconstruction_likelihood="laplace", laplace_scale=0.5,
     )
     assert metrics["recon"] == pytest.approx(0.25 * 12288 / 0.5)
+    assert metrics["neg_elbo"] == pytest.approx(metrics["recon"] + metrics["kl"])
+
+
+def test_mse_evaluation_reports_sum_squared_error_and_pixel_mse():
+    class Constant(torch.nn.Module):
+        def encode(self, x):
+            return torch.zeros(x.shape[0], 2), torch.zeros(x.shape[0], 2)
+        reparameterize = staticmethod(VAE.reparameterize)
+        def decode(self, z):
+            return torch.full((z.shape[0], 3, 64, 64), 0.25, device=z.device)
+
+    metrics = evaluate_vae(
+        Constant(), torch.zeros(2, 3, 64, 64), sigma2=0.1,
+        reconstruction_likelihood="mse",
+    )
+    assert metrics["recon"] == pytest.approx(0.25**2 * 12288)
+    assert metrics["mse_per_pixel"] == pytest.approx(0.25**2)
     assert metrics["neg_elbo"] == pytest.approx(metrics["recon"] + metrics["kl"])
 
 
