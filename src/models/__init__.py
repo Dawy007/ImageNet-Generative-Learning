@@ -1,1 +1,1 @@
-"""Model definitions (not implemented in the initial scaffold)."""
+"""Model definitions and metrics for the project experiments."""

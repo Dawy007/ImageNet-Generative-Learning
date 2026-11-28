@@ -1,1 +1,1 @@
-"""Metrics and checkpoint evaluation code (not implemented yet)."""
+"""Evaluation helpers for validation and final test results."""

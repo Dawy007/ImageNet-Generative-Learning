@@ -1,0 +1,501 @@
+local_label,class_name,repo_id,split,row_index
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,0
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,1
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,2
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,3
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,4
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,5
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,6
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,7
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,8
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,9
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,10
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,11
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,12
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,13
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,14
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,15
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,16
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,17
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,18
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,19
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,20
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,21
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,22
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,23
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,24
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,25
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,26
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,27
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,28
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,29
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,30
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,31
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,32
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,33
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,34
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,35
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,36
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,37
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,38
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,39
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,40
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,41
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,42
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,43
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,44
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,45
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,46
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,47
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,48
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,validation,49
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,0
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,1
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,2
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,3
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,4
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,5
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,6
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,7
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,8
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,9
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,10
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,11
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,12
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,13
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,14
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,15
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,16
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,17
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,18
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,19
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,20
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,21
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,22
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,23
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,24
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,25
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,26
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,27
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,28
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,29
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,30
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,31
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,32
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,33
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,34
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,35
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,36
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,37
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,38
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,39
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,40
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,41
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,42
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,43
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,44
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,45
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,46
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,47
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,48
+1,Stone wall,mlnomad/imnet1k_stone_wall,validation,49
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,0
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,1
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,2
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,3
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,4
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,5
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,6
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,7
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,8
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,9
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,10
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,11
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,12
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,13
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,14
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,15
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,16
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,17
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,18
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,19
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,20
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,21
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,22
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,23
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,24
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,25
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,26
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,27
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,28
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,29
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,30
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,31
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,32
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,33
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,34
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,35
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,36
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,37
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,38
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,39
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,40
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,41
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,42
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,43
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,44
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,45
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,46
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,47
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,48
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,validation,49
+3,Eft,mlnomad/imnet1k_eft,validation,0
+3,Eft,mlnomad/imnet1k_eft,validation,1
+3,Eft,mlnomad/imnet1k_eft,validation,2
+3,Eft,mlnomad/imnet1k_eft,validation,3
+3,Eft,mlnomad/imnet1k_eft,validation,4
+3,Eft,mlnomad/imnet1k_eft,validation,5
+3,Eft,mlnomad/imnet1k_eft,validation,6
+3,Eft,mlnomad/imnet1k_eft,validation,7
+3,Eft,mlnomad/imnet1k_eft,validation,8
+3,Eft,mlnomad/imnet1k_eft,validation,9
+3,Eft,mlnomad/imnet1k_eft,validation,10
+3,Eft,mlnomad/imnet1k_eft,validation,11
+3,Eft,mlnomad/imnet1k_eft,validation,12
+3,Eft,mlnomad/imnet1k_eft,validation,13
+3,Eft,mlnomad/imnet1k_eft,validation,14
+3,Eft,mlnomad/imnet1k_eft,validation,15
+3,Eft,mlnomad/imnet1k_eft,validation,16
+3,Eft,mlnomad/imnet1k_eft,validation,17
+3,Eft,mlnomad/imnet1k_eft,validation,18
+3,Eft,mlnomad/imnet1k_eft,validation,19
+3,Eft,mlnomad/imnet1k_eft,validation,20
+3,Eft,mlnomad/imnet1k_eft,validation,21
+3,Eft,mlnomad/imnet1k_eft,validation,22
+3,Eft,mlnomad/imnet1k_eft,validation,23
+3,Eft,mlnomad/imnet1k_eft,validation,24
+3,Eft,mlnomad/imnet1k_eft,validation,25
+3,Eft,mlnomad/imnet1k_eft,validation,26
+3,Eft,mlnomad/imnet1k_eft,validation,27
+3,Eft,mlnomad/imnet1k_eft,validation,28
+3,Eft,mlnomad/imnet1k_eft,validation,29
+3,Eft,mlnomad/imnet1k_eft,validation,30
+3,Eft,mlnomad/imnet1k_eft,validation,31
+3,Eft,mlnomad/imnet1k_eft,validation,32
+3,Eft,mlnomad/imnet1k_eft,validation,33
+3,Eft,mlnomad/imnet1k_eft,validation,34
+3,Eft,mlnomad/imnet1k_eft,validation,35
+3,Eft,mlnomad/imnet1k_eft,validation,36
+3,Eft,mlnomad/imnet1k_eft,validation,37
+3,Eft,mlnomad/imnet1k_eft,validation,38
+3,Eft,mlnomad/imnet1k_eft,validation,39
+3,Eft,mlnomad/imnet1k_eft,validation,40
+3,Eft,mlnomad/imnet1k_eft,validation,41
+3,Eft,mlnomad/imnet1k_eft,validation,42
+3,Eft,mlnomad/imnet1k_eft,validation,43
+3,Eft,mlnomad/imnet1k_eft,validation,44
+3,Eft,mlnomad/imnet1k_eft,validation,45
+3,Eft,mlnomad/imnet1k_eft,validation,46
+3,Eft,mlnomad/imnet1k_eft,validation,47
+3,Eft,mlnomad/imnet1k_eft,validation,48
+3,Eft,mlnomad/imnet1k_eft,validation,49
+4,Forklift,mlnomad/imnet1k_forklift,validation,0
+4,Forklift,mlnomad/imnet1k_forklift,validation,1
+4,Forklift,mlnomad/imnet1k_forklift,validation,2
+4,Forklift,mlnomad/imnet1k_forklift,validation,3
+4,Forklift,mlnomad/imnet1k_forklift,validation,4
+4,Forklift,mlnomad/imnet1k_forklift,validation,5
+4,Forklift,mlnomad/imnet1k_forklift,validation,6
+4,Forklift,mlnomad/imnet1k_forklift,validation,7
+4,Forklift,mlnomad/imnet1k_forklift,validation,8
+4,Forklift,mlnomad/imnet1k_forklift,validation,9
+4,Forklift,mlnomad/imnet1k_forklift,validation,10
+4,Forklift,mlnomad/imnet1k_forklift,validation,11
+4,Forklift,mlnomad/imnet1k_forklift,validation,12
+4,Forklift,mlnomad/imnet1k_forklift,validation,13
+4,Forklift,mlnomad/imnet1k_forklift,validation,14
+4,Forklift,mlnomad/imnet1k_forklift,validation,15
+4,Forklift,mlnomad/imnet1k_forklift,validation,16
+4,Forklift,mlnomad/imnet1k_forklift,validation,17
+4,Forklift,mlnomad/imnet1k_forklift,validation,18
+4,Forklift,mlnomad/imnet1k_forklift,validation,19
+4,Forklift,mlnomad/imnet1k_forklift,validation,20
+4,Forklift,mlnomad/imnet1k_forklift,validation,21
+4,Forklift,mlnomad/imnet1k_forklift,validation,22
+4,Forklift,mlnomad/imnet1k_forklift,validation,23
+4,Forklift,mlnomad/imnet1k_forklift,validation,24
+4,Forklift,mlnomad/imnet1k_forklift,validation,25
+4,Forklift,mlnomad/imnet1k_forklift,validation,26
+4,Forklift,mlnomad/imnet1k_forklift,validation,27
+4,Forklift,mlnomad/imnet1k_forklift,validation,28
+4,Forklift,mlnomad/imnet1k_forklift,validation,29
+4,Forklift,mlnomad/imnet1k_forklift,validation,30
+4,Forklift,mlnomad/imnet1k_forklift,validation,31
+4,Forklift,mlnomad/imnet1k_forklift,validation,32
+4,Forklift,mlnomad/imnet1k_forklift,validation,33
+4,Forklift,mlnomad/imnet1k_forklift,validation,34
+4,Forklift,mlnomad/imnet1k_forklift,validation,35
+4,Forklift,mlnomad/imnet1k_forklift,validation,36
+4,Forklift,mlnomad/imnet1k_forklift,validation,37
+4,Forklift,mlnomad/imnet1k_forklift,validation,38
+4,Forklift,mlnomad/imnet1k_forklift,validation,39
+4,Forklift,mlnomad/imnet1k_forklift,validation,40
+4,Forklift,mlnomad/imnet1k_forklift,validation,41
+4,Forklift,mlnomad/imnet1k_forklift,validation,42
+4,Forklift,mlnomad/imnet1k_forklift,validation,43
+4,Forklift,mlnomad/imnet1k_forklift,validation,44
+4,Forklift,mlnomad/imnet1k_forklift,validation,45
+4,Forklift,mlnomad/imnet1k_forklift,validation,46
+4,Forklift,mlnomad/imnet1k_forklift,validation,47
+4,Forklift,mlnomad/imnet1k_forklift,validation,48
+4,Forklift,mlnomad/imnet1k_forklift,validation,49
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,0
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,1
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,2
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,3
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,4
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,5
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,6
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,7
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,8
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,9
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,10
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,11
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,12
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,13
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,14
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,15
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,16
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,17
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,18
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,19
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,20
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,21
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,22
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,23
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,24
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,25
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,26
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,27
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,28
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,29
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,30
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,31
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,32
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,33
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,34
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,35
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,36
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,37
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,38
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,39
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,40
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,41
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,42
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,43
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,44
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,45
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,46
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,47
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,48
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,validation,49
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,0
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,1
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,2
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,3
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,4
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,5
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,6
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,7
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,8
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,9
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,10
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,11
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,12
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,13
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,14
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,15
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,16
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,17
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,18
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,19
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,20
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,21
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,22
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,23
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,24
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,25
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,26
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,27
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,28
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,29
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,30
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,31
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,32
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,33
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,34
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,35
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,36
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,37
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,38
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,39
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,40
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,41
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,42
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,43
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,44
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,45
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,46
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,47
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,48
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,validation,49
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,0
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,1
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,2
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,3
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,4
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,5
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,6
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,7
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,8
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,9
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,10
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,11
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,12
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,13
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,14
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,15
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,16
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,17
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,18
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,19
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,20
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,21
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,22
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,23
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,24
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,25
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,26
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,27
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,28
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,29
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,30
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,31
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,32
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,33
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,34
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,35
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,36
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,37
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,38
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,39
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,40
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,41
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,42
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,43
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,44
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,45
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,46
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,47
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,48
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,validation,49
+8,Slug,mlnomad/imnet1k_slug,validation,0
+8,Slug,mlnomad/imnet1k_slug,validation,1
+8,Slug,mlnomad/imnet1k_slug,validation,2
+8,Slug,mlnomad/imnet1k_slug,validation,3
+8,Slug,mlnomad/imnet1k_slug,validation,4
+8,Slug,mlnomad/imnet1k_slug,validation,5
+8,Slug,mlnomad/imnet1k_slug,validation,6
+8,Slug,mlnomad/imnet1k_slug,validation,7
+8,Slug,mlnomad/imnet1k_slug,validation,8
+8,Slug,mlnomad/imnet1k_slug,validation,9
+8,Slug,mlnomad/imnet1k_slug,validation,10
+8,Slug,mlnomad/imnet1k_slug,validation,11
+8,Slug,mlnomad/imnet1k_slug,validation,12
+8,Slug,mlnomad/imnet1k_slug,validation,13
+8,Slug,mlnomad/imnet1k_slug,validation,14
+8,Slug,mlnomad/imnet1k_slug,validation,15
+8,Slug,mlnomad/imnet1k_slug,validation,16
+8,Slug,mlnomad/imnet1k_slug,validation,17
+8,Slug,mlnomad/imnet1k_slug,validation,18
+8,Slug,mlnomad/imnet1k_slug,validation,19
+8,Slug,mlnomad/imnet1k_slug,validation,20
+8,Slug,mlnomad/imnet1k_slug,validation,21
+8,Slug,mlnomad/imnet1k_slug,validation,22
+8,Slug,mlnomad/imnet1k_slug,validation,23
+8,Slug,mlnomad/imnet1k_slug,validation,24
+8,Slug,mlnomad/imnet1k_slug,validation,25
+8,Slug,mlnomad/imnet1k_slug,validation,26
+8,Slug,mlnomad/imnet1k_slug,validation,27
+8,Slug,mlnomad/imnet1k_slug,validation,28
+8,Slug,mlnomad/imnet1k_slug,validation,29
+8,Slug,mlnomad/imnet1k_slug,validation,30
+8,Slug,mlnomad/imnet1k_slug,validation,31
+8,Slug,mlnomad/imnet1k_slug,validation,32
+8,Slug,mlnomad/imnet1k_slug,validation,33
+8,Slug,mlnomad/imnet1k_slug,validation,34
+8,Slug,mlnomad/imnet1k_slug,validation,35
+8,Slug,mlnomad/imnet1k_slug,validation,36
+8,Slug,mlnomad/imnet1k_slug,validation,37
+8,Slug,mlnomad/imnet1k_slug,validation,38
+8,Slug,mlnomad/imnet1k_slug,validation,39
+8,Slug,mlnomad/imnet1k_slug,validation,40
+8,Slug,mlnomad/imnet1k_slug,validation,41
+8,Slug,mlnomad/imnet1k_slug,validation,42
+8,Slug,mlnomad/imnet1k_slug,validation,43
+8,Slug,mlnomad/imnet1k_slug,validation,44
+8,Slug,mlnomad/imnet1k_slug,validation,45
+8,Slug,mlnomad/imnet1k_slug,validation,46
+8,Slug,mlnomad/imnet1k_slug,validation,47
+8,Slug,mlnomad/imnet1k_slug,validation,48
+8,Slug,mlnomad/imnet1k_slug,validation,49
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,0
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,1
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,2
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,3
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,4
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,5
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,6
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,7
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,8
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,9
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,10
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,11
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,12
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,13
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,14
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,15
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,16
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,17
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,18
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,19
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,20
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,21
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,22
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,23
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,24
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,25
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,26
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,27
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,28
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,29
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,30
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,31
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,32
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,33
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,34
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,35
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,36
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,37
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,38
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,39
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,40
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,41
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,42
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,43
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,44
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,45
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,46
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,47
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,48
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,validation,49

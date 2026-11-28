@@ -20,10 +20,10 @@ __pycache__/
 data/*
 !data/indices/
 data/indices/*
-!data/indices/README.md
 !data/indices/*.json
 !data/indices/*.csv
 !data/indices/*.txt
+!data/indices/*.npy
 datasets/
 ILSVRC*/
 imagenet*/

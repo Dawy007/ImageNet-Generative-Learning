@@ -1,12 +1,16 @@
 # Pre-study predictions
 
-Before each main study, add a dated prediction, the reason for it, and the writing member's name. Commit this entry before running the study. Do not replace a prediction after seeing results; append a correction if needed.
+Before each main study, add a dated prediction, the reason for it, and the
+writing member's name. Commit the entry before running the study. Do not
+replace a prediction after seeing results; append a correction if needed.
 
-## VAE settings
+## VAE settings (six runs)
 
 - Date:
 - Member:
-- Prediction and reason:
+- Prediction:
+- Reason:
+- Selection criterion: minimum VAL negative ELBO (beta=1)
 
 ## Label efficiency
 

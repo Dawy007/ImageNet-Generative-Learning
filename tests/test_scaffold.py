@@ -22,14 +22,14 @@ def test_starter_configs_parse_and_have_required_sections():
         assert required_keys <= config.keys()
 
 
-def test_dataset_config_keeps_assignment_classes_pending():
+def test_dataset_config_records_assignment_classes():
     with (ROOT / "configs" / "dataset.yaml").open(encoding="utf-8") as stream:
         config = yaml.safe_load(stream)
 
-    assert config["assignment_card_status"] == "pending"
+    assert config["assignment_card_status"] == "received"
     assert len(config["classes"]) == 10
-    assert all(item["name"] == "PENDING" for item in config["classes"])
-    assert all(item["wordnet_id"] == "PENDING" for item in config["classes"])
+    assert all(item["name"] != "PENDING" for item in config["classes"])
+    assert all(item["wordnet_id"] != "PENDING" for item in config["classes"])
 
 
 def test_required_project_directories_exist():

@@ -1,1 +1,1 @@
-"""Plotting and image-grid helpers (not implemented yet)."""
+"""Plotting and image-grid helpers for project analyses."""

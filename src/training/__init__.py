@@ -1,1 +1,1 @@
-"""Training and checkpoint-resume code (not implemented yet)."""
+"""Model training loops and checkpoint-resume workflows."""

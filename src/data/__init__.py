@@ -1,1 +1,1 @@
-"""Dataset preparation and loading code (to be implemented after class assignment)."""
+"""ImageNet subset preparation, fixed splits, and in-memory dataset helpers."""

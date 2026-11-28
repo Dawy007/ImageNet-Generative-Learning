@@ -1,21 +1,41 @@
-# Fill the class entries from the team's assignment card. Do not guess class IDs.
-assignment_card_status: pending
+# Class entries recorded from the team's assignment card; do not change their order.
+assignment_card_status: received
 class_count: 10
 classes:
-  - {name: PENDING, wordnet_id: PENDING, assigned_label: null}
-  - {name: PENDING, wordnet_id: PENDING, assigned_label: null}
-  - {name: PENDING, wordnet_id: PENDING, assigned_label: null}
-  - {name: PENDING, wordnet_id: PENDING, assigned_label: null}
-  - {name: PENDING, wordnet_id: PENDING, assigned_label: null}
-  - {name: PENDING, wordnet_id: PENDING, assigned_label: null}
-  - {name: PENDING, wordnet_id: PENDING, assigned_label: null}
-  - {name: PENDING, wordnet_id: PENDING, assigned_label: null}
-  - {name: PENDING, wordnet_id: PENDING, assigned_label: null}
-  - {name: PENDING, wordnet_id: PENDING, assigned_label: null}
+  - {name: Acorn squash, wordnet_id: n07717410, assigned_label: 0}
+  - {name: Stone wall, wordnet_id: n04326547, assigned_label: 1}
+  - {name: Pop bottle / soda bottle, wordnet_id: n03983396, assigned_label: 2}
+  - {name: Eft, wordnet_id: n01631663, assigned_label: 3}
+  - {name: Forklift, wordnet_id: n03384352, assigned_label: 4}
+  - {name: Clog / geta / patten / sabot, wordnet_id: n03047690, assigned_label: 5}
+  - {name: Greater Swiss Mountain dog, wordnet_id: n02107574, assigned_label: 6}
+  - {name: Miniature pinscher, wordnet_id: n02107312, assigned_label: 7}
+  - {name: Slug, wordnet_id: n01945685, assigned_label: 8}
+  - {name: King snake / kingsnake, wordnet_id: n01734418, assigned_label: 9}
 
 source:
-  kind: PENDING  # imagenet, kaggle_mirror, or huggingface
-  raw_root: /path/to/raw/imagenet
+  kind: huggingface
+  raw_root: /path/to/raw/imagenet  # Used only by the raw-folder builder.
+
+# Class-specific Hugging Face repositories listed in docs/README.md. Their list order
+# defines project-local labels 0..9 and matches the recorded assignment card.
+huggingface:
+  revision: main  # Pin repository commit revisions before final reported runs.
+  train_split: train
+  validation_split: validation
+  train_limit_per_class: 1300
+  test_examples_per_class: 50
+  classes:
+    - {name: Acorn squash, repo_id: mlnomad/imnet1k_acorn_squash}
+    - {name: Stone wall, repo_id: mlnomad/imnet1k_stone_wall}
+    - {name: Pop bottle / soda bottle, repo_id: mlnomad/imnet1k_pop_bottle_soda_bottle}
+    - {name: Eft, repo_id: mlnomad/imnet1k_eft}
+    - {name: Forklift, repo_id: mlnomad/imnet1k_forklift}
+    - {name: Clog / geta / patten / sabot, repo_id: mlnomad/imnet1k_clog_geta_patten_sabot}
+    - {name: Greater Swiss Mountain dog, repo_id: mlnomad/imnet1k_Greater_Swiss_Mountain_dog}
+    - {name: Miniature pinscher, repo_id: mlnomad/imnet1k_miniature_pinscher}
+    - {name: Slug, repo_id: mlnomad/imnet1k_slug}
+    - {name: King snake / kingsnake, repo_id: mlnomad/imnet1k_king_snake_kingsnake}
 
 preprocessing:
   output_height: 64
@@ -23,8 +43,8 @@ preprocessing:
   color_mode: RGB
   grayscale_conversion: convert_to_rgb
   cmyk_conversion: convert_to_rgb
-  resize_crop_method: resize_shorter_then_center_crop  # Confirm and document before building data.
-  interpolation: lanczos
+  resize_crop_method: resize_shorter_then_center_crop  # Deterministic; documented in docs/README.md.
+  interpolation: box
   reject_policy: record_reason_and_skip
 
 splits:
@@ -34,8 +54,9 @@ splits:
   test_source: official_ilsvrc2012_validation
   official_test_images_per_class: 50
   index_directory: data/indices
-  index_format: json
+  index_format: npy
 
 artifacts:
-  processed_array: imagenet10_64_rgb.npy  # Store in Drive; copy to the Colab VM before training.
+  processed_array: imagenet10_64_rgb.npz  # Store in Drive; copy to the Colab VM before training.
   manifest: results/tables/dataset_manifest.csv
+  dataset_report: results/tables/dataset_report.json

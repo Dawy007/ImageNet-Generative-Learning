@@ -1,0 +1,1251 @@
+{
+  "converted": [
+    {
+      "local_label": 0,
+      "repo_id": "mlnomad/imnet1k_acorn_squash",
+      "split": "train",
+      "row_index": 84,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 7,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 21,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 58,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 132,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 158,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 174,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 188,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 203,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 260,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 268,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 331,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 339,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 369,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 431,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 445,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 451,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 471,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 503,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 539,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 598,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 600,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 611,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 613,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 619,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 621,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 750,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 799,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 837,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 858,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 897,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 976,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 988,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 1002,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 1010,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 1046,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 1084,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 1094,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 1140,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 1145,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 1155,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 1171,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 1194,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 1250,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 1258,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "train",
+      "row_index": 1287,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "validation",
+      "row_index": 19,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "validation",
+      "row_index": 30,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 1,
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "split": "validation",
+      "row_index": 31,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 2,
+      "repo_id": "mlnomad/imnet1k_pop_bottle_soda_bottle",
+      "split": "train",
+      "row_index": 16,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 2,
+      "repo_id": "mlnomad/imnet1k_pop_bottle_soda_bottle",
+      "split": "train",
+      "row_index": 56,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 2,
+      "repo_id": "mlnomad/imnet1k_pop_bottle_soda_bottle",
+      "split": "train",
+      "row_index": 84,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 2,
+      "repo_id": "mlnomad/imnet1k_pop_bottle_soda_bottle",
+      "split": "train",
+      "row_index": 202,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 2,
+      "repo_id": "mlnomad/imnet1k_pop_bottle_soda_bottle",
+      "split": "train",
+      "row_index": 257,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 2,
+      "repo_id": "mlnomad/imnet1k_pop_bottle_soda_bottle",
+      "split": "train",
+      "row_index": 273,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 2,
+      "repo_id": "mlnomad/imnet1k_pop_bottle_soda_bottle",
+      "split": "train",
+      "row_index": 310,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 2,
+      "repo_id": "mlnomad/imnet1k_pop_bottle_soda_bottle",
+      "split": "train",
+      "row_index": 327,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 2,
+      "repo_id": "mlnomad/imnet1k_pop_bottle_soda_bottle",
+      "split": "train",
+      "row_index": 339,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 2,
+      "repo_id": "mlnomad/imnet1k_pop_bottle_soda_bottle",
+      "split": "train",
+      "row_index": 344,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 2,
+      "repo_id": "mlnomad/imnet1k_pop_bottle_soda_bottle",
+      "split": "train",
+      "row_index": 370,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 2,
+      "repo_id": "mlnomad/imnet1k_pop_bottle_soda_bottle",
+      "split": "train",
+      "row_index": 514,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 2,
+      "repo_id": "mlnomad/imnet1k_pop_bottle_soda_bottle",
+      "split": "train",
+      "row_index": 554,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 2,
+      "repo_id": "mlnomad/imnet1k_pop_bottle_soda_bottle",
+      "split": "train",
+      "row_index": 807,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 2,
+      "repo_id": "mlnomad/imnet1k_pop_bottle_soda_bottle",
+      "split": "train",
+      "row_index": 857,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 2,
+      "repo_id": "mlnomad/imnet1k_pop_bottle_soda_bottle",
+      "split": "train",
+      "row_index": 1048,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 2,
+      "repo_id": "mlnomad/imnet1k_pop_bottle_soda_bottle",
+      "split": "train",
+      "row_index": 1096,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 2,
+      "repo_id": "mlnomad/imnet1k_pop_bottle_soda_bottle",
+      "split": "train",
+      "row_index": 1099,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 2,
+      "repo_id": "mlnomad/imnet1k_pop_bottle_soda_bottle",
+      "split": "train",
+      "row_index": 1112,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 2,
+      "repo_id": "mlnomad/imnet1k_pop_bottle_soda_bottle",
+      "split": "train",
+      "row_index": 1133,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 2,
+      "repo_id": "mlnomad/imnet1k_pop_bottle_soda_bottle",
+      "split": "train",
+      "row_index": 1190,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 2,
+      "repo_id": "mlnomad/imnet1k_pop_bottle_soda_bottle",
+      "split": "train",
+      "row_index": 1229,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 2,
+      "repo_id": "mlnomad/imnet1k_pop_bottle_soda_bottle",
+      "split": "validation",
+      "row_index": 26,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 4,
+      "repo_id": "mlnomad/imnet1k_forklift",
+      "split": "train",
+      "row_index": 20,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 4,
+      "repo_id": "mlnomad/imnet1k_forklift",
+      "split": "train",
+      "row_index": 67,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 4,
+      "repo_id": "mlnomad/imnet1k_forklift",
+      "split": "train",
+      "row_index": 157,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 4,
+      "repo_id": "mlnomad/imnet1k_forklift",
+      "split": "train",
+      "row_index": 186,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 4,
+      "repo_id": "mlnomad/imnet1k_forklift",
+      "split": "train",
+      "row_index": 347,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 4,
+      "repo_id": "mlnomad/imnet1k_forklift",
+      "split": "train",
+      "row_index": 401,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 4,
+      "repo_id": "mlnomad/imnet1k_forklift",
+      "split": "train",
+      "row_index": 587,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 4,
+      "repo_id": "mlnomad/imnet1k_forklift",
+      "split": "train",
+      "row_index": 699,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 4,
+      "repo_id": "mlnomad/imnet1k_forklift",
+      "split": "train",
+      "row_index": 721,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 4,
+      "repo_id": "mlnomad/imnet1k_forklift",
+      "split": "train",
+      "row_index": 854,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 4,
+      "repo_id": "mlnomad/imnet1k_forklift",
+      "split": "train",
+      "row_index": 1068,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 4,
+      "repo_id": "mlnomad/imnet1k_forklift",
+      "split": "train",
+      "row_index": 1075,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 4,
+      "repo_id": "mlnomad/imnet1k_forklift",
+      "split": "train",
+      "row_index": 1120,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 4,
+      "repo_id": "mlnomad/imnet1k_forklift",
+      "split": "train",
+      "row_index": 1204,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 4,
+      "repo_id": "mlnomad/imnet1k_forklift",
+      "split": "train",
+      "row_index": 1219,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 5,
+      "repo_id": "mlnomad/imnet1k_clog_geta_patten_sabot",
+      "split": "train",
+      "row_index": 130,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 5,
+      "repo_id": "mlnomad/imnet1k_clog_geta_patten_sabot",
+      "split": "train",
+      "row_index": 154,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 5,
+      "repo_id": "mlnomad/imnet1k_clog_geta_patten_sabot",
+      "split": "train",
+      "row_index": 183,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 5,
+      "repo_id": "mlnomad/imnet1k_clog_geta_patten_sabot",
+      "split": "train",
+      "row_index": 210,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 5,
+      "repo_id": "mlnomad/imnet1k_clog_geta_patten_sabot",
+      "split": "train",
+      "row_index": 235,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 5,
+      "repo_id": "mlnomad/imnet1k_clog_geta_patten_sabot",
+      "split": "train",
+      "row_index": 386,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 5,
+      "repo_id": "mlnomad/imnet1k_clog_geta_patten_sabot",
+      "split": "train",
+      "row_index": 658,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 5,
+      "repo_id": "mlnomad/imnet1k_clog_geta_patten_sabot",
+      "split": "train",
+      "row_index": 768,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 5,
+      "repo_id": "mlnomad/imnet1k_clog_geta_patten_sabot",
+      "split": "train",
+      "row_index": 810,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 5,
+      "repo_id": "mlnomad/imnet1k_clog_geta_patten_sabot",
+      "split": "train",
+      "row_index": 1060,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 5,
+      "repo_id": "mlnomad/imnet1k_clog_geta_patten_sabot",
+      "split": "train",
+      "row_index": 1075,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 5,
+      "repo_id": "mlnomad/imnet1k_clog_geta_patten_sabot",
+      "split": "train",
+      "row_index": 1186,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 6,
+      "repo_id": "mlnomad/imnet1k_Greater_Swiss_Mountain_dog",
+      "split": "train",
+      "row_index": 364,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 6,
+      "repo_id": "mlnomad/imnet1k_Greater_Swiss_Mountain_dog",
+      "split": "train",
+      "row_index": 526,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 7,
+      "repo_id": "mlnomad/imnet1k_miniature_pinscher",
+      "split": "train",
+      "row_index": 88,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 7,
+      "repo_id": "mlnomad/imnet1k_miniature_pinscher",
+      "split": "train",
+      "row_index": 134,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 7,
+      "repo_id": "mlnomad/imnet1k_miniature_pinscher",
+      "split": "train",
+      "row_index": 210,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 7,
+      "repo_id": "mlnomad/imnet1k_miniature_pinscher",
+      "split": "train",
+      "row_index": 282,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 7,
+      "repo_id": "mlnomad/imnet1k_miniature_pinscher",
+      "split": "train",
+      "row_index": 428,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 7,
+      "repo_id": "mlnomad/imnet1k_miniature_pinscher",
+      "split": "train",
+      "row_index": 499,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 7,
+      "repo_id": "mlnomad/imnet1k_miniature_pinscher",
+      "split": "train",
+      "row_index": 635,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 7,
+      "repo_id": "mlnomad/imnet1k_miniature_pinscher",
+      "split": "train",
+      "row_index": 645,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 7,
+      "repo_id": "mlnomad/imnet1k_miniature_pinscher",
+      "split": "train",
+      "row_index": 670,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 7,
+      "repo_id": "mlnomad/imnet1k_miniature_pinscher",
+      "split": "train",
+      "row_index": 771,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 7,
+      "repo_id": "mlnomad/imnet1k_miniature_pinscher",
+      "split": "train",
+      "row_index": 797,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 7,
+      "repo_id": "mlnomad/imnet1k_miniature_pinscher",
+      "split": "train",
+      "row_index": 823,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 7,
+      "repo_id": "mlnomad/imnet1k_miniature_pinscher",
+      "split": "train",
+      "row_index": 856,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 7,
+      "repo_id": "mlnomad/imnet1k_miniature_pinscher",
+      "split": "train",
+      "row_index": 944,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 7,
+      "repo_id": "mlnomad/imnet1k_miniature_pinscher",
+      "split": "train",
+      "row_index": 1093,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 7,
+      "repo_id": "mlnomad/imnet1k_miniature_pinscher",
+      "split": "train",
+      "row_index": 1167,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 7,
+      "repo_id": "mlnomad/imnet1k_miniature_pinscher",
+      "split": "train",
+      "row_index": 1294,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 8,
+      "repo_id": "mlnomad/imnet1k_slug",
+      "split": "train",
+      "row_index": 14,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 8,
+      "repo_id": "mlnomad/imnet1k_slug",
+      "split": "train",
+      "row_index": 635,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 8,
+      "repo_id": "mlnomad/imnet1k_slug",
+      "split": "train",
+      "row_index": 637,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 8,
+      "repo_id": "mlnomad/imnet1k_slug",
+      "split": "train",
+      "row_index": 713,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 9,
+      "repo_id": "mlnomad/imnet1k_king_snake_kingsnake",
+      "split": "train",
+      "row_index": 185,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 9,
+      "repo_id": "mlnomad/imnet1k_king_snake_kingsnake",
+      "split": "train",
+      "row_index": 782,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 9,
+      "repo_id": "mlnomad/imnet1k_king_snake_kingsnake",
+      "split": "train",
+      "row_index": 942,
+      "from_mode": "L"
+    },
+    {
+      "local_label": 9,
+      "repo_id": "mlnomad/imnet1k_king_snake_kingsnake",
+      "split": "validation",
+      "row_index": 18,
+      "from_mode": "L"
+    }
+  ],
+  "rejected": [],
+  "classes": [
+    {
+      "local_label": 0,
+      "name": "Acorn squash",
+      "repo_id": "mlnomad/imnet1k_acorn_squash",
+      "revision": "main",
+      "source_label_id": 941,
+      "source_label_name": "acorn squash",
+      "source_test_label_id": 941,
+      "source_test_label_name": "acorn squash",
+      "source_train_rows": 1300,
+      "used_train_rows": 1300,
+      "used_test_rows": 50
+    },
+    {
+      "local_label": 1,
+      "name": "Stone wall",
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "revision": "main",
+      "source_label_id": 825,
+      "source_label_name": "stone wall",
+      "source_test_label_id": 825,
+      "source_test_label_name": "stone wall",
+      "source_train_rows": 1300,
+      "used_train_rows": 1300,
+      "used_test_rows": 50
+    },
+    {
+      "local_label": 2,
+      "name": "Pop bottle / soda bottle",
+      "repo_id": "mlnomad/imnet1k_pop_bottle_soda_bottle",
+      "revision": "main",
+      "source_label_id": 737,
+      "source_label_name": "pop bottle, soda bottle",
+      "source_test_label_id": 737,
+      "source_test_label_name": "pop bottle, soda bottle",
+      "source_train_rows": 1300,
+      "used_train_rows": 1300,
+      "used_test_rows": 50
+    },
+    {
+      "local_label": 3,
+      "name": "Eft",
+      "repo_id": "mlnomad/imnet1k_eft",
+      "revision": "main",
+      "source_label_id": 27,
+      "source_label_name": "eft",
+      "source_test_label_id": 27,
+      "source_test_label_name": "eft",
+      "source_train_rows": 1300,
+      "used_train_rows": 1300,
+      "used_test_rows": 50
+    },
+    {
+      "local_label": 4,
+      "name": "Forklift",
+      "repo_id": "mlnomad/imnet1k_forklift",
+      "revision": "main",
+      "source_label_id": 561,
+      "source_label_name": "forklift",
+      "source_test_label_id": 561,
+      "source_test_label_name": "forklift",
+      "source_train_rows": 1300,
+      "used_train_rows": 1300,
+      "used_test_rows": 50
+    },
+    {
+      "local_label": 5,
+      "name": "Clog / geta / patten / sabot",
+      "repo_id": "mlnomad/imnet1k_clog_geta_patten_sabot",
+      "revision": "main",
+      "source_label_id": 502,
+      "source_label_name": "clog, geta, patten, sabot",
+      "source_test_label_id": 502,
+      "source_test_label_name": "clog, geta, patten, sabot",
+      "source_train_rows": 1300,
+      "used_train_rows": 1300,
+      "used_test_rows": 50
+    },
+    {
+      "local_label": 6,
+      "name": "Greater Swiss Mountain dog",
+      "repo_id": "mlnomad/imnet1k_Greater_Swiss_Mountain_dog",
+      "revision": "main",
+      "source_label_id": 238,
+      "source_label_name": "Greater Swiss Mountain dog",
+      "source_test_label_id": 238,
+      "source_test_label_name": "Greater Swiss Mountain dog",
+      "source_train_rows": 1300,
+      "used_train_rows": 1300,
+      "used_test_rows": 50
+    },
+    {
+      "local_label": 7,
+      "name": "Miniature pinscher",
+      "repo_id": "mlnomad/imnet1k_miniature_pinscher",
+      "revision": "main",
+      "source_label_id": 237,
+      "source_label_name": "miniature pinscher",
+      "source_test_label_id": 237,
+      "source_test_label_name": "miniature pinscher",
+      "source_train_rows": 1300,
+      "used_train_rows": 1300,
+      "used_test_rows": 50
+    },
+    {
+      "local_label": 8,
+      "name": "Slug",
+      "repo_id": "mlnomad/imnet1k_slug",
+      "revision": "main",
+      "source_label_id": 114,
+      "source_label_name": "slug",
+      "source_test_label_id": 114,
+      "source_test_label_name": "slug",
+      "source_train_rows": 1300,
+      "used_train_rows": 1300,
+      "used_test_rows": 50
+    },
+    {
+      "local_label": 9,
+      "name": "King snake / kingsnake",
+      "repo_id": "mlnomad/imnet1k_king_snake_kingsnake",
+      "revision": "main",
+      "source_label_id": 56,
+      "source_label_name": "king snake, kingsnake",
+      "source_test_label_id": 56,
+      "source_test_label_name": "king snake, kingsnake",
+      "source_train_rows": 1300,
+      "used_train_rows": 1300,
+      "used_test_rows": 50
+    }
+  ],
+  "test_source": "Hugging Face validation splits; caller confirmed official ILSVRC-2012 provenance",
+  "official_validation_confirmed_by_caller": true,
+  "revision": "main",
+  "seed": 473,
+  "validation_fraction": 0.1,
+  "per_class": [
+    {
+      "local_label": 0,
+      "name": "Acorn squash",
+      "repo_id": "mlnomad/imnet1k_acorn_squash",
+      "train_pool": 1300,
+      "train": 1170,
+      "val": 130,
+      "test": 50
+    },
+    {
+      "local_label": 1,
+      "name": "Stone wall",
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "train_pool": 1300,
+      "train": 1170,
+      "val": 130,
+      "test": 50
+    },
+    {
+      "local_label": 2,
+      "name": "Pop bottle / soda bottle",
+      "repo_id": "mlnomad/imnet1k_pop_bottle_soda_bottle",
+      "train_pool": 1300,
+      "train": 1170,
+      "val": 130,
+      "test": 50
+    },
+    {
+      "local_label": 3,
+      "name": "Eft",
+      "repo_id": "mlnomad/imnet1k_eft",
+      "train_pool": 1300,
+      "train": 1170,
+      "val": 130,
+      "test": 50
+    },
+    {
+      "local_label": 4,
+      "name": "Forklift",
+      "repo_id": "mlnomad/imnet1k_forklift",
+      "train_pool": 1300,
+      "train": 1170,
+      "val": 130,
+      "test": 50
+    },
+    {
+      "local_label": 5,
+      "name": "Clog / geta / patten / sabot",
+      "repo_id": "mlnomad/imnet1k_clog_geta_patten_sabot",
+      "train_pool": 1300,
+      "train": 1170,
+      "val": 130,
+      "test": 50
+    },
+    {
+      "local_label": 6,
+      "name": "Greater Swiss Mountain dog",
+      "repo_id": "mlnomad/imnet1k_Greater_Swiss_Mountain_dog",
+      "train_pool": 1300,
+      "train": 1170,
+      "val": 130,
+      "test": 50
+    },
+    {
+      "local_label": 7,
+      "name": "Miniature pinscher",
+      "repo_id": "mlnomad/imnet1k_miniature_pinscher",
+      "train_pool": 1300,
+      "train": 1170,
+      "val": 130,
+      "test": 50
+    },
+    {
+      "local_label": 8,
+      "name": "Slug",
+      "repo_id": "mlnomad/imnet1k_slug",
+      "train_pool": 1300,
+      "train": 1170,
+      "val": 130,
+      "test": 50
+    },
+    {
+      "local_label": 9,
+      "name": "King snake / kingsnake",
+      "repo_id": "mlnomad/imnet1k_king_snake_kingsnake",
+      "train_pool": 1300,
+      "train": 1170,
+      "val": 130,
+      "test": 50
+    }
+  ],
+  "class_sources": [
+    {
+      "local_label": 0,
+      "name": "Acorn squash",
+      "repo_id": "mlnomad/imnet1k_acorn_squash",
+      "revision": "main",
+      "source_label_id": 941,
+      "source_label_name": "acorn squash",
+      "source_test_label_id": 941,
+      "source_test_label_name": "acorn squash",
+      "source_train_rows": 1300,
+      "used_train_rows": 1300,
+      "used_test_rows": 50
+    },
+    {
+      "local_label": 1,
+      "name": "Stone wall",
+      "repo_id": "mlnomad/imnet1k_stone_wall",
+      "revision": "main",
+      "source_label_id": 825,
+      "source_label_name": "stone wall",
+      "source_test_label_id": 825,
+      "source_test_label_name": "stone wall",
+      "source_train_rows": 1300,
+      "used_train_rows": 1300,
+      "used_test_rows": 50
+    },
+    {
+      "local_label": 2,
+      "name": "Pop bottle / soda bottle",
+      "repo_id": "mlnomad/imnet1k_pop_bottle_soda_bottle",
+      "revision": "main",
+      "source_label_id": 737,
+      "source_label_name": "pop bottle, soda bottle",
+      "source_test_label_id": 737,
+      "source_test_label_name": "pop bottle, soda bottle",
+      "source_train_rows": 1300,
+      "used_train_rows": 1300,
+      "used_test_rows": 50
+    },
+    {
+      "local_label": 3,
+      "name": "Eft",
+      "repo_id": "mlnomad/imnet1k_eft",
+      "revision": "main",
+      "source_label_id": 27,
+      "source_label_name": "eft",
+      "source_test_label_id": 27,
+      "source_test_label_name": "eft",
+      "source_train_rows": 1300,
+      "used_train_rows": 1300,
+      "used_test_rows": 50
+    },
+    {
+      "local_label": 4,
+      "name": "Forklift",
+      "repo_id": "mlnomad/imnet1k_forklift",
+      "revision": "main",
+      "source_label_id": 561,
+      "source_label_name": "forklift",
+      "source_test_label_id": 561,
+      "source_test_label_name": "forklift",
+      "source_train_rows": 1300,
+      "used_train_rows": 1300,
+      "used_test_rows": 50
+    },
+    {
+      "local_label": 5,
+      "name": "Clog / geta / patten / sabot",
+      "repo_id": "mlnomad/imnet1k_clog_geta_patten_sabot",
+      "revision": "main",
+      "source_label_id": 502,
+      "source_label_name": "clog, geta, patten, sabot",
+      "source_test_label_id": 502,
+      "source_test_label_name": "clog, geta, patten, sabot",
+      "source_train_rows": 1300,
+      "used_train_rows": 1300,
+      "used_test_rows": 50
+    },
+    {
+      "local_label": 6,
+      "name": "Greater Swiss Mountain dog",
+      "repo_id": "mlnomad/imnet1k_Greater_Swiss_Mountain_dog",
+      "revision": "main",
+      "source_label_id": 238,
+      "source_label_name": "Greater Swiss Mountain dog",
+      "source_test_label_id": 238,
+      "source_test_label_name": "Greater Swiss Mountain dog",
+      "source_train_rows": 1300,
+      "used_train_rows": 1300,
+      "used_test_rows": 50
+    },
+    {
+      "local_label": 7,
+      "name": "Miniature pinscher",
+      "repo_id": "mlnomad/imnet1k_miniature_pinscher",
+      "revision": "main",
+      "source_label_id": 237,
+      "source_label_name": "miniature pinscher",
+      "source_test_label_id": 237,
+      "source_test_label_name": "miniature pinscher",
+      "source_train_rows": 1300,
+      "used_train_rows": 1300,
+      "used_test_rows": 50
+    },
+    {
+      "local_label": 8,
+      "name": "Slug",
+      "repo_id": "mlnomad/imnet1k_slug",
+      "revision": "main",
+      "source_label_id": 114,
+      "source_label_name": "slug",
+      "source_test_label_id": 114,
+      "source_test_label_name": "slug",
+      "source_train_rows": 1300,
+      "used_train_rows": 1300,
+      "used_test_rows": 50
+    },
+    {
+      "local_label": 9,
+      "name": "King snake / kingsnake",
+      "repo_id": "mlnomad/imnet1k_king_snake_kingsnake",
+      "revision": "main",
+      "source_label_id": 56,
+      "source_label_name": "king snake, kingsnake",
+      "source_test_label_id": 56,
+      "source_test_label_name": "king snake, kingsnake",
+      "source_train_rows": 1300,
+      "used_train_rows": 1300,
+      "used_test_rows": 50
+    }
+  ],
+  "n_converted": 126,
+  "n_rejected": 0,
+  "sha256": "4daabe9fef642cc51af8a2732401a6ec9c52008996601ab0aa0e45f81dd9a244"
+}

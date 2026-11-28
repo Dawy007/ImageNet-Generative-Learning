@@ -12,3 +12,4 @@ scipy
 seaborn
 umap-learn
 pytest
+datasets[vision]

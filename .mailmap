@@ -1,0 +1,6 @@
+# Map every alternative name/email a member commits with to ONE identity,
+# so the contribution table counts each person once.
+# Format:  Proper Name <proper@email>  Other Name <other@email>
+#
+# Member One <member1@example.com> <12345+member1@users.noreply.github.com>
+# Member One <member1@example.com> Member1-Colab <member1@example.com>
