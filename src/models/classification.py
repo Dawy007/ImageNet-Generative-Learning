@@ -81,3 +81,15 @@ def augment_images(images: torch.Tensor) -> torch.Tensor:
     gray = images[:, :1] * 0.299 + images[:, 1:2] * 0.587 + images[:, 2:3] * 0.114
     images = (images - gray) * saturation + gray
     return (images * brightness).clamp_(0.0, 1.0)
+def standardize_features(
+    train_features: torch.Tensor,
+    *other_features: torch.Tensor,
+    eps: float = 1e-6,
+) -> tuple[torch.Tensor, ...]:
+    """Standardize latent features using TRAIN mean and std only (no VAL/TEST leakage)."""
+    mean = train_features.mean(dim=0, keepdim=True)
+    std = train_features.std(dim=0, unbiased=False, keepdim=True).clamp_min(eps)
+    outputs = [(train_features - mean) / std]
+    for features in other_features:
+        outputs.append((features - mean) / std)
+    return tuple(outputs)
