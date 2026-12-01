@@ -1,0 +1,15 @@
+# Autoencoder predictions
+
+Written before training the four runs. Do not change these after seeing results.
+
+## Autoencoder settings
+
+- Date: 2026-12-01
+- Member: Seif Mohamed
+- Prediction and reason:
+  - Run 1 (default, latent size 64): reconstruction error on VAL will be moderate. The rebuilds will be recognisable but blurry, because 64 numbers keep only the main colours and shapes.
+  - Run 2 (smaller latent size, 16): highest error of all four runs. With only 16 numbers the network must throw away most detail.
+  - Run 3 (larger latent size, 256): lowest error of the four. More numbers allow a closer rebuild, but the gain over latent size 64 will be small.
+  - Run 4 (denoising on, latent size 64): slightly higher VAL error than run 1 on clean pictures, because the network trains on noisy inputs. Its rebuilds will be smoother.
+  - Training time: roughly the same for all four runs, because the epochs and batch size stay the same.
+- Selection criterion: lowest reconstruction error on VAL

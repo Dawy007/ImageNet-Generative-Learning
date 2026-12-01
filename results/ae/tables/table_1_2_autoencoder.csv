@@ -1,0 +1,5 @@
+run,what_changed,latent_dim,denoising,epochs,val_mse_per_pixel,training_time_s,peak_gpu_mem_mb,parameters,chosen
+ae_z64,default,64,False,50,0.016778,191.1,741.2,1243203,False
+ae_z16,latent size 16,16,False,50,0.026311,185.1,730.9,456723,False
+ae_z256,latent size 256,256,False,50,0.009810,217.8,776.0,4389123,True
+ae_z64_denoise,denoising on,64,True,50,0.016940,196.0,746.4,1243203,False
