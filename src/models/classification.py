@@ -10,7 +10,7 @@ from src.models.autoencoder import Encoder
 
 
 class LatentProbe(nn.Module):
-    """Linear probe or one-hidden-layer MLP over frozen VAE posterior means."""
+    """Linear probe or one-hidden-layer MLP over frozen autoencoder latent vectors."""
 
     def __init__(self, latent_dim: int, num_classes: int, hidden_dim: int | None = None):
         super().__init__()
@@ -28,7 +28,7 @@ class LatentProbe(nn.Module):
 
 
 class EncoderClassifier(nn.Module):
-    """Classification head over an encoder initialized from a VAE or from scratch."""
+    """Classification head over an encoder initialized from an autoencoder or from scratch."""
 
     def __init__(self, latent_dim: int, num_classes: int, encoder_state: dict | None = None):
         super().__init__()
@@ -80,6 +80,8 @@ def augment_images(images: torch.Tensor) -> torch.Tensor:
     gray = images[:, :1] * 0.299 + images[:, 1:2] * 0.587 + images[:, 2:3] * 0.114
     images = (images - gray) * saturation + gray
     return (images * brightness).clamp_(0.0, 1.0)
+
+
 def standardize_features(
     train_features: torch.Tensor,
     *other_features: torch.Tensor,
