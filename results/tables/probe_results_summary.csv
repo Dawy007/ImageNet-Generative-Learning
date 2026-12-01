@@ -1,0 +1,4 @@
+run_group,model,label_fraction,chosen_setting,val_accuracy,val_accuracy_std,val_macro_f1,val_macro_f1_std,test_accuracy,test_accuracy_std,test_macro_f1,test_macro_f1_std,parameters,training_time_s,inference_ms_per_image,peak_gpu_mem_mb
+linear_probe_100pct,linear_probe,1.0,lr1e-3_wd1e-4,0.376154,,0.36695,,0.32,,0.317368,,2570,20.004,0.439967,713.3
+mlp_probe_100pct,mlp_probe,1.0,h256_lr3e-4,0.438462,,0.433163,,0.382,,0.379699,,68362,18.624,0.247675,714.4
+linear_probe_10pct_3seeds,linear_probe,0.1,lr1e-3_wd1e-4,0.286923,0.007692,0.281033,0.006265,0.266667,0.009238,0.263005,0.00734,2570,5.858,0.380923,692.7
