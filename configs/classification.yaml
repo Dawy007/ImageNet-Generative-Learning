@@ -5,7 +5,7 @@ data_file: /content/data/imagenet10_64_rgb.npz
 num_classes: 10
 input_channels: 3
 image_size: 64
-vae_selection_metric: val_neg_elbo_min
+ae_selection_metric: val_mse_per_pixel_min
 
 training:
   max_steps: 5000  # Choose once and keep the maximum fixed across image classifiers.
