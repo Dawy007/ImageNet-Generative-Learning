@@ -6,7 +6,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torchvision.models import ResNet18_Weights, resnet18
 
-from src.models.vae import Encoder
+from src.models.autoencoder import Encoder
 
 
 class LatentProbe(nn.Module):
@@ -38,8 +38,7 @@ class EncoderClassifier(nn.Module):
         self.head = nn.Linear(latent_dim, num_classes)
 
     def forward(self, images: torch.Tensor) -> torch.Tensor:
-        mu, _ = self.encoder(images)
-        return self.head(mu)
+        return self.head(self.encoder(images))
 
 
 class PretrainedResNet18(nn.Module):

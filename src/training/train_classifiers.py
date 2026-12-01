@@ -25,31 +25,36 @@ from src.models.classification import (
     PretrainedResNet18,
     augment_images,
 )
-from src.models.vae import VAE
+from src.models.autoencoder import Autoencoder
 from src.utils.checkpoint import load_checkpoint, save_checkpoint
 from src.utils.predictions import require_filled_predictions
 from src.utils.run_record import RunRecord, load_all_runs
 from src.utils.test_gate import evaluate_test_once
 
 
-def select_vae_run(run_dir: str) -> dict:
+AE_RUN_DIR = "results/ae/runs"
+AE_CHECKPOINT_DIR = "results/ae/checkpoints"
+
+
+def select_ae_run(run_dir: str = AE_RUN_DIR) -> dict:
+    """The autoencoder chosen in Milestone 1: lowest VAL reconstruction error."""
     runs = [
         run for run in load_all_runs(run_dir)
-        if run.get("kind") == "vae"
+        if run.get("kind") == "autoencoder"
         and run.get("status") == "finished"
-        and "neg_elbo" in run.get("metrics", {})
+        and "val_mse_per_pixel" in run.get("metrics", {})
     ]
     if not runs:
-        raise FileNotFoundError(f"No finished VAE run records with VAL metrics in {run_dir}")
-    return min(runs, key=lambda run: run["metrics"]["neg_elbo"])
+        raise FileNotFoundError(f"No finished autoencoder run records with VAL metrics in {run_dir}")
+    return min(runs, key=lambda run: run["metrics"]["val_mse_per_pixel"])
 
 
-def load_vae(vae_run: dict, checkpoint_dir: str, device: torch.device) -> VAE:
-    latent_dim = int(vae_run["config"]["model"]["latent_dim"])
-    model = VAE(latent_dim).to(device)
-    path = Path(checkpoint_dir) / f"{vae_run['run_id']}_last.pt"
+def load_ae(ae_run: dict, checkpoint_dir: str, device: torch.device) -> Autoencoder:
+    latent_dim = int(ae_run["config"]["model"]["latent_dim"])
+    model = Autoencoder(latent_dim).to(device)
+    path = Path(checkpoint_dir) / f"{ae_run['run_id']}_last.pt"
     if not path.exists():
-        raise FileNotFoundError(f"Selected VAE checkpoint not found: {path}")
+        raise FileNotFoundError(f"Selected autoencoder checkpoint not found: {path}")
     state = torch.load(path, map_location=device, weights_only=False)
     model.load_state_dict(state["model"])
     model.eval()
@@ -57,11 +62,10 @@ def load_vae(vae_run: dict, checkpoint_dir: str, device: torch.device) -> VAE:
 
 
 @torch.no_grad()
-def encode_means(model: VAE, images: torch.Tensor, batch_size: int = 256) -> torch.Tensor:
-    features = []
-    for start in range(0, len(images), batch_size):
-        mu, _ = model.encode(images[start:start + batch_size])
-        features.append(mu)
+def encode_means(model: Autoencoder, images: torch.Tensor, batch_size: int = 256) -> torch.Tensor:
+    """Encode pictures once with the frozen encoder (the latent vector itself)."""
+    features = [model.encode(images[start:start + batch_size])
+                for start in range(0, len(images), batch_size)]
     return torch.cat(features)
 
 
@@ -135,7 +139,7 @@ def run_one(
     device: torch.device,
     latent_dim: int,
     vae_state: dict,
-    vae_model: VAE,
+    vae_model: Autoencoder,
     train_images: torch.Tensor,
     train_labels: torch.Tensor,
     val_images: torch.Tensor,
@@ -401,8 +405,9 @@ def run_experiments(config_path: str, data_path: str, phase: str) -> None:
     )
     data = load_npz(data_path)
     run_dir = cfg["output"]["run_record_dir"]
-    vae_run = select_vae_run(run_dir)
-    vae = load_vae(vae_run, cfg["output"]["checkpoint_dir"], device)
+    ae_run = select_ae_run()
+    print(f"Using autoencoder {ae_run['run_id']} (VAL MSE/pixel {ae_run['metrics']['val_mse_per_pixel']:.5f})")
+    vae = load_ae(ae_run, AE_CHECKPOINT_DIR, device)  # variable name kept: frozen encoder source
     latent_dim = vae.latent_dim
     vae_state = {key: value.detach().clone() for key, value in vae.encoder.state_dict().items()}
 
@@ -443,10 +448,10 @@ def main() -> None:
     parser.add_argument("--data", default="/content/data/imagenet10_64_rgb.npz")
     parser.add_argument("--phase", choices=("all", "full", "label10"), default="all")
     args = parser.parse_args()
-    required_sections = ["VAE settings"]
+    required_sections = ["Autoencoder settings"]
     if args.phase in {"all", "label10"}:
         required_sections.append("Label efficiency")
-    require_filled_predictions("docs/predictions.md", tuple(required_sections))
+    require_filled_predictions("results/predictions.md", tuple(required_sections))
     run_experiments(args.config, args.data, args.phase)
 
 

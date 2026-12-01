@@ -13,3 +13,9 @@ Written before training the four runs. Do not change these after seeing results.
   - Run 4 (denoising on, latent size 64): slightly higher VAL error than run 1 on clean pictures, because the network trains on noisy inputs. Its rebuilds will be smoother.
   - Training time: roughly the same for all four runs, because the epochs and batch size stay the same.
 - Selection criterion: lowest reconstruction error on VAL
+
+## Label efficiency
+
+- Date: 2026-12-01
+- Member: Ahmed
+- Prediction and reason: At 10% of the labels, the fine-tuned autoencoder encoder will reach a higher VAL macro-F1 than the supervised baseline trained from random weights. The autoencoder saw all TRAIN pictures (about 11,700) during pretraining, while the baseline sees only the labelled 10% (about 1,170) and is likely to overfit them.
