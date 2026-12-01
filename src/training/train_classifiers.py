@@ -1,8 +1,8 @@
 """Run the Milestone 1 probes and image-classifier comparisons.
 
-Run after the six VAE settings have completed. The selected VAE is chosen by
-minimum validation negative ELBO (beta=1); TEST metrics are only evaluated once
-per saved model and are protected by the project TEST gate.
+Run after the four plain-autoencoder settings have completed. The selected
+autoencoder is chosen by minimum validation MSE per pixel; TEST metrics are only
+evaluated once per saved model and are protected by the project TEST gate.
 """
 from __future__ import annotations
 
@@ -24,32 +24,38 @@ from src.models.classification import (
     LatentProbe,
     PretrainedResNet18,
     augment_images,
+    standardize_features,
 )
-from src.models.vae import VAE
+from src.models.autoencoder import Autoencoder
 from src.utils.checkpoint import load_checkpoint, save_checkpoint
 from src.utils.predictions import require_filled_predictions
 from src.utils.run_record import RunRecord, load_all_runs
 from src.utils.test_gate import evaluate_test_once
 
 
-def select_vae_run(run_dir: str) -> dict:
+AE_RUN_DIR = "results/ae/runs"
+AE_CHECKPOINT_DIR = "results/ae/checkpoints"
+
+
+def select_ae_run(run_dir: str = AE_RUN_DIR) -> dict:
+    """The autoencoder chosen in Milestone 1: lowest VAL reconstruction error."""
     runs = [
         run for run in load_all_runs(run_dir)
-        if run.get("kind") == "vae"
+        if run.get("kind") == "autoencoder"
         and run.get("status") == "finished"
-        and "neg_elbo" in run.get("metrics", {})
+        and "val_mse_per_pixel" in run.get("metrics", {})
     ]
     if not runs:
-        raise FileNotFoundError(f"No finished VAE run records with VAL metrics in {run_dir}")
-    return min(runs, key=lambda run: run["metrics"]["neg_elbo"])
+        raise FileNotFoundError(f"No finished autoencoder run records with VAL metrics in {run_dir}")
+    return min(runs, key=lambda run: run["metrics"]["val_mse_per_pixel"])
 
 
-def load_vae(vae_run: dict, checkpoint_dir: str, device: torch.device) -> VAE:
-    latent_dim = int(vae_run["config"]["model"]["latent_dim"])
-    model = VAE(latent_dim).to(device)
-    path = Path(checkpoint_dir) / f"{vae_run['run_id']}_last.pt"
+def load_ae(ae_run: dict, checkpoint_dir: str, device: torch.device) -> Autoencoder:
+    latent_dim = int(ae_run["config"]["model"]["latent_dim"])
+    model = Autoencoder(latent_dim).to(device)
+    path = Path(checkpoint_dir) / f"{ae_run['run_id']}_last.pt"
     if not path.exists():
-        raise FileNotFoundError(f"Selected VAE checkpoint not found: {path}")
+        raise FileNotFoundError(f"Selected autoencoder checkpoint not found: {path}")
     state = torch.load(path, map_location=device, weights_only=False)
     model.load_state_dict(state["model"])
     model.eval()
@@ -57,11 +63,10 @@ def load_vae(vae_run: dict, checkpoint_dir: str, device: torch.device) -> VAE:
 
 
 @torch.no_grad()
-def encode_means(model: VAE, images: torch.Tensor, batch_size: int = 256) -> torch.Tensor:
-    features = []
-    for start in range(0, len(images), batch_size):
-        mu, _ = model.encode(images[start:start + batch_size])
-        features.append(mu)
+def encode_means(model: Autoencoder, images: torch.Tensor, batch_size: int = 256) -> torch.Tensor:
+    """Encode pictures once with the frozen encoder (the latent vector itself)."""
+    features = [model.encode(images[start:start + batch_size])
+                for start in range(0, len(images), batch_size)]
     return torch.cat(features)
 
 
@@ -99,11 +104,17 @@ def evaluate(model, images, labels, classes: int, *, features=None, batch_size: 
     return metrics
 
 
-def _make_model(kind: str, latent_dim: int, classes: int, vae_state: dict | None):
+def _make_model(
+    kind: str,
+    latent_dim: int,
+    classes: int,
+    vae_state: dict | None,
+    hidden_dim: int = 128,
+):
     if kind == "linear_probe":
         return LatentProbe(latent_dim, classes)
     if kind == "mlp_probe":
-        return LatentProbe(latent_dim, classes, hidden_dim=128)
+        return LatentProbe(latent_dim, classes, hidden_dim=hidden_dim)
     if kind == "fine_tuned_encoder":
         return EncoderClassifier(latent_dim, classes, encoder_state=vae_state)
     if kind == "supervised_encoder":
@@ -135,7 +146,7 @@ def run_one(
     device: torch.device,
     latent_dim: int,
     vae_state: dict,
-    vae_model: VAE,
+    vae_model: Autoencoder,
     train_images: torch.Tensor,
     train_labels: torch.Tensor,
     val_images: torch.Tensor,
@@ -144,6 +155,8 @@ def run_one(
     test_labels: torch.Tensor,
     train_features: torch.Tensor,
     val_features: torch.Tensor,
+    skip_test: bool = False,
+    hidden_dim: int = 128,
 ) -> dict:
     train_cfg = cfg["training"]
     out_cfg = cfg["output"]
@@ -153,9 +166,12 @@ def run_one(
         train_idx = np.searchsorted(np.asarray(data.train_idx), np.asarray(data.label10_idx))
     else:
         train_idx = np.arange(len(data.train_idx))
+    feature_mean, feature_std = None, None
     if is_probe:
-        x_train = train_features[torch.as_tensor(train_idx, device=device)]
-        x_val = val_features
+        raw_train = train_features[torch.as_tensor(train_idx, device=device)]
+        feature_mean = raw_train.mean(dim=0, keepdim=True)
+        feature_std = raw_train.std(dim=0, unbiased=False, keepdim=True).clamp_min(1e-6)
+        x_train, x_val = standardize_features(raw_train, val_features)
     else:
         x_train = train_images[torch.as_tensor(train_idx, device=device)]
         x_val = val_images
@@ -168,17 +184,20 @@ def run_one(
     record_path = Path(out_cfg["run_record_dir"]) / f"{name}.json"
     if record_path.exists() and json.loads(record_path.read_text(encoding="utf-8")).get("status") == "finished":
         return json.loads(record_path.read_text(encoding="utf-8"))
-    record = RunRecord(out_cfg["run_record_dir"], name, config={
+    run_config = {
         "kind": kind, "seed": seed, "train_fraction": train_fraction,
         "latent_dim": latent_dim, "training": train_cfg,
-    }, seed=seed, kind="classifier")
+    }
+    if kind == "mlp_probe":
+        run_config["hidden_dim"] = hidden_dim
+    record = RunRecord(out_cfg["run_record_dir"], name, config=run_config, seed=seed, kind="classifier")
 
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
     if device.type == "cuda":
         torch.cuda.manual_seed_all(seed)
-    model = _make_model(kind, latent_dim, classes, vae_state).to(device)
+    model = _make_model(kind, latent_dim, classes, vae_state, hidden_dim=hidden_dim).to(device)
     optimizer = torch.optim.AdamW(
         model.parameters(), lr=float(train_cfg["learning_rate"]),
         weight_decay=float(train_cfg["weight_decay"]),
@@ -312,11 +331,28 @@ def run_one(
     model.load_state_dict(best_state["model"])
     val_result = evaluate(model, x_val, x_val_target, classes,
                           features=x_val if is_probe else None)
+    if skip_test:
+        record.update_metrics({
+            "val_accuracy": val_result["accuracy"],
+            "val_macro_f1": val_result["macro_f1"],
+            "best_step": best_step,
+            "parameters": _parameter_count(model),
+            "training_steps": completed_step,
+            "training_time_s": training_time_s,
+            "peak_gpu_mem_mb": record.data["peak_gpu_mem_mb"],
+            "input_size": getattr(model, "input_size", 64),
+        })
+        record.data["history"] = history
+        record.finish("finished")
+        record.data["train_time_s"] = training_time_s
+        _atomic_json(Path(out_cfg["run_record_dir"]) / f"{name}.json", record.data)
+        return record.data
+
     test_id = f"{name}-seed-{seed}"
     test_encoder_seconds = 0.0
     if is_probe:
         encode_start = time.perf_counter()
-        test_feature_values = encode_means(vae_model, test_images)
+        test_feature_values = (encode_means(vae_model, test_images) - feature_mean) / feature_std
         if device.type == "cuda":
             torch.cuda.synchronize(device)
         test_encoder_seconds = time.perf_counter() - encode_start
@@ -392,17 +428,41 @@ def run_one(
     return record.data
 
 
-def run_experiments(config_path: str, data_path: str, phase: str) -> None:
+def run_experiments(
+    config_path: str,
+    data_path: str,
+    phase: str,
+    *,
+    models: list[str] | None = None,
+    runs_dir: str | None = None,
+    checkpoints_dir: str | None = None,
+    ae_runs_dir: str = AE_RUN_DIR,
+    ae_checkpoints_dir: str = AE_CHECKPOINT_DIR,
+    test_eval_file: str | None = None,
+    lr: float | None = None,
+    hidden_dim: int = 128,
+    skip_test: bool = False,
+    run_prefix: str = "",
+) -> None:
     cfg = yaml.safe_load(Path(config_path).read_text(encoding="utf-8"))
+    if runs_dir is not None:
+        cfg["output"]["run_record_dir"] = runs_dir
+    if checkpoints_dir is not None:
+        cfg["output"]["checkpoint_dir"] = checkpoints_dir
+    if test_eval_file is not None:
+        cfg["output"]["test_eval_file"] = test_eval_file
+    if lr is not None:
+        cfg["training"]["learning_rate"] = float(lr)
+
     device_name = cfg["training"].get("device", "auto")
     device = torch.device(
         "cuda" if device_name == "auto" and torch.cuda.is_available()
         else "cpu" if device_name == "auto" else device_name
     )
     data = load_npz(data_path)
-    run_dir = cfg["output"]["run_record_dir"]
-    vae_run = select_vae_run(run_dir)
-    vae = load_vae(vae_run, cfg["output"]["checkpoint_dir"], device)
+    ae_run = select_ae_run(ae_runs_dir)
+    print(f"Using autoencoder {ae_run['run_id']} (VAL MSE/pixel {ae_run['metrics']['val_mse_per_pixel']:.5f})")
+    vae = load_ae(ae_run, ae_checkpoints_dir, device)  # variable name kept: frozen encoder source
     latent_dim = vae.latent_dim
     vae_state = {key: value.detach().clone() for key, value in vae.encoder.state_dict().items()}
 
@@ -415,15 +475,18 @@ def run_experiments(config_path: str, data_path: str, phase: str) -> None:
     train_features = encode_means(vae, x_train)
     val_features = encode_means(vae, x_val)
 
+    allowed = set(models) if models else None
     jobs = []
     if phase in {"all", "full"}:
         for kind in ("linear_probe", "mlp_probe", "fine_tuned_encoder",
                      "supervised_encoder", "pretrained_resnet18"):
-            jobs.append((kind, kind, 100.0, int(cfg["seed"])))
+            if allowed is None or kind in allowed:
+                jobs.append((f"{run_prefix}{kind}", kind, 100.0, int(cfg["seed"])))
     if phase in {"all", "label10"}:
         for kind in ("linear_probe", "fine_tuned_encoder", "supervised_encoder"):
-            for seed in cfg["label_efficiency"]["repeat_seeds"]:
-                jobs.append((f"{kind}_label10_seed{seed}", kind, 10.0, int(seed)))
+            if allowed is None or kind in allowed:
+                for seed in cfg["label_efficiency"]["repeat_seeds"]:
+                    jobs.append((f"{run_prefix}{kind}_label10_seed{seed}", kind, 10.0, int(seed)))
 
     for name, kind, fraction, seed in jobs:
         print(f"Starting {name} ({fraction:g}% labels, seed {seed})")
@@ -434,6 +497,7 @@ def run_experiments(config_path: str, data_path: str, phase: str) -> None:
             train_images=x_train, train_labels=y_train, val_images=x_val,
             val_labels=y_val, test_images=x_test, test_labels=y_test,
             train_features=train_features, val_features=val_features,
+            skip_test=skip_test, hidden_dim=hidden_dim,
         )
 
 
@@ -442,12 +506,36 @@ def main() -> None:
     parser.add_argument("--config", default="configs/classification.yaml")
     parser.add_argument("--data", default="/content/data/imagenet10_64_rgb.npz")
     parser.add_argument("--phase", choices=("all", "full", "label10"), default="all")
+    parser.add_argument("--models", nargs="+", default=None, help="Optional subset of model kinds to run")
+    parser.add_argument("--runs-dir", default=None, help="Override classifier run-record directory")
+    parser.add_argument("--checkpoints-dir", default=None, help="Override classifier checkpoint directory")
+    parser.add_argument("--ae-runs-dir", default=AE_RUN_DIR, help="Directory with autoencoder run JSONs")
+    parser.add_argument("--ae-checkpoints-dir", default=AE_CHECKPOINT_DIR, help="Directory with autoencoder checkpoints")
+    parser.add_argument("--test-eval-file", default=None, help="Override one-time TEST gate log file")
+    parser.add_argument("--lr", type=float, default=None, help="Override learning rate for tuning trials")
+    parser.add_argument("--hidden-dim", type=int, default=128, help="Hidden layer width for mlp_probe")
+    parser.add_argument("--skip-test", action="store_true", help="Evaluate VAL only (for hyperparameter trials)")
+    parser.add_argument("--run-prefix", default="", help="Optional prefix for trial run names")
     args = parser.parse_args()
-    required_sections = ["VAE settings"]
+    required_sections = ["Autoencoder settings"]
     if args.phase in {"all", "label10"}:
         required_sections.append("Label efficiency")
-    require_filled_predictions("docs/predictions.md", tuple(required_sections))
-    run_experiments(args.config, args.data, args.phase)
+    require_filled_predictions("results/predictions.md", tuple(required_sections))
+    run_experiments(
+        args.config,
+        args.data,
+        args.phase,
+        models=args.models,
+        runs_dir=args.runs_dir,
+        checkpoints_dir=args.checkpoints_dir,
+        ae_runs_dir=args.ae_runs_dir,
+        ae_checkpoints_dir=args.ae_checkpoints_dir,
+        test_eval_file=args.test_eval_file,
+        lr=args.lr,
+        hidden_dim=args.hidden_dim,
+        skip_test=args.skip_test,
+        run_prefix=args.run_prefix,
+    )
 
 
 if __name__ == "__main__":
