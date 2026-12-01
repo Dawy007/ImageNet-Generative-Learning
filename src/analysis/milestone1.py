@@ -21,8 +21,8 @@ from sklearn.metrics import ConfusionMatrixDisplay, confusion_matrix
 from sklearn.manifold import TSNE
 
 from src.data.dataset import load_npz, to_tensor
-from src.models.autoencoder import Autoencoder
-from src.training.train_classifiers import encode_means, select_ae_run
+from src.models.vae import VAE
+from src.training.train_classifiers import encode_means, select_vae_run
 from src.utils.run_record import load_all_runs
 
 
@@ -488,16 +488,19 @@ def _confusion_matrix(best: dict | None, classes: list[str], output: Path,
 def build_artifacts(
     data_path: str,
     dataset_config: str,
+    vae_config: str,
     classifier_config: str,
     output_dir: str,
 ) -> None:
     dataset_cfg = _read_yaml(dataset_config)
+    vae_cfg = _read_yaml(vae_config)
     classifier_cfg = _read_yaml(classifier_config)
-    if classifier_cfg.get("ae_selection_metric") != "val_mse_per_pixel_min":
-        raise ValueError("Milestone 1 autoencoder selection must use val_mse_per_pixel_min.")
+    if classifier_cfg.get("vae_selection_metric") != "val_neg_elbo_min":
+        raise ValueError("Milestone 1 VAE selection must use val_neg_elbo_min.")
     output = Path(output_dir)
+    figures = output / "figures"
     (output / "tables").mkdir(parents=True, exist_ok=True)
-    (output / "figures").mkdir(parents=True, exist_ok=True)
+    figures.mkdir(parents=True, exist_ok=True)
     data = load_npz(data_path)
     classes = [item["name"] for item in dataset_cfg["classes"]]
     run_dir = Path(classifier_cfg["output"]["run_record_dir"])
@@ -506,12 +509,26 @@ def build_artifacts(
         Path(dataset_cfg["artifacts"]["manifest"]),
         Path(dataset_cfg["artifacts"]["dataset_report"]),
     )
-    selected = select_ae_run()
+    selected, _ = _vae_table_and_curves(Path(vae_cfg["output"]["run_record_dir"]), output)
     records, best_classifier = _classifier_tables_and_curves(run_dir, output)
+    vae_runs = [
+        run for run in load_all_runs(Path(vae_cfg["output"]["run_record_dir"]))
+        if run.get("kind") == "vae" and run.get("status") == "finished"
+    ]
+    _checkpoint_index(
+        vae_runs, records,
+        Path(vae_cfg["output"]["checkpoint_dir"]),
+        Path(classifier_cfg["output"]["checkpoint_dir"]),
+        output,
+    )
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    _vae_analysis(
+        data, classes, selected, vae_cfg["output"]["checkpoint_dir"], output, device,
+    )
     _confusion_matrix(best_classifier, classes, output, run_dir)
     selection = {
-        "selected_autoencoder": selected["run_id"],
-        "autoencoder_selection_criterion": "lowest reconstruction error (MSE per pixel) on VAL",
+        "selected_vae": selected["run_id"],
+        "vae_selection_criterion": "minimum VAL negative ELBO (beta=1)",
         "best_non_pretrained_classifier": best_classifier["run_id"] if best_classifier else None,
         "classifier_selection_criterion": "maximum VAL macro-F1; pretrained reference excluded",
         "completed_classifier_runs": len(records),
@@ -527,10 +544,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", default="/content/data/imagenet10_64_rgb.npz")
     parser.add_argument("--dataset-config", default="configs/dataset.yaml")
+    parser.add_argument("--vae-config", default="configs/vae.yaml")
     parser.add_argument("--classifier-config", default="configs/classification.yaml")
     parser.add_argument("--output", default="results")
     args = parser.parse_args()
-    build_artifacts(args.data, args.dataset_config, args.classifier_config, args.output)
+    build_artifacts(
+        args.data, args.dataset_config, args.vae_config,
+        args.classifier_config, args.output,
+    )
 
 
 if __name__ == "__main__":
