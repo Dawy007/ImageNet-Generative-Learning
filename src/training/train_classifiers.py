@@ -157,6 +157,7 @@ def run_one(
     val_features: torch.Tensor,
     skip_test: bool = False,
     hidden_dim: int = 128,
+    encoder_lr: float | None = None,
 ) -> dict:
     train_cfg = cfg["training"]
     out_cfg = cfg["output"]
@@ -190,6 +191,8 @@ def run_one(
     }
     if kind == "mlp_probe":
         run_config["hidden_dim"] = hidden_dim
+    if encoder_lr is not None and kind == "fine_tuned_encoder":
+        run_config["encoder_learning_rate"] = float(encoder_lr)
     record = RunRecord(out_cfg["run_record_dir"], name, config=run_config, seed=seed, kind="classifier")
 
     random.seed(seed)
@@ -198,10 +201,21 @@ def run_one(
     if device.type == "cuda":
         torch.cuda.manual_seed_all(seed)
     model = _make_model(kind, latent_dim, classes, vae_state, hidden_dim=hidden_dim).to(device)
-    optimizer = torch.optim.AdamW(
-        model.parameters(), lr=float(train_cfg["learning_rate"]),
-        weight_decay=float(train_cfg["weight_decay"]),
-    )
+    head_lr = float(train_cfg["learning_rate"])
+    if encoder_lr is not None and kind == "fine_tuned_encoder":
+        param_groups = [
+            {"params": model.encoder.parameters(), "lr": float(encoder_lr)},
+            {"params": model.head.parameters(), "lr": head_lr},
+        ]
+        optimizer = torch.optim.AdamW(
+            param_groups,
+            weight_decay=float(train_cfg["weight_decay"]),
+        )
+    else:
+        optimizer = torch.optim.AdamW(
+            model.parameters(), lr=head_lr,
+            weight_decay=float(train_cfg["weight_decay"]),
+        )
     start_step, history, best_f1, best_accuracy, bad_checks = 0, [], -1.0, -1.0, 0
     best_step = 0
     running_loss, running_loss_count = 0.0, 0
@@ -440,6 +454,7 @@ def run_experiments(
     ae_checkpoints_dir: str = AE_CHECKPOINT_DIR,
     test_eval_file: str | None = None,
     lr: float | None = None,
+    encoder_lr: float | None = None,
     hidden_dim: int = 128,
     skip_test: bool = False,
     run_prefix: str = "",
@@ -497,7 +512,7 @@ def run_experiments(
             train_images=x_train, train_labels=y_train, val_images=x_val,
             val_labels=y_val, test_images=x_test, test_labels=y_test,
             train_features=train_features, val_features=val_features,
-            skip_test=skip_test, hidden_dim=hidden_dim,
+            skip_test=skip_test, hidden_dim=hidden_dim, encoder_lr=encoder_lr,
         )
 
 
@@ -512,7 +527,8 @@ def main() -> None:
     parser.add_argument("--ae-runs-dir", default=AE_RUN_DIR, help="Directory with autoencoder run JSONs")
     parser.add_argument("--ae-checkpoints-dir", default=AE_CHECKPOINT_DIR, help="Directory with autoencoder checkpoints")
     parser.add_argument("--test-eval-file", default=None, help="Override one-time TEST gate log file")
-    parser.add_argument("--lr", type=float, default=None, help="Override learning rate for tuning trials")
+    parser.add_argument("--lr", type=float, default=None, help="Override head/global learning rate")
+    parser.add_argument("--encoder-lr", type=float, default=None, help="Optional gentle encoder lr for fine_tuned_encoder")
     parser.add_argument("--hidden-dim", type=int, default=128, help="Hidden layer width for mlp_probe")
     parser.add_argument("--skip-test", action="store_true", help="Evaluate VAL only (for hyperparameter trials)")
     parser.add_argument("--run-prefix", default="", help="Optional prefix for trial run names")
@@ -532,6 +548,7 @@ def main() -> None:
         ae_checkpoints_dir=args.ae_checkpoints_dir,
         test_eval_file=args.test_eval_file,
         lr=args.lr,
+        encoder_lr=args.encoder_lr,
         hidden_dim=args.hidden_dim,
         skip_test=args.skip_test,
         run_prefix=args.run_prefix,
