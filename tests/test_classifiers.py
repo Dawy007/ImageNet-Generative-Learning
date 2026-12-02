@@ -10,6 +10,7 @@ from src.models.classification import (
     augment_images,
     standardize_features,
 )
+from src.training.run_finetune_study import run_finetune_study
 from src.training.run_probe_study import run_probe_study
 from src.training.train_classifiers import classification_metrics, encode_means, run_one
 
@@ -246,4 +247,77 @@ def test_run_probe_study_end_to_end_tiny(tmp_path):
     assert (tmp_path / "out" / "tables" / "probe_hyperparameter_trials.csv").exists()
     assert (tmp_path / "out" / "tables" / "probe_results_summary.csv").exists()
     assert (tmp_path / "out" / "figures" / "probe_study_curves.png").exists()
+
+
+def test_run_finetune_study_differential_lr_tiny(tmp_path):
+    """Verify fine-tuned encoder study runs differential/uniform LR trials and 10% repeats."""
+    import json
+    import yaml
+
+    rng = np.random.default_rng(11)
+    npz_path = tmp_path / "tiny_ft.npz"
+    np.savez(
+        npz_path,
+        x_trainval=rng.integers(0, 256, size=(24, 64, 64, 3), dtype=np.uint8),
+        y_trainval=np.tile(np.arange(3, dtype=np.int64), 8),
+        x_test=rng.integers(0, 256, size=(6, 64, 64, 3), dtype=np.uint8),
+        y_test=np.tile(np.arange(3, dtype=np.int64), 2),
+        train_idx=np.arange(18, dtype=np.int64),
+        val_idx=np.arange(18, 24, dtype=np.int64),
+        label10_idx=np.arange(6, dtype=np.int64),
+    )
+
+    ae_runs = tmp_path / "ae_runs"
+    ae_ckpts = tmp_path / "ae_ckpts"
+    ae_runs.mkdir()
+    ae_ckpts.mkdir()
+    ae = Autoencoder(latent_dim=16)
+    torch.save({"model": ae.state_dict()}, ae_ckpts / "ae_tiny_last.pt")
+    (ae_runs / "ae_tiny.json").write_text(json.dumps({
+        "run_id": "ae_tiny",
+        "kind": "autoencoder",
+        "status": "finished",
+        "config": {"model": {"latent_dim": 16}},
+        "metrics": {"val_mse_per_pixel": 0.01},
+    }), encoding="utf-8")
+
+    cfg_path = tmp_path / "classification.yaml"
+    cfg_path.write_text(yaml.safe_dump({
+        "seed": 473,
+        "num_classes": 3,
+        "training": {
+            "max_steps": 2,
+            "batch_size": 6,
+            "learning_rate": 1e-3,
+            "weight_decay": 1e-4,
+            "validation_every_steps": 2,
+            "early_stopping_patience": 2,
+            "checkpoint_every_steps": 2,
+            "device": "cpu",
+        },
+        "label_efficiency": {"repeat_seeds": [473, 474, 475]},
+        "output": {
+            "run_record_dir": str(tmp_path / "runs"),
+            "checkpoint_dir": str(tmp_path / "ckpts"),
+            "test_eval_file": str(tmp_path / "test_evals.json"),
+        },
+    }), encoding="utf-8")
+
+    summary = run_finetune_study(
+        config_path=str(cfg_path),
+        data_path=str(npz_path),
+        ae_runs_dir=str(ae_runs),
+        ae_checkpoints_dir=str(ae_ckpts),
+        runs_dir=str(tmp_path / "runs"),
+        checkpoints_dir=str(tmp_path / "ckpts"),
+        test_eval_file=str(tmp_path / "test_evals.json"),
+        trials_ledger_path=str(tmp_path / "trials.json"),
+        output_dir=str(tmp_path / "out"),
+    )
+
+    assert "test_macro_f1" in summary["finetune_final"]
+    assert (tmp_path / "out" / "tables" / "finetune_hyperparameter_trials.csv").exists()
+    assert (tmp_path / "out" / "tables" / "finetune_results_summary.csv").exists()
+    assert (tmp_path / "out" / "figures" / "finetune_study_curves.png").exists()
+
 
