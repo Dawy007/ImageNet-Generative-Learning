@@ -1,0 +1,7 @@
+model,trial_id,lr,weight_decay,best_step,val_accuracy,val_macro_f1,parameters,training_time_s,peak_gpu_mem_mb,selected
+supervised_encoder,lr1e-4_wd1e-4,0.0001,0.0001,4750,0.573846,0.571702,2193226,39.032,1302.5,False
+supervised_encoder,lr3e-4_wd1e-4,0.0003,0.0001,2000,0.596923,0.597788,2193226,35.176,1302.5,True
+supervised_encoder,lr1e-3_wd1e-4,0.001,0.0001,1500,0.593077,0.593003,2193226,31.107,1302.5,False
+supervised_encoder,lr3e-3_wd1e-4,0.003,0.0001,1000,0.577692,0.573453,2193226,27.41,1302.5,False
+supervised_encoder,lr1e-3_wd0,0.001,0.0,750,0.597692,0.594605,2193226,25.08,1302.5,False
+supervised_encoder,lr1e-3_wd1e-3,0.001,0.001,750,0.598462,0.59516,2193226,25.025,1302.5,False
