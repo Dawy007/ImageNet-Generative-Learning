@@ -1,0 +1,5 @@
+checkpoint_id,model,filename,sha256,split_evaluation,notes
+supervised_encoder,supervised_encoder,supervised_encoder_best.pt,85fa4fb18d6ba3142165e7e9013e8fdd439ddb74af04d37e6d52344f4fb9e6b8,VAL; TEST once,"100% labels, seed 473"
+supervised_encoder_label10_seed473,supervised_encoder,supervised_encoder_label10_seed473_best.pt,247bc26ee62074d46315ee5e0a481814eeccff4e235432e2bf06a9595a727ac7,VAL; TEST once,"10% labels, seed 473"
+supervised_encoder_label10_seed474,supervised_encoder,supervised_encoder_label10_seed474_best.pt,35ca363e965f1615b1be98b914611ee4ff1531d36a4e6e79a4c74ff05412572f,VAL; TEST once,"10% labels, seed 474"
+supervised_encoder_label10_seed475,supervised_encoder,supervised_encoder_label10_seed475_best.pt,2a06b97a131415ca59f3aa6f19d194fd0690c43d5d3efd4d95198509fb779e7d,VAL; TEST once,"10% labels, seed 475"
