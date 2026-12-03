@@ -1,0 +1,2 @@
+checkpoint_id,model,filename,sha256,split_evaluation,notes
+pretrained_resnet18,pretrained_resnet18,pretrained_resnet18_best.pt,45253ddd207f94d31a56776eb69e0d58c2bf97c36ccb14fc50be4d41317f668e,VAL; TEST once,"100% labels, seed 473"
