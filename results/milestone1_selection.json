@@ -1,0 +1,7 @@
+{
+  "selected_autoencoder": "ae_z256",
+  "autoencoder_selection_criterion": "lowest reconstruction error (MSE per pixel) on VAL",
+  "best_non_pretrained_classifier": "supervised_encoder",
+  "classifier_selection_criterion": "maximum VAL macro-F1; pretrained reference excluded",
+  "completed_classifier_runs": 14
+}
