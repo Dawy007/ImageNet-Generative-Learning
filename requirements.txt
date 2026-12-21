@@ -12,4 +12,5 @@ scipy
 seaborn
 umap-learn
 pytest
+torch-fidelity  # FID for Milestone 2 generation
 datasets[vision]
