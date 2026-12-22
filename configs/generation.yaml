@@ -4,14 +4,13 @@ seed: 473
 data_config: configs/dataset.yaml
 data_file: data/processed/imagenet10_64_rgb.npz   # ignored by Git; or use --data
 
-autoencoder:
+vae:
   # The VAE with the lowest VAL negative ELBO (944.1) of the Gaussian-likelihood runs in
   # results/local_vae/runs/grid_comparison.csv. The Laplace and MSE runs use another
   # objective scale, so their values cannot be compared with it.
   run_id: grid_gaussian_z256_b1
   run_record_dir: results/local_vae/runs
-  checkpoint_dir: results/local_vae/checkpoints
-  # Plain autoencoder instead: run_id: ae_z256, results/ae/runs, results/ae/checkpoints
+  checkpoint_dir: results/local_vae/checkpoints   # <run_id>_last.pt; ignored by Git
 
 # Gaussians fitted to TRAIN codes: full | ledoit_wolf | diagonal.
 # Overall: 11,700 codes for 256 latent numbers, so the full covariance is reliable.

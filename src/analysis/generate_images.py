@@ -1,13 +1,11 @@
-"""Milestone 2, step 3: new images from the decoder of the selected VAE or autoencoder.
+"""Milestone 2, step 3: new images from the decoder of the selected VAE.
 
 Run from the project root:
 
     python -m src.analysis.generate_images --config configs/generation.yaml \
         --data data/processed/imagenet10_64_rgb.npz
 
-The kind of generator is read from the run record named in the config. For a VAE the
-posterior means are the latent codes, as the slides ask; for a plain autoencoder the
-encoder output is the code.
+The latent code of an image is its posterior mean, as the slides ask.
 
 What it does (no network is trained)
   * encodes every TRAIN image once, without augmentation;
@@ -38,8 +36,6 @@ from src.evaluation.generation import agreement, fid_against_reference, nearest_
 from src.models.latent_gaussian import fit_class_gaussians, fit_gaussian
 from src.models.metrics import evaluate_vae
 from src.models.vae import VAE
-from src.training.train_autoencoder import evaluate_ae
-from src.training.train_classifiers import encode_means, load_ae
 from src.utils.run_record import RunRecord, git_commit, load_all_runs
 from src.utils.test_gate import sha256_file
 from src.visualization.generation import (
@@ -55,49 +51,40 @@ TABLE_COLUMNS = (
 )
 
 
-class MeanCodeVAE(torch.nn.Module):
-    """A VAE used without sampling: the code of an image is its posterior mean."""
-
-    def __init__(self, vae: VAE):
-        super().__init__()
-        self.vae = vae
-
-    def encode(self, x: torch.Tensor) -> torch.Tensor:
-        return self.vae.encode(x)[0]
-
-    def decode(self, z: torch.Tensor) -> torch.Tensor:
-        return self.vae.decode(z)
-
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.decode(self.encode(x))
-
-
-def load_generator(run: dict, checkpoint_dir: str, device) -> torch.nn.Module:
-    """The trained network of a run record, with encode(x) -> code and decode(code)."""
-    if run["kind"] == "autoencoder":
-        return load_ae(run, checkpoint_dir, device)
+def load_vae(run: dict, checkpoint_dir: str, device) -> VAE:
+    """The trained VAE of a run record."""
     if not run["kind"].startswith("vae"):  # Laplace and MSE runs are "vae_..._experiment"
-        raise ValueError(f"{run['run_id']} is a '{run['kind']}' run, not an autoencoder or VAE")
+        raise ValueError(f"{run['run_id']} is a '{run['kind']}' run, not a VAE")
     path = Path(checkpoint_dir) / f"{run['run_id']}_last.pt"
     if not path.exists():
         raise FileNotFoundError(f"VAE checkpoint not found: {path}")
     vae = VAE(int(run["config"]["model"]["latent_dim"]))
     vae.load_state_dict(torch.load(path, map_location="cpu", weights_only=False)["model"])
-    return MeanCodeVAE(vae).to(device).eval()
+    return vae.to(device).eval()
 
 
-def check_against_record(model, run: dict, val: torch.Tensor) -> None:
-    """Repeat the Milestone 1 VAL measurement, to catch wrong weights or a wrong dataset."""
-    if run["kind"].startswith("vae"):  # Milestone 1 measured the VAE with sampled codes
-        objective = run["config"]["objective"]
-        measured = evaluate_vae(model.vae, val, float(objective["sigma2"]), seed=int(run["seed"]))["mse_per_pixel"]
-        recorded = run["metrics"]["mse_per_pixel"]
-    else:
-        measured = evaluate_ae(model, val)["val_mse_per_pixel"]
-        recorded = run["metrics"]["val_mse_per_pixel"]
+def check_against_record(vae: VAE, run: dict, val: torch.Tensor) -> None:
+    """Repeat the Milestone 1 VAL measurement (sampled codes), to catch wrong weights or data."""
+    measured = evaluate_vae(vae, val, float(run["config"]["objective"]["sigma2"]),
+                            seed=int(run["seed"]))["mse_per_pixel"]
+    recorded = run["metrics"]["mse_per_pixel"]
     if abs(measured - recorded) > 1e-4:
         raise ValueError(f"VAL MSE is {measured:.5f} but the record of {run['run_id']} says {recorded:.5f}: "
                          "the checkpoint or the dataset is not the one used in Milestone 1")
+
+
+@torch.no_grad()
+def encode(vae: VAE, images: np.ndarray, device, batch_size: int = 256) -> torch.Tensor:
+    """uint8 images (N, 64, 64, 3) -> latent codes (N, D): the posterior means."""
+    return torch.cat([vae.encode(to_tensor(images[i:i + batch_size], device))[0].cpu()
+                      for i in range(0, len(images), batch_size)])
+
+
+@torch.no_grad()
+def mean_code_mse(vae: VAE, x: torch.Tensor, batch_size: int = 256) -> float:
+    """Reconstruction error per pixel when every image is rebuilt from its mean code."""
+    total = sum((vae.decode(vae.encode(b)[0]) - b).square().sum().item() for b in x.split(batch_size))
+    return total / x.numel()
 
 
 def load_classifier(cfg: dict, device) -> torch.nn.Module:
@@ -131,37 +118,36 @@ def _write_csv(path: Path, rows: list[dict], columns=None) -> None:
 
 def write_generation_table(runs_dir, tables_dir) -> list[dict]:
     """Table 2.3: one row for every finished generation run record."""
-    rows = [{"generator": run["config"]["autoencoder"]["run_id"], **run["metrics"]}
+    rows = [{"generator": run["config"]["vae"]["run_id"], **run["metrics"]}
             for run in load_all_runs(runs_dir)
             if run.get("kind") == "generation" and run.get("status") == "finished"]
     _write_csv(Path(tables_dir) / "table_2_3_generation.csv", rows, TABLE_COLUMNS)
     return rows
 
 
-def _generate(cfg: dict, data, class_names: list[str], ae_run: dict, device, metrics: dict,
+def _generate(cfg: dict, data, class_names: list[str], vae_run: dict, device, metrics: dict,
               skip_fid: bool, skip_agreement: bool) -> None:
     """Do all the work and fill `metrics`."""
     out, seed, n_classes = cfg["output"], int(cfg["seed"]), len(class_names)
     figures, tables = Path(out["figures_dir"]), Path(out["tables_dir"])
-    run_id = ae_run["run_id"]
+    run_id = vae_run["run_id"]
     n = int(cfg["quality_metrics"]["generated_images_per_model"])
     if n % n_classes:
         raise ValueError(f"generated_images_per_model must be a multiple of {n_classes} classes")
 
     # Load both networks first, so that a missing file is reported before the long part.
-    model = load_generator(ae_run, cfg["autoencoder"]["checkpoint_dir"], device)
+    model = load_vae(vae_run, cfg["vae"]["checkpoint_dir"], device)
     judge = None if skip_agreement else load_classifier(cfg["classifier"], device)
 
     x_train, y_train = data.split("train")
     x_val, y_val = data.split("val")
     val_tensor = to_tensor(x_val, device)
-    check_against_record(model, ae_run, val_tensor)
-    val_mse = evaluate_ae(model, val_tensor)["val_mse_per_pixel"]
-    metrics.update(val_mse_per_pixel=val_mse, training_time_s=ae_run["train_time_s"], generated_images=n)
+    check_against_record(model, vae_run, val_tensor)
+    val_mse = mean_code_mse(model, val_tensor)
+    metrics.update(val_mse_per_pixel=val_mse, training_time_s=vae_run["train_time_s"], generated_images=n)
 
     # 1. Codes of all TRAIN images, and the Gaussians fitted to them.
-    codes = torch.cat([encode_means(model, to_tensor(x_train[i:i + 1024], device)).cpu()
-                       for i in range(0, len(x_train), 1024)]).numpy()
+    codes = encode(model, x_train, device).numpy()
     overall = fit_gaussian(codes, cfg["latent_gaussian"]["overall_covariance"])
     per_class = fit_class_gaussians(codes, y_train, n_classes, cfg["latent_gaussian"]["class_covariance"])
     fits = [{"gaussian": name, "covariance": g.kind, "train_codes": g.n_codes, "latent_dim": len(g.mean),
@@ -194,7 +180,7 @@ def _generate(cfg: dict, data, class_names: list[str], ae_run: dict, device, met
     # far from its source as a TRAIN rebuild is, and VAL rebuilds show the distance of images that are
     # certainly not copies.
     train_rebuilds = decode(model, torch.from_numpy(codes), device)
-    val_rebuilds = decode(model, encode_means(model, val_tensor), device)
+    val_rebuilds = decode(model, encode(model, x_val, device), device)
     own = float(np.median(rmse(train_rebuilds, x_train)))
     index, distance = nearest_images(conditional, x_train, device)
     _, val_distance = nearest_images(val_rebuilds, x_train, device)
@@ -238,22 +224,22 @@ def run(cfg: dict, data=None, device: str | None = None, skip_fid: bool = False,
     if cfg["class_conditional_method"] != "one_gaussian_per_class":
         raise ValueError("only one_gaussian_per_class is implemented")
     device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
-    ae_cfg = cfg["autoencoder"]
-    ae_run = json.loads((Path(ae_cfg["run_record_dir"]) / f"{ae_cfg['run_id']}.json").read_text(encoding="utf-8"))
-    ae_path = Path(ae_cfg["checkpoint_dir"]) / f"{ae_cfg['run_id']}_last.pt"
+    vae_cfg = cfg["vae"]
+    vae_run = json.loads((Path(vae_cfg["run_record_dir"]) / f"{vae_cfg['run_id']}.json").read_text(encoding="utf-8"))
+    vae_path = Path(vae_cfg["checkpoint_dir"]) / f"{vae_cfg['run_id']}_last.pt"
     classes = yaml.safe_load(Path(cfg["data_config"]).read_text(encoding="utf-8"))["classes"]
     class_names = [entry["name"] for entry in sorted(classes, key=lambda entry: entry["assigned_label"])]
 
-    record = RunRecord(cfg["output"]["run_record_dir"], f"generation_{ae_cfg['run_id']}",
+    record = RunRecord(cfg["output"]["run_record_dir"], f"generation_{vae_cfg['run_id']}",
                        config=cfg, seed=int(cfg["seed"]), kind="generation")
     # A rerun replaces the old settings and results instead of mixing with them.
     record.data.pop("error", None)
     record.data.update(config=cfg, commit=git_commit(), seed=int(cfg["seed"]), metrics={}, train_time_s=0.0)
     metrics: dict = {}
     try:
-        _generate(cfg, data or load_npz(cfg["data_file"]), class_names, ae_run, device, metrics,
+        _generate(cfg, data or load_npz(cfg["data_file"]), class_names, vae_run, device, metrics,
                   skip_fid, skip_agreement)
-        record.data["checkpoint_sha256"] = {ae_cfg["run_id"]: sha256_file(ae_path)}
+        record.data["checkpoint_sha256"] = {vae_cfg["run_id"]: sha256_file(vae_path)}
         if not skip_agreement:
             record.data["checkpoint_sha256"][cfg["classifier"]["run_id"]] = sha256_file(cfg["classifier"]["checkpoint"])
         if device.type == "cuda":
@@ -273,7 +259,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Generate and evaluate new images (Milestone 2, step 3).")
     parser.add_argument("--config", default="configs/generation.yaml")
     parser.add_argument("--data", help="path of the .npz dataset (overrides data_file)")
-    parser.add_argument("--ae-checkpoints-dir", help="directory with <run_id>_last.pt of the VAE or autoencoder")
+    parser.add_argument("--vae-checkpoints-dir", help="directory with <run_id>_last.pt of the VAE")
     parser.add_argument("--classifier-checkpoint", help="checkpoint of the judging classifier")
     parser.add_argument("--device", help="cuda or cpu; default: cuda when available")
     parser.add_argument("--skip-fid", action="store_true")
@@ -283,8 +269,8 @@ def main() -> None:
     cfg = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
     if args.data:
         cfg["data_file"] = args.data
-    if args.ae_checkpoints_dir:
-        cfg["autoencoder"]["checkpoint_dir"] = args.ae_checkpoints_dir
+    if args.vae_checkpoints_dir:
+        cfg["vae"]["checkpoint_dir"] = args.vae_checkpoints_dir
     if args.classifier_checkpoint:
         cfg["classifier"]["checkpoint"] = args.classifier_checkpoint
     metrics = run(cfg, device=args.device, skip_fid=args.skip_fid, skip_agreement=args.skip_agreement)

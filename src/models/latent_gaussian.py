@@ -1,7 +1,7 @@
-"""Gaussians fitted to autoencoder codes (Milestone 2, step 3).
+"""Gaussians fitted to the latent codes of the VAE (Milestone 2, step 3).
 
-A plain autoencoder does not force its codes to follow N(0, I). To make new images we
-estimate the mean and covariance of the real TRAIN codes, factorise the covariance as
+The KL term pulls the codes of a VAE towards N(0, I) but does not make them follow it
+exactly. To make new images we estimate the mean and covariance of the real TRAIN codes, factorise the covariance as
 L L^T (Cholesky) and draw z = mean + L * eps with eps ~ N(0, I). Nothing is trained.
 """
 from __future__ import annotations
