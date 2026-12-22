@@ -25,3 +25,9 @@ Written before training the four runs. Do not change these after seeing results.
 - Date: 2026-12-22
 - Member: Mohamed Ibrahim
 - Prediction and reason: On the selected best Milestone 2 classifier trained from scratch under the 5,000-step budget, AdamW and NAdam at a moderate learning rate (around 1e-3) will reach 90% of their best VAL accuracy in fewer steps and achieve higher final VAL macro-F1 than RMSprop and SGD with Nesterov momentum. Adaptive per-parameter step scaling speeds up early convergence on 64x64 ImageNet-10, while decoupled weight decay in AdamW regularizes the network more cleanly than coupled L2 decay in standard Adam. SGD with Nesterov momentum is expected to be more sensitive to learning rate and slower to reach 90% accuracy, though its best learning rate (around 0.03) may close part of the final accuracy gap.
+
+## Advanced classifiers
+
+- Date: 2026-12-22
+- Member: Mohamed Ibrahim
+- Prediction and reason: Trained from scratch on 11,700 64x64 ImageNet-10 pictures, both convolutional architectures (Residual network and EfficientNet64) will clearly outperform the Milestone 1 supervised baseline (0.5919 VAL macro-F1) and will beat the from-scratch Vision Transformer (ViT), because convolutional layers have strong local translation-equivariant inductive bias that learns faster on a small dataset. Between the two CNNs, EfficientNet64 (~0.8M parameters with depthwise separable MBConv blocks and BatchNorm) is expected to achieve strong generalization close to or competitive with the Residual network while using substantially fewer parameters.
