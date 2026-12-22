@@ -191,6 +191,8 @@ def train_single_optimizer_run(
 
     t0 = time.perf_counter()
     completed_step = start_step
+    use_amp = device.type == "cuda"
+    scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
     model.train()
     try:
         for step in range(start_step, steps):
@@ -201,11 +203,13 @@ def train_single_optimizer_run(
             xb = augment_images(x_train[selected])
             yb = y_train[selected]
 
-            logits = model(xb)
-            loss = F.cross_entropy(logits, yb)
             optimizer.zero_grad(set_to_none=True)
-            loss.backward()
-            optimizer.step()
+            with torch.amp.autocast("cuda", dtype=torch.float16, enabled=use_amp):
+                logits = model(xb)
+                loss = F.cross_entropy(logits, yb)
+            scaler.scale(loss).backward()
+            scaler.step(optimizer)
+            scaler.update()
 
             running_loss += float(loss.item())
             running_loss_count += 1
