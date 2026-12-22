@@ -1,0 +1,11 @@
+local_label,name,repo_id,train_pool,train,val,test
+0,Acorn squash,mlnomad/imnet1k_acorn_squash,1300,1170,130,50
+1,Stone wall,mlnomad/imnet1k_stone_wall,1300,1170,130,50
+2,Pop bottle / soda bottle,mlnomad/imnet1k_pop_bottle_soda_bottle,1300,1170,130,50
+3,Eft,mlnomad/imnet1k_eft,1300,1170,130,50
+4,Forklift,mlnomad/imnet1k_forklift,1300,1170,130,50
+5,Clog / geta / patten / sabot,mlnomad/imnet1k_clog_geta_patten_sabot,1300,1170,130,50
+6,Greater Swiss Mountain dog,mlnomad/imnet1k_Greater_Swiss_Mountain_dog,1300,1170,130,50
+7,Miniature pinscher,mlnomad/imnet1k_miniature_pinscher,1300,1170,130,50
+8,Slug,mlnomad/imnet1k_slug,1300,1170,130,50
+9,King snake / kingsnake,mlnomad/imnet1k_king_snake_kingsnake,1300,1170,130,50

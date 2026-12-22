@@ -1,0 +1,145 @@
+{
+  "run_id": "fine_tuned_encoder_label10_seed473",
+  "kind": "classifier",
+  "member": "moi515",
+  "commit": "ec513a8169e8e9c2cae9c788c47d0ad020a77325",
+  "config": {
+    "kind": "fine_tuned_encoder",
+    "seed": 473,
+    "train_fraction": 10.0,
+    "latent_dim": 256,
+    "training": {
+      "max_steps": 5000,
+      "batch_size": 128,
+      "optimizer": "adamw",
+      "learning_rate": 0.001,
+      "weight_decay": 0.0001,
+      "validation_every_steps": 250,
+      "early_stopping_patience": 10,
+      "augmentation": "horizontal_flip_color_jitter",
+      "num_workers": 2,
+      "checkpoint_every_steps": 500,
+      "device": "auto"
+    }
+  },
+  "seed": 473,
+  "gpu": "NVIDIA GeForce RTX 2050",
+  "train_time_s": 47.761,
+  "peak_gpu_mem_mb": 837.2,
+  "status": "finished",
+  "sessions": 1,
+  "metrics": {
+    "val_accuracy": 0.38153846153846155,
+    "val_macro_f1": 0.3780907340247063,
+    "test_accuracy": 0.298,
+    "test_macro_f1": 0.2971966892347528,
+    "best_step": 1000,
+    "parameters": 2193226,
+    "training_steps": 3500,
+    "training_time_s": 47.761,
+    "inference_time_s": 0.010578499874100089,
+    "inference_ms_per_image": 0.021156999748200178,
+    "peak_gpu_mem_mb": 837.2,
+    "input_size": 64
+  },
+  "history": [
+    {
+      "step": 250,
+      "train_loss": 0.8495958002209664,
+      "val_loss": 3.6066031455993652,
+      "val_accuracy": 0.38,
+      "val_macro_f1": 0.37683297392433895
+    },
+    {
+      "step": 500,
+      "train_loss": 0.027668858793564143,
+      "val_loss": 5.343000888824463,
+      "val_accuracy": 0.3830769230769231,
+      "val_macro_f1": 0.3746178027356288
+    },
+    {
+      "step": 750,
+      "train_loss": 0.00226449958680314,
+      "val_loss": 6.021458148956299,
+      "val_accuracy": 0.3769230769230769,
+      "val_macro_f1": 0.3739442870358431
+    },
+    {
+      "step": 1000,
+      "train_loss": 0.00039523927931440995,
+      "val_loss": 6.444309711456299,
+      "val_accuracy": 0.38153846153846155,
+      "val_macro_f1": 0.3780907340247063
+    },
+    {
+      "step": 1250,
+      "train_loss": 0.0001893898751004599,
+      "val_loss": 6.68449068069458,
+      "val_accuracy": 0.37615384615384617,
+      "val_macro_f1": 0.37366442702649894
+    },
+    {
+      "step": 1500,
+      "train_loss": 0.00015381536295899423,
+      "val_loss": 6.9552435874938965,
+      "val_accuracy": 0.37846153846153846,
+      "val_macro_f1": 0.3757625319889019
+    },
+    {
+      "step": 1750,
+      "train_loss": 0.00010701782614341938,
+      "val_loss": 7.346217155456543,
+      "val_accuracy": 0.37,
+      "val_macro_f1": 0.36162377864060696
+    },
+    {
+      "step": 2000,
+      "train_loss": 0.17053132568617002,
+      "val_loss": 6.003984451293945,
+      "val_accuracy": 0.3392307692307692,
+      "val_macro_f1": 0.3361920187785842
+    },
+    {
+      "step": 2250,
+      "train_loss": 0.0014001086035859772,
+      "val_loss": 7.010148525238037,
+      "val_accuracy": 0.3476923076923077,
+      "val_macro_f1": 0.3446705193311146
+    },
+    {
+      "step": 2500,
+      "train_loss": 0.0002894376227632165,
+      "val_loss": 7.407798767089844,
+      "val_accuracy": 0.34615384615384615,
+      "val_macro_f1": 0.34299320442650993
+    },
+    {
+      "step": 2750,
+      "train_loss": 0.00020325810612848726,
+      "val_loss": 7.704457759857178,
+      "val_accuracy": 0.3453846153846154,
+      "val_macro_f1": 0.34202208923190813
+    },
+    {
+      "step": 3000,
+      "train_loss": 0.06828907753109524,
+      "val_loss": 7.266736030578613,
+      "val_accuracy": 0.3253846153846154,
+      "val_macro_f1": 0.32247930625226073
+    },
+    {
+      "step": 3250,
+      "train_loss": 0.0013371980168740264,
+      "val_loss": 7.961631774902344,
+      "val_accuracy": 0.3353846153846154,
+      "val_macro_f1": 0.3334779630050667
+    },
+    {
+      "step": 3500,
+      "train_loss": 0.0002128084889118327,
+      "val_loss": 8.384960174560547,
+      "val_accuracy": 0.33615384615384614,
+      "val_macro_f1": 0.3344770706069328
+    }
+  ]
+}

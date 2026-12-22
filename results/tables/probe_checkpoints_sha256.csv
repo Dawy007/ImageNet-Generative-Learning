@@ -1,0 +1,6 @@
+checkpoint_id,model,filename,sha256,split_evaluation,notes
+linear_probe,linear_probe,linear_probe_best.pt,fb994e51ee9b08aa798bc8aaff2c914cd7a8d39f306b67905467403c98c6786c,VAL; TEST once,"100% labels, seed 473"
+mlp_probe,mlp_probe,mlp_probe_best.pt,57a7355aba2b377a7fd9aa5e84715f62b4ace124e8c0b0b712bae7439ec6b02c,VAL; TEST once,"100% labels, seed 473"
+linear_probe_label10_seed473,linear_probe,linear_probe_label10_seed473_best.pt,496abce0b8d3abb6614d2037ea9d13abea2586dc67faef30863220e46d86ab0c,VAL; TEST once,"10% labels, seed 473"
+linear_probe_label10_seed474,linear_probe,linear_probe_label10_seed474_best.pt,e7e10594f595263571b11c8972ed92e661c4689ed14edcda3fc6b535132e0fb8,VAL; TEST once,"10% labels, seed 474"
+linear_probe_label10_seed475,linear_probe,linear_probe_label10_seed475_best.pt,500532085e683825b26a50219a3aea5716f42ea56ea18d41e578fc3a048deee7,VAL; TEST once,"10% labels, seed 475"

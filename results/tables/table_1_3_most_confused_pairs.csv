@@ -1,0 +1,11 @@
+true_class,predicted_class,count
+Greater Swiss Mountain dog,Miniature pinscher,16
+Eft,Slug,13
+Miniature pinscher,Greater Swiss Mountain dog,11
+Slug,King snake / kingsnake,8
+King snake / kingsnake,Slug,8
+Acorn squash,Slug,7
+Pop bottle / soda bottle,Clog / geta / patten / sabot,6
+Clog / geta / patten / sabot,Pop bottle / soda bottle,6
+Stone wall,King snake / kingsnake,5
+Pop bottle / soda bottle,Forklift,5

@@ -46,8 +46,8 @@ The repository contains five main parts:
 3. `src/training/train_vae.py` trains each VAE setting in `configs/vae.yaml`.
    It saves checkpoints and run records, and selects settings using VAL
    measurements.
-4. `src/training/train_classifiers.py` chooses the best VAE by VAL negative
-   ELBO, then runs the full-label and 10%-label classifier comparisons.
+4. `src/training/train_classifiers.py` chooses the best plain autoencoder by
+   VAL MSE, then runs the full-label and 10%-label classifier comparisons.
 5. `src/analysis/milestone1.py` turns the saved data report, run records, and
    checkpoints into the Milestone 1 CSV tables and figures.
 6. `notebooks/train_vae_colab.ipynb` provides the Colab/Drive sequence for
@@ -397,12 +397,19 @@ Tracks reproducibility and cumulative run status in JSON.
 - `trials_used(model, path)`: returns the number of registered trials for a
   model.
 
+### Milestone 2 step 3 (new images)
+
+- `src/models/latent_gaussian.py`: `fit_gaussian`, `fit_class_gaussians` and
+  `LatentGaussian.sample` (z = mean + L eps).
+- `src/evaluation/generation.py`: FID, classifier agreement and nearest TRAIN image.
+- `src/visualization/generation.py`: the four step 3 figures.
+- `src/analysis/generate_images.py`: the command that runs the whole step.
+
 ### Evaluation and visualization packages
 
 `src/evaluation/__init__.py` and `src/visualization/__init__.py` are package
-initializers. The current Milestone 1 result-generation implementation is in
-`src/analysis/milestone1.py`; these package folders do not currently define
-additional runnable evaluator or plotting functions.
+initializers. Both folders hold the Milestone 2 step 3 modules listed above. The
+Milestone 1 result generation is in `src/analysis/milestone1.py`.
 
 ## Test files
 
@@ -570,22 +577,10 @@ Controls the classifier and representation comparisons.
 
 ### `configs/generation.yaml`
 
-This is a Milestone 2 planning template, not a current generation-training
-implementation.
-
-- `seed`: reproducibility seed.
-- `vae_checkpoint_id`: selected Milestone 1 VAE checkpoint; currently
-  `PENDING`.
-- `class_conditional_method`: intended class-conditioning approach; currently
-  `PENDING`.
-- `quality_metrics.implementation`: the FID/KID implementation to use
-  consistently; currently `PENDING`. `reference_split`,
-  `generated_images_per_model`, and `fid_kid_seed` define the reference,
-  sample count, and metric sampling seed.
-- `synthetic_training.ratios_per_real_labeled_image` and `label_fractions` set
-  planned synthetic-to-real ratios and label fractions.
-  `repeat_seeds` controls repeated runs.
-- `output.run_record_dir` and `checkpoint_dir` specify planned output paths.
+Settings for Milestone 2 step 3, described in
+[`README.md`](README.md): the selected VAE, the covariance of
+the fitted Gaussians, the judging classifier, the FID settings and the output folders.
+`synthetic_training` is a plan for step 5 and is not used yet.
 
 ### Colab notebook variables
 

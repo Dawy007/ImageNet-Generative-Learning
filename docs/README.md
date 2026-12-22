@@ -1,422 +1,277 @@
-# ImageNet Representation Learning
+# ImageNet-10: representation learning and image generation
 
-This is the project guide and current handoff for the next person continuing
-the ImageNet-10 VAE/GAN project. The source repository contains code,
-configuration, small run records and result artifacts. ImageNet images,
-processed arrays and trained weights must stay in approved external storage,
-not Git.
+A course project on ten ImageNet classes at 64 x 64 pixels. Milestone 1 learns compact
+codes of the images. Milestone 2 trains classifiers and generates new images.
 
-## Current state
+This README explains **Milestone 2, step 3: new images from the VAE decoder**: the idea,
+what we built, how to run it and how to read the results. The rest of the project is
+summarised at the end.
 
-### Implemented
+- [Status](#status)
+- [Step 3 in short](#step-3-in-short)
+- [How it works](#how-it-works)
+- [Run step 3](#run-step-3)
+- [What you get](#what-you-get)
+- [How to read the results](#how-to-read-the-results)
+- [Choices to defend in the report](#choices-to-defend-in-the-report)
+- [What comes next](#what-comes-next)
+- [The rest of the project](#the-rest-of-the-project)
 
-- Raw-folder and Hugging Face dataset builders, deterministic RGB
-  preprocessing, fixed stratified TRAIN/VAL splits, a fixed 10%-label subset,
-  and TEST indexing.
-- A convolutional 64 x 64 RGB VAE with Gaussian, Laplace, and summed-MSE
-  reconstruction losses, validation metrics, resumable checkpoints, run
-  records and curves.
-- Classifier models/training, a TEST-use gate and Milestone 1 table/figure
-  generation code.
-- A single Colab workflow at
-  [`notebooks/train_vae_colab.ipynb`](../notebooks/train_vae_colab.ipynb) for
-  environment setup, cloning, dataset building, training and analysis.
+## Status
 
-### Existing artifacts
-
-The dataset manifest records 1,300 source training images per class, split
-into 1,170 TRAIN and 130 VAL images, plus 50 TEST images per class: 11,700
-TRAIN, 1,300 VAL and 500 TEST total. Five VAE run records/checkpoints are
-present:
-
-| Run | Configuration | Record status |
-|---|---|---|
-| `vae_baseline` | Gaussian, beta 1, 50 epochs | Finished |
-| `vae_beta02` | Gaussian, beta 0.2, 50 epochs | Finished |
-| `vae_beta05` | Gaussian, beta 0.5, 50-epoch budget | Still marked `running`; verify before relying on it |
-| `vae_laplace_beta1` | Laplace, beta 1, 50 epochs | Finished |
-| `vae_laplace_beta1_100ep` | Laplace, beta 1, 100 epochs | Finished |
-
-The Laplace runs are extra experiments, not replacements for the planned
-Gaussian comparison. The saved Gaussian baseline reports validation pixel
-MSE about 0.0141, KL about 186, negative ELBO about 1052.7 and 128 active
-latent units. The VAE was trained to reconstruct images, not predict their
-class. Classifier code exists, but this repository snapshot has no classifier
-run records/results.
-
-## Required work remaining
-
-1. **Verify TEST provenance.** The Hugging Face builder uses the ten
-   repositories' `validation` splits as project TEST only after the operator
-   confirms they are the official ILSVRC-2012 validation images. Verify every
-   dataset card/source; the notebook's confirmation is not proof. Otherwise
-   use the raw-folder builder with official validation labels and devkit
-   metadata. Never use TEST for model selection.
-2. **Reconcile the beta setting.** The saved Gaussian baseline is beta 1,
-   while `configs/vae.yaml` currently says beta 0.2. Confirm settings before
-   starting/restarting a run; don't overwrite or mislabel old results.
-3. **Finish the planned six-run Gaussian VAE study:** beta-1 baseline,
-   latent sizes 32 and 256, beta 0.25 and 4, and beta-1 with KL warm-up. Existing
-   beta-0.2/0.5 and Laplace runs are not exact substitutes. Use a shared
-   budget and change one factor at a time.
-4. **Complete pre-study predictions** in [`predictions.md`](predictions.md)
-   and commit them before starting formal studies. Training scripts enforce
-   this for VAE and label-efficiency runs.
-5. **Run classifier and label-efficiency comparisons**, generate/review
-   Milestone 1 tables and figures, and perform the permitted final TEST
-   evaluation only after selection on VAL.
-6. Fill the checkpoint index at `results/checkpoints.csv` with external
-   storage locations and SHA-256 hashes for weights used in reported results.
-7. Complete Milestone 2: classifier/optimizer comparisons, VAE and VAE-GAN
-   generation, FID/KID and synthetic-data experiments. Several fields in
-   `configs/generation.yaml` are still `PENDING`.
-
-## Quick file map
-
-| Path | Purpose |
+| Part | State |
 |---|---|
-| `configs/dataset.yaml` | Class order, data sources, preprocessing and split configuration. |
-| `configs/vae.yaml` | VAE architecture, objective, budget and paths. |
-| `configs/classification.yaml` | Classifier comparisons, step budget and label-efficiency seeds. |
-| `configs/generation.yaml` | Milestone 2 starter settings (incomplete). |
-| `src/data/` | Dataset download/build, preprocessing, split indices and NPZ loader. |
-| `src/models/` | VAE, metrics and classifier architectures. |
-| `src/training/` | VAE and classifier training workflows. |
-| `src/utils/` | Checkpoints, run records, prediction checks and TEST gate. |
-| `src/analysis/milestone1.py` | Milestone 1 result tables and figures. |
-| `notebooks/train_vae_colab.ipynb` | Single Colab entry point for setup through training and analysis. |
-| `docs/CODE_GUIDE.md` | Detailed source-file and function guide. |
-| `docs/predictions.md` | Required pre-study hypotheses and rationale template. |
-| `results/runs/` | Small JSON experiment records. |
-| `results/tables/`, `results/figures/` | Generated CSV tables and plots. |
-| `checkpoints/` | Local checkpoint copies; ignored by Git. Keep weights in cloud storage. |
+| Milestone 1: dataset, VAE grid, plain autoencoder, classifiers | Done; records are in `results/` |
+| Milestone 2, step 1: three classifiers | Not started |
+| Milestone 2, step 2: five optimisers | Not started |
+| **Milestone 2, step 3: new images** | **Code finished and tested on made-up images. Not yet run on the real dataset, so there are no real figures or scores.** |
+| Milestone 2, step 4: discriminator (VAE-GAN) | Not started |
+| Milestone 2, step 5: usefulness at 10 % of the labels | Not started |
 
-## Download/build data and train on Windows
+## Step 3 in short
 
-The commands below use PowerShell. Use Python 3.10+ and enough free space for
-the Hugging Face cache and processed NPZ; a CUDA GPU is recommended for
-training. First sign in to GitHub in a way that permits access to the private
-repository (for example `gh auth login`), then clone:
+In Milestone 1 the VAE rebuilt photographs: image, encoder, code, decoder, image. In step 3
+there is no photograph. We make a **new code** ourselves and give it to the decoder, which
+turns it into a **new image**. No network is trained.
 
-```powershell
-gh auth login
-git clone https://github.com/Dawy007/ImageNet-Generative-Learning.git
-Set-Location ImageNet-Generative-Learning
+The question is how to make codes that look like the codes of real images. The answer has
+three parts:
+
+1. Encode every TRAIN image and look at where the codes lie.
+2. Describe that cloud of codes with a Gaussian: a mean and a covariance.
+3. Draw new codes from the Gaussian and decode them.
+
+With one Gaussian for each class, we can ask for an image of a chosen class.
+
+## How it works
+
+### 1. The VAE
+
+We use the Milestone 1 run `grid_gaussian_z256_b1`: 256 latent numbers, beta 1, Gaussian
+likelihood, 50 epochs. Its VAL error is 0.0118 per pixel.
+
+A VAE encoder does not give one code but a small distribution, with a mean and a variance.
+The slides say that **the means serve as the latent codes**, so we use the mean and ignore
+the variance.
+
+### 2. Fit the Gaussians
+
+All 11,700 TRAIN images are encoded once, without augmentation. Then we fit:
+
+| Gaussian | Codes | Covariance |
+|---|---|---|
+| One for all classes | 11,700 | Full |
+| One for each of the ten classes | About 1,170 each | Ledoit-Wolf shrinkage |
+
+VAL and TEST images are never used for fitting.
+
+### 3. Draw new codes
+
+The covariance is factorised as `L L^T` (Cholesky). A new code is then
+
+```text
+z = mean + L * eps        eps ~ N(0, I)
 ```
 
-Create and activate a virtual environment, then install dependencies:
+`eps` is random noise, `L` gives it the spread and tilt of the real codes, and the mean
+moves it to the right place. Every new `eps` gives a new image. The random seed is fixed,
+so a second run gives the same images.
 
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
+### 4. Decode three sets of images
+
+Each set has 5,000 images:
+
+| Set | Where the codes come from | Purpose |
+|---|---|---|
+| `standard_normal` | N(0, I) | The simple choice, for comparison |
+| `fitted_gaussian` | The Gaussian of all classes | New images of any class |
+| `class_conditional` | The ten class Gaussians, 500 images each | New images of a requested class |
+
+### 5. Measure them
+
+- **FID** compares the generated images with all TRAIN images, using features of a
+  pretrained InceptionV3 network. Lower is better.
+- **Classifier agreement** is the share of class-conditional images that a classifier
+  recognises as the requested class.
+- **Copy check** finds the nearest TRAIN image of every class-conditional image, to show
+  that the decoder does not just repeat its training data.
+
+## Run step 3
+
+### 1. Get the files that are not in Git
+
+| File | Put it in |
+|---|---|
+| `imagenet10_64_rgb.npz` (the dataset) | `data/processed/` |
+| `grid_gaussian_z256_b1_last.pt` (the VAE) | `results/local_vae/checkpoints/` |
+| `supervised_encoder_best.pt` (the classifier that judges the images) | `checkpoints/` |
+
+If the dataset or the VAE weights are lost, see [how to make them again](#the-rest-of-the-project).
+
+### 2. Install and run
+
+```bash
+git clone https://github.com/seiffmohammedd/Ci_project.git
+cd Ci_project
+git checkout classifiers-on-autoencoder
+python -m venv .venv
+source .venv/bin/activate          # Windows PowerShell: .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+
+python -m src.analysis.generate_images
 ```
 
-If PowerShell blocks activation, allow it for the current terminal only:
+The settings are in `configs/generation.yaml`. These options replace them for one run:
 
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\.venv\Scripts\Activate.ps1
-```
+| Option | Meaning |
+|---|---|
+| `--data FILE` | Another place for the dataset |
+| `--vae-checkpoints-dir FOLDER` | Another folder for the VAE weights |
+| `--classifier-checkpoint FILE` | Another place for the classifier weights |
+| `--device cuda` or `cpu` | The GPU is used by default when there is one |
+| `--skip-fid` | Leave out FID, which is the slow part without a GPU |
+| `--skip-agreement` | Leave out classifier agreement, if you do not have the classifier |
 
-If a configured Hub dataset requires authentication, run `hf auth login` and
-provide an authorized Hugging Face token when prompted. Never paste tokens
-into commands or commit them.
+The first run downloads the InceptionV3 weights for FID (about 96 MB).
 
-### Build the fixed dataset splits from Hugging Face
+### If it stops with an error
 
-The builder creates 90% TRAIN and 10% VAL from up to 1,300 training images
-per class, selects the fixed 10%-label subset from TRAIN, and uses 50 images
-per class from the Hub `validation` split as project TEST. **Before running,
-verify that all ten source validation splits are the official ILSVRC-2012
-validation images.** The flag only records your confirmation; it does not
-verify provenance.
+| Message | Reason |
+|---|---|
+| `VAE checkpoint not found` or `Classifier checkpoint not found` | The file is not in the folder above. |
+| `VAL MSE is ... but the record ... says ...` | The VAE weights or the dataset are not the ones from Milestone 1. |
+| `SHA-256 differs` | The classifier file is not the recorded one. If you retrained it on purpose, change `classifier.sha256` in the config. |
 
-```powershell
-$DatasetRoot = Join-Path $env:USERPROFILE "imagenet10-data"
-New-Item -ItemType Directory -Force -Path $DatasetRoot | Out-Null
-python -m src.data.build_hf_subset `
-  --confirm-validation-is-official-test `
-  --out "$DatasetRoot\imagenet10_64_rgb.npz" `
-  --splits-dir "data\indices" `
-  --report "results\tables\dataset_report.json" `
-  --manifest "results\tables\dataset_manifest.csv"
-```
+## What you get
 
-The large NPZ is written outside the repository. The fixed index files,
-manifest and report are small metadata artifacts. Keep the downloaded Hub
-cache and NPZ out of Git. To use raw ILSVRC folders instead, see the raw
-builder command below.
+`<run>` is `grid_gaussian_z256_b1`.
 
-### Configure and run training on Windows
+| File | Content | Slide |
+|---|---|---|
+| `results/figures/generation_latent_mismatch_<run>.png` | Mean and spread of the real codes, compared with N(0, I) | 22 |
+| `results/figures/generation_normal_vs_fitted_<run>.png` | 64 images from N(0, I) next to 64 from the fitted Gaussian (required figure 3) | 23 |
+| `results/figures/generation_class_samples_<run>.png` | Eight images of every class (VAE half of required figure 4) | 25 |
+| `results/figures/generation_copy_check_<run>.png` | The most suspicious image of every class and its nearest TRAIN image (required figure 6) | 27 |
+| `results/tables/table_2_3_generation.csv` | Table 2.3: FID, agreement, VAL error, training time | 27, 39 |
+| `results/tables/generation_by_class_<run>.csv` | Agreement and closest TRAIN distance of every class | 27 |
+| `results/tables/generation_latent_gaussians_<run>.csv` | Covariance type, number of codes and shrinkage of every Gaussian | 26 |
+| `results/runs/generation_<run>.json` | The run record with all settings, scores and SHA-256 hashes | 41 |
 
-Before training, edit `configs/vae.yaml` and `configs/classification.yaml`
-with a text editor:
+## How to read the results
 
-- In both files set `data_file` to the full NPZ path printed by
-  `$DatasetRoot`, for example `C:/Users/NAME/imagenet10-data/imagenet10_64_rgb.npz`.
-- Set **both** `output.run_record_dir` values to `results/runs` and **both**
-  `output.checkpoint_dir` values to `checkpoints`. The classifier looks for
-  the selected VAE in these shared locations.
-- Set classifier `output.test_eval_file` to `results/test_evals.json`.
-- For the planned Gaussian baseline, pass `--beta 1` as below. The checked-in
-  `configs/vae.yaml` currently says beta 0.2, whereas the existing saved
-  baseline was beta 1; keep each run's actual config truthful.
+- **N(0, I) against the fitted Gaussian.** Slide 22 shows N(0, I) failing for a *plain
+  autoencoder*. A VAE is trained to keep its codes near N(0, I), so expect a smaller
+  difference here. The spread of the means can also be below 1, because the means leave out
+  the noise that the VAE adds.
+- **FID.** The images are blurry, because the VAE decoder is blurry, and FID punishes blur.
+  FID also has a bias: with fewer images it comes out higher. Only compare FIDs made with
+  the same library, 5,000 images and the same TRAIN reference.
+- **Classifier agreement.** The judge is not perfect: it reaches 59 % accuracy on real VAL
+  images. So compare the agreement with `judge_accuracy_val_real` and
+  `judge_accuracy_val_rebuilds` in the run record. The second value shows how much is lost
+  through blur alone.
+- **Copy check.** The distance is the pixel RMSE on a 0 to 1 scale. A copied image would
+  be about as far from its source as a TRAIN image is from its own rebuild. The figure
+  prints that distance, so a much larger value means a new image.
+- **VAL error.** Table 2.3 rebuilds images from the mean codes. Milestone 1 used sampled
+  codes, so its value (0.0118) is slightly different.
 
-Fill in the VAE prediction fields in `docs/predictions.md` before formal
-training. Commit/push the prediction before running:
+## Choices to defend in the report
 
-```powershell
-git add docs/predictions.md
-git commit -m "Record VAE study prediction"
-git push
-```
+| Choice | Reason |
+|---|---|
+| VAE `grid_gaussian_z256_b1` | It has the lowest VAL negative ELBO (944.1) of the Gaussian-likelihood runs in `results/local_vae/runs/grid_comparison.csv`. Laplace and MSE runs use another scale and cannot be ranked against it. TEST was not used. |
+| Full covariance for all classes together | 11,700 codes are many more than 256 latent numbers. |
+| Ledoit-Wolf shrinkage for each class | About 1,170 codes are few for 256 latent numbers. The slides call a full covariance reliable only up to a latent size of about 128. |
+| One Gaussian per class, not a mixture | A mixture would split 1,170 codes over several covariances and make each one less reliable. |
+| `torch-fidelity` for FID | One named library, as the slides ask. Step 4 must use the same one. |
+| `supervised_encoder` as the judge | It is the best Milestone 1 classifier trained from scratch. Steps 1 and 2 should replace it. |
 
-Run the planned VAE baseline and five comparisons. Run separately, and keep
-the common epoch budget unchanged:
+The code is in `src/analysis/generate_images.py` (the whole workflow),
+`src/models/latent_gaussian.py` (fitting and sampling), `src/evaluation/generation.py`
+(the three measures) and `src/visualization/generation.py` (the figures). The tests are in
+`tests/test_generation.py`.
 
-```powershell
-python -m src.training.train_vae --config configs/vae.yaml --beta 1 --run-name vae_baseline
-python -m src.training.train_vae --config configs/vae.yaml --latent-dim 32 --beta 1 --run-name vae_z32_b1_wu0
-python -m src.training.train_vae --config configs/vae.yaml --latent-dim 256 --beta 1 --run-name vae_z256_b1_wu0
-python -m src.training.train_vae --config configs/vae.yaml --beta 0.25 --run-name vae_z128_b025_wu0
-python -m src.training.train_vae --config configs/vae.yaml --beta 4 --run-name vae_z128_b4_wu0
-python -m src.training.train_vae --config configs/vae.yaml --beta 1 --kl-warmup true --run-name vae_z128_b1_wu1
-```
+## What comes next
 
-Then fill the Label efficiency prediction in `docs/predictions.md`, commit
-it, and run classifiers and analysis:
+- **After steps 1 and 2:** put the new best classifier in the `classifier` section of
+  `configs/generation.yaml` and run step 3 again.
+- **Step 4:** train the VAE-GAN and save it like a Milestone 1 VAE run: `<run_id>_last.pt`
+  and a JSON run record. Then change `vae.run_id` and its folders in the config. The
+  Gaussians are fitted again on the new codes, and Table 2.3 gets a second row.
+- **Step 5:** only 10 % of the labels may be used. Call `fit_class_gaussians` with the codes
+  and labels of the `label10` split, not of all TRAIN images.
 
-```powershell
-git add docs/predictions.md
-git commit -m "Record label-efficiency prediction"
-git push
+## The rest of the project
 
-python -m src.training.train_classifiers --config configs/classification.yaml --data "$DatasetRoot\imagenet10_64_rgb.npz" --phase all
-python -m src.analysis.milestone1 --data "$DatasetRoot\imagenet10_64_rgb.npz" --output results
-```
+### Dataset
 
-Training resumes from a matching checkpoint. Do not reuse a run name if it
-would mix a different configuration with existing records/checkpoints. The
-classifier workflow uses the TEST gate; do not use TEST metrics to choose
-settings.
-
-## Download/build data and train on Linux
-
-From a terminal, authenticate to GitHub if needed, clone the repository, and
-install dependencies into a virtual environment:
+Ten classes, in the fixed order of `configs/dataset.yaml`: 11,700 TRAIN, 1,300 VAL and 500
+TEST images. A fixed 10 % of the TRAIN labels is saved for the label-efficiency study.
+Choose settings on VAL only. Every final model is evaluated on TEST once.
 
 ```bash
-gh auth login
-git clone https://github.com/Dawy007/ImageNet-Generative-Learning.git
-cd ImageNet-Generative-Learning
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+python -m src.data.build_hf_subset --confirm-validation-is-official-test
 ```
 
-If a configured Hub dataset requires authentication, use `hf auth login`.
-Set a storage directory outside the clone for the array, and verify all ten
-Hub TEST-source validation splits before using the confirmation flag:
+This writes `data/processed/imagenet10_64_rgb.npz`. Before you use the flag, check that the
+validation splits of the ten Hugging Face repositories are the official ILSVRC-2012
+validation images. The flag only records your confirmation. To build from the original
+ImageNet folders instead, see `python -m src.data.build_subset --help`.
+
+### VAE
+
+`src/models/vae.py`, trained with `src/training/train_vae.py`. The Milestone 1 grid had 48
+runs: four latent sizes, four beta values and three reconstruction losses. The comparison is
+in `results/local_vae/runs/grid_comparison.csv`. The planned run with KL warm-up has not
+been done. The first five VAE runs are in `results/runs/`.
+
+The Colab notebook `notebooks/train_vae_colab.ipynb` still builds the dataset and trains the
+VAEs, but it clones the old repository, so change `GITHUB_OWNER` and `REPO_NAME` first. Skip
+its sections 5c and 5d: they were written for the older classifiers on the VAE encoder.
+
+To train the step 3 VAE again, first fill in and commit the "VAE settings" section of
+`docs/predictions.md`, because the trainer refuses to start without it:
 
 ```bash
-export DATASET_ROOT="$HOME/imagenet10-data"
-mkdir -p "$DATASET_ROOT"
-python -m src.data.build_hf_subset \
-  --confirm-validation-is-official-test \
-  --out "$DATASET_ROOT/imagenet10_64_rgb.npz" \
-  --splits-dir data/indices \
-  --report results/tables/dataset_report.json \
-  --manifest results/tables/dataset_manifest.csv
+python -m src.training.run_vae_grid --config configs/vae.yaml \
+  --data data/processed/imagenet10_64_rgb.npz \
+  --latent-dims 256 --betas 1 --methods gaussian \
+  --runs-dir results/local_vae/runs --checkpoints-dir results/local_vae/checkpoints \
+  --comparison-csv results/local_vae/runs/retrained_comparison.csv
 ```
 
-Edit `configs/vae.yaml` and `configs/classification.yaml` before training:
-set `data_file` to the full `$DATASET_ROOT/imagenet10_64_rgb.npz` path, both
-run-record directories to `results/runs`, both checkpoint directories to
-`checkpoints`, and classifier `test_eval_file` to
-`results/test_evals.json`. The classifier and VAE must share run/checkpoint
-directories. In the VAE config, the baseline beta is explicitly overridden
-to 1 by the command below; the config's current beta is 0.2.
+This also updates the run record, so step 3 accepts the new weights.
 
-Fill in and commit the required VAE prediction before training:
+### Plain autoencoder and classifiers
+
+The plain autoencoder (`src/models/autoencoder.py`, four runs in `results/ae/`) is not used
+in step 3. The Milestone 1 classifiers are built on its encoder design, so its code must
+stay. `ae_z256` was selected, with a VAL error of 0.0098.
+
+| Classifier, 100 % of the labels | VAL macro-F1 | TEST macro-F1 |
+|---|---|---|
+| Linear probe | 0.367 | 0.317 |
+| MLP probe | 0.433 | 0.380 |
+| Fine-tuned encoder | 0.566 | 0.508 |
+| Supervised encoder, from scratch | **0.592** | **0.529** |
+| Pretrained ResNet-18, reference only | 0.971 | 0.943 |
+
+The pretrained network saw ImageNet before, so only its TEST value is a fair reference.
+The 10 % label results are in `results/tables/table_1_4_label_efficiency.csv`. The
+predictions for these studies are in `results/predictions.md`.
+
+### Tests
 
 ```bash
-git add docs/predictions.md
-git commit -m "Record VAE study prediction"
-git push
+python -m pytest
 ```
 
-Run the six Gaussian VAE settings:
+### Rules for the repository
 
-```bash
-python -m src.training.train_vae --config configs/vae.yaml --beta 1 --run-name vae_baseline
-python -m src.training.train_vae --config configs/vae.yaml --latent-dim 32 --beta 1 --run-name vae_z32_b1_wu0
-python -m src.training.train_vae --config configs/vae.yaml --latent-dim 256 --beta 1 --run-name vae_z256_b1_wu0
-python -m src.training.train_vae --config configs/vae.yaml --beta 0.25 --run-name vae_z128_b025_wu0
-python -m src.training.train_vae --config configs/vae.yaml --beta 4 --run-name vae_z128_b4_wu0
-python -m src.training.train_vae --config configs/vae.yaml --beta 1 --kl-warmup true --run-name vae_z128_b1_wu1
-```
+- Do not commit images, `.npz` files or weights. `.gitignore` blocks them.
+- Write and commit a prediction before each study.
+- Keep the record of every run, failed runs included.
 
-For a local Cartesian sweep of four latent dimensions, four beta values, and
-Gaussian, Laplace, and summed-MSE reconstruction objectives (48 runs total),
-use the grid runner instead of launching each command manually. It asks for
-confirmation before starting, uses the same seed and training budget from the
-config for every run, saves separate checkpoints/records, and writes a CSV
-comparison when all runs finish:
-
-```bash
-python -m src.training.run_vae_grid \
-  --config configs/vae.yaml \
-  --data "$DATASET_ROOT/imagenet10_64_rgb.npz" \
-  --runs-dir results/local_vae/runs \
-  --checkpoints-dir results/local_vae/checkpoints
-```
-
-The defaults are latent sizes `32,64,128,256` and betas `0.25,0.5,1,4`;
-override them with `--latent-dims` and `--betas` if needed. The output table is
-`results/local_vae/runs/grid_comparison.csv`. To continue an interrupted sweep,
-run the same command with the same settings. Use a new `--run-prefix` if
-changing the training budget or other run settings. Compare `val_mse_per_pixel`
-across objectives as the common reconstruction metric; reconstruction and
-beta=1 objective values use method-specific scales. The MSE option sums
-squared pixel errors (rather than averaging them); it is not a true
-probabilistic likelihood, so interpret its objective value accordingly. The
-VAE training script also requires the VAE prediction fields in
-`docs/predictions.md` to be completed before it will start.
-
-Then complete and commit the label-efficiency prediction and run the
-classifier comparison and analysis:
-
-```bash
-git add docs/predictions.md
-git commit -m "Record label-efficiency prediction"
-git push
-
-python -m src.training.train_classifiers \
-  --config configs/classification.yaml \
-  --data "$DATASET_ROOT/imagenet10_64_rgb.npz" \
-  --phase all
-python -m src.analysis.milestone1 \
-  --data "$DATASET_ROOT/imagenet10_64_rgb.npz" \
-  --output results
-```
-
-Check `git status` before committing results. Never add the NPZ or checkpoint
-files to Git.
-
-### Raw official ILSVRC folder alternative (Windows or Linux)
-
-Use this route if the Hugging Face validation provenance is not confirmed.
-It requires authorized ILSVRC data with `train/<WNID>/`, `val/`,
-`ILSVRC2012_validation_ground_truth.txt`, and devkit `meta.mat`. Supply
-absolute paths; the class WNIDs must already be configured in
-`configs/dataset.yaml`.
-
-Windows PowerShell:
-
-```powershell
-$DatasetRoot = Join-Path $env:USERPROFILE "imagenet10-data"
-python -m src.data.build_subset `
-  --config configs/dataset.yaml `
-  --train-dir "D:\ILSVRC\Data\CLS-LOC\train" `
-  --val-dir "D:\ILSVRC\Data\CLS-LOC\val" `
-  --val-gt "D:\ILSVRC\devkit\data\ILSVRC2012_validation_ground_truth.txt" `
-  --meta "D:\ILSVRC\devkit\data\meta.mat" `
-  --out "$DatasetRoot\imagenet10_64_rgb.npz" `
-  --splits-dir "data\indices" `
-  --report "results\tables\dataset_report.json" `
-  --manifest "results\tables\dataset_manifest.csv"
-```
-
-Linux:
-
-```bash
-DATASET_ROOT="$HOME/imagenet10-data"
-python -m src.data.build_subset \
-  --config configs/dataset.yaml \
-  --train-dir "/data/ILSVRC/Data/CLS-LOC/train" \
-  --val-dir "/data/ILSVRC/Data/CLS-LOC/val" \
-  --val-gt "/data/ILSVRC/devkit/data/ILSVRC2012_validation_ground_truth.txt" \
-  --meta "/data/ILSVRC/devkit/data/meta.mat" \
-  --out "$DATASET_ROOT/imagenet10_64_rgb.npz" \
-  --splits-dir data/indices \
-  --report results/tables/dataset_report.json \
-  --manifest results/tables/dataset_manifest.csv
-```
-
-### Google Colab
-
-The one-file entry point is
-[`notebooks/train_vae_colab.ipynb`](../notebooks/train_vae_colab.ipynb).
-Open it in Colab, select a GPU runtime, and add `GITHUB_TOKEN` in Colab
-Secrets if the repository is private. Add `HF_TOKEN` only if the Hub asks for
-authentication. Run the cells from top to bottom; the notebook mounts Drive,
-clones/updates the repository, installs `requirements.txt`, builds and
-validates the dataset, copies it to the VM, trains, analyses and syncs results.
-Its explicit confirmation gate requires the user to verify all ten TEST
-source splits first. Complete `docs/predictions.md` before training.
-
-The corresponding Colab shell commands, if running cells manually after
-cloning/changing into the repository and mounting Drive, are:
-
-```bash
-%pip install -q -r requirements.txt
-python -m src.data.build_hf_subset \
-  --confirm-validation-is-official-test \
-  --out /content/drive/MyDrive/imagenet-representation-learning/data/imagenet10_64_rgb.npz \
-  --splits-dir /content/drive/MyDrive/imagenet-representation-learning/data/indices \
-  --report /content/drive/MyDrive/imagenet-representation-learning/results/tables/dataset_report.json \
-  --manifest /content/drive/MyDrive/imagenet-representation-learning/results/tables/dataset_manifest.csv
-```
-
-In Colab, do **not** run the above build command until dataset provenance has
-been verified. The notebook also configures temporary runtime YAML files so
-datasets are read from `/content/data/` and checkpoints/run records persist in
-Drive. Prefer its training cells over raw commands. The equivalent training
-commands are:
-
-```bash
-python -m src.training.train_vae --config /content/vae_colab.yaml --beta 1 --run-name vae_baseline
-python -m src.training.train_vae --config /content/vae_colab.yaml --latent-dim 32 --beta 1 --run-name vae_z32_b1_wu0
-python -m src.training.train_vae --config /content/vae_colab.yaml --latent-dim 256 --beta 1 --run-name vae_z256_b1_wu0
-python -m src.training.train_vae --config /content/vae_colab.yaml --beta 0.25 --run-name vae_z128_b025_wu0
-python -m src.training.train_vae --config /content/vae_colab.yaml --beta 4 --run-name vae_z128_b4_wu0
-python -m src.training.train_vae --config /content/vae_colab.yaml --beta 1 --kl-warmup true --run-name vae_z128_b1_wu1
-
-python -m src.training.train_classifiers \
-  --config /content/classification_colab.yaml \
-  --data /content/data/imagenet10_64_rgb.npz \
-  --phase all
-python -m src.analysis.milestone1 \
-  --data /content/data/imagenet10_64_rgb.npz \
-  --vae-config /content/vae_colab.yaml \
-  --classifier-config /content/classification_colab.yaml \
-  --output results
-```
-
-Checkpoints and run records should persist under
-`/content/drive/MyDrive/imagenet-representation-learning/`. Colab's
-`/content/` is temporary. Keep the NPZ and weights in Drive, not Git.
-
-## Data and evaluation protocol
-
-- Preserve the ten assignment-card classes and their order in
-  `configs/dataset.yaml`.
-- Use up to 1,300 images per class for the training pool, deterministically
-  stratified into 90% TRAIN and 10% VAL. Save and reuse the indices.
-- Use the class-specific 50-image-per-class official validation subset as
-  project TEST only if its provenance is established. Use VAL for selection,
-  never TEST.
-- Keep original images, processed NPZ files and checkpoints outside the Git
-  repository. Share them only through authorized storage.
-- Record each run's commit, configuration, seed, hardware, duration, metrics
-  and checkpoint hash/location. Keep failures in the run history as well.
-
-## Documentation layout
-
-All Markdown files are kept in `docs/`. This file is the project overview,
-operational guide and handoff; `CODE_GUIDE.md` covers implementation details;
-`predictions.md` is an operational template read by training code. This avoids
-duplicating the same status and setup instructions across multiple reports.
+`docs/CODE_GUIDE.md` describes the source files. Its Milestone 1 part still describes
+classifiers on the VAE encoder.

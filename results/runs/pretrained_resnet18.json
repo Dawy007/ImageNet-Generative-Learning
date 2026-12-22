@@ -1,0 +1,140 @@
+{
+  "run_id": "pretrained_resnet18",
+  "kind": "classifier",
+  "member": "ahmed74-cmd",
+  "commit": "5db00b4ee1d3be4017f4b6361297934629b37e85",
+  "config": {
+    "kind": "pretrained_resnet18",
+    "seed": 473,
+    "train_fraction": 100.0,
+    "latent_dim": 256,
+    "training": {
+      "max_steps": 5000,
+      "batch_size": 128,
+      "optimizer": "adamw",
+      "learning_rate": 0.0001,
+      "weight_decay": 0.0001,
+      "validation_every_steps": 250,
+      "early_stopping_patience": 10,
+      "augmentation": "horizontal_flip_color_jitter",
+      "num_workers": 2,
+      "checkpoint_every_steps": 500,
+      "device": "auto"
+    }
+  },
+  "seed": 473,
+  "gpu": "Tesla T4",
+  "train_time_s": null,
+  "peak_gpu_mem_mb": null,
+  "status": "finished",
+  "sessions": null,
+  "metrics": {
+    "val_accuracy": 0.9707692307692307,
+    "val_macro_f1": 0.9707266968618333,
+    "test_accuracy": 0.942,
+    "test_macro_f1": 0.9425962713196462,
+    "best_step": 750,
+    "parameters": 11181642,
+    "training_steps": 3250,
+    "training_time_s": null,
+    "inference_time_s": 0.4476205069995558,
+    "inference_ms_per_image": 0.8952410139991116,
+    "peak_gpu_mem_mb": null,
+    "input_size": 224
+  },
+  "history": [
+    {
+      "step": 250,
+      "train_loss": 0.20237920831143857,
+      "val_loss": 0.12338046729564667,
+      "val_accuracy": 0.9661538461538461,
+      "val_macro_f1": 0.966085414267658
+    },
+    {
+      "step": 500,
+      "train_loss": 0.02273906367458403,
+      "val_loss": 0.11808966100215912,
+      "val_accuracy": 0.963076923076923,
+      "val_macro_f1": 0.9630574062042904
+    },
+    {
+      "step": 750,
+      "train_loss": 0.007219104737043381,
+      "val_loss": 0.11149909347295761,
+      "val_accuracy": 0.9707692307692307,
+      "val_macro_f1": 0.9707266968618333
+    },
+    {
+      "step": 1000,
+      "train_loss": 0.002608628956368193,
+      "val_loss": 0.10990335047245026,
+      "val_accuracy": 0.9676923076923077,
+      "val_macro_f1": 0.9676438123641328
+    },
+    {
+      "step": 1250,
+      "train_loss": 0.0015069059317465872,
+      "val_loss": 0.11244046688079834,
+      "val_accuracy": 0.9661538461538461,
+      "val_macro_f1": 0.9661563934565878
+    },
+    {
+      "step": 1500,
+      "train_loss": 0.0008294853564584628,
+      "val_loss": 0.11056368052959442,
+      "val_accuracy": 0.9669230769230769,
+      "val_macro_f1": 0.9668720495957552
+    },
+    {
+      "step": 1750,
+      "train_loss": 0.0007818546382477507,
+      "val_loss": 0.12186180800199509,
+      "val_accuracy": 0.9646153846153847,
+      "val_macro_f1": 0.9646877342408638
+    },
+    {
+      "step": 2000,
+      "train_loss": 0.04646311676851474,
+      "val_loss": 0.20265181362628937,
+      "val_accuracy": 0.9446153846153846,
+      "val_macro_f1": 0.9446741431965187
+    },
+    {
+      "step": 2250,
+      "train_loss": 0.009204764438210987,
+      "val_loss": 0.17429673671722412,
+      "val_accuracy": 0.9453846153846154,
+      "val_macro_f1": 0.9453961971183468
+    },
+    {
+      "step": 2500,
+      "train_loss": 0.004383942447486334,
+      "val_loss": 0.17341282963752747,
+      "val_accuracy": 0.95,
+      "val_macro_f1": 0.9499535418189156
+    },
+    {
+      "step": 2750,
+      "train_loss": 0.0038618789083557205,
+      "val_loss": 0.15763774514198303,
+      "val_accuracy": 0.9546153846153846,
+      "val_macro_f1": 0.9545939266290695
+    },
+    {
+      "step": 3000,
+      "train_loss": 0.006179695960599929,
+      "val_loss": 0.16030550003051758,
+      "val_accuracy": 0.9546153846153846,
+      "val_macro_f1": 0.9548181214038383
+    },
+    {
+      "step": 3250,
+      "train_loss": 0.002315188274369575,
+      "val_loss": 0.18740741908550262,
+      "val_accuracy": 0.9484615384615385,
+      "val_macro_f1": 0.9483948876112877
+    }
+  ],
+  "recovered_from_checkpoint": true,
+  "recovery_note": "Record rebuilt after a Colab disconnect. TEST numbers and the checkpoint hash come from the TEST gate log; VAL numbers were recomputed from the logged checkpoint; the history comes from the checkpoint. Training time, peak GPU memory and the hyperparameter-trial records were not saved. commit = HEAD at recovery time."
+}

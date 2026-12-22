@@ -1,0 +1,7 @@
+model,trial_id,mode,encoder_lr,head_lr,weight_decay,best_step,val_accuracy,val_macro_f1,parameters,training_time_s,peak_gpu_mem_mb,selected
+fine_tuned_encoder,uniform_lr1e-4_wd1e-4,uniform,0.0001,0.0001,0.0001,1750,0.556923,0.553308,2193226,70.27,1330.8,False
+fine_tuned_encoder,uniform_lr3e-4_wd1e-4,uniform,0.0003,0.0003,0.0001,1750,0.549231,0.552697,2193226,63.652,1330.8,False
+fine_tuned_encoder,uniform_lr1e-3_wd1e-4,uniform,0.001,0.001,0.0001,750,0.575385,0.571082,2193226,49.364,1330.8,True
+fine_tuned_encoder,diff_enc1e-4_head1e-3_wd1e-4,differential,0.0001,0.001,0.0001,2500,0.556154,0.551599,2193226,71.21,1330.8,False
+fine_tuned_encoder,diff_enc3e-4_head1e-3_wd1e-4,differential,0.0003,0.001,0.0001,2000,0.553846,0.552895,2193226,64.569,1330.8,False
+fine_tuned_encoder,diff_enc1e-4_head1e-3_wd1e-3,differential,0.0001,0.001,0.001,2000,0.55,0.546684,2193226,64.126,1330.8,False
