@@ -164,5 +164,31 @@
       "weight_decay": 0.001,
       "dropout": 0.3
     }
+  },
+  "vit": {
+    "lr3e-4_wd1e-2_drop0p1": {
+      "trial_id": "lr3e-4_wd1e-2_drop0p1",
+      "lr": 0.0003,
+      "weight_decay": 0.01,
+      "dropout": 0.1
+    },
+    "lr1e-3_wd1e-2_drop0p1": {
+      "trial_id": "lr1e-3_wd1e-2_drop0p1",
+      "lr": 0.001,
+      "weight_decay": 0.01,
+      "dropout": 0.1
+    },
+    "lr1e-3_wd5e-2_drop0p1": {
+      "trial_id": "lr1e-3_wd5e-2_drop0p1",
+      "lr": 0.001,
+      "weight_decay": 0.05,
+      "dropout": 0.1
+    },
+    "lr1e-3_wd5e-2_drop0p2": {
+      "trial_id": "lr1e-3_wd5e-2_drop0p2",
+      "lr": 0.001,
+      "weight_decay": 0.05,
+      "dropout": 0.2
+    }
   }
 }

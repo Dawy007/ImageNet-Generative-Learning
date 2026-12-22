@@ -50,7 +50,7 @@ from src.utils.test_gate import evaluate_test_once
 MODEL_BUILDERS: dict[str, Callable[[int], nn.Module]] = {
     "supervised_encoder": lambda num_classes: EncoderClassifier(latent_dim=256, num_classes=num_classes),
     "efficientnet": lambda num_classes: EfficientNet64(num_classes=num_classes, dropout=0.3),
-    "vit": lambda num_classes: ViT64(num_classes=num_classes, dropout=0.1),
+    "vit": lambda num_classes: ViT64(num_classes=num_classes, dropout=0.2),
 }
 
 

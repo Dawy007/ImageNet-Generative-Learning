@@ -1,0 +1,2 @@
+checkpoint_id,model,filename,sha256,split_evaluation,notes
+vit,vit,vit_best.pt,f4c9809077c2afc91b30c63273263a4e0fe4058c5cce095a80ec0b7d3157019f,VAL; TEST once,"100% labels, seed 473, lr1e-3_wd5e-2_drop0p2"
