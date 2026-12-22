@@ -19,3 +19,9 @@ Written before training the four runs. Do not change these after seeing results.
 - Date: 2026-12-01
 - Member: Ahmed
 - Prediction and reason: At 10% of the labels, the fine-tuned autoencoder encoder will reach a higher VAL macro-F1 than the supervised baseline trained from random weights. The autoencoder saw all TRAIN pictures (about 11,700) during pretraining, while the baseline sees only the labelled 10% (about 1,170) and is likely to overfit them.
+
+## Optimiser study
+
+- Date: 2026-12-22
+- Member: Mohamed Ibrahim
+- Prediction and reason: On the selected best Milestone 2 classifier trained from scratch under the 5,000-step budget, AdamW and NAdam at a moderate learning rate (around 1e-3) will reach 90% of their best VAL accuracy in fewer steps and achieve higher final VAL macro-F1 than RMSprop and SGD with Nesterov momentum. Adaptive per-parameter step scaling speeds up early convergence on 64x64 ImageNet-10, while decoupled weight decay in AdamW regularizes the network more cleanly than coupled L2 decay in standard Adam. SGD with Nesterov momentum is expected to be more sensitive to learning rate and slower to reach 90% accuracy, though its best learning rate (around 0.03) may close part of the final accuracy gap.
