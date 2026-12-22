@@ -190,5 +190,31 @@
       "weight_decay": 0.05,
       "dropout": 0.2
     }
+  },
+  "resnet": {
+    "lr3e-4_wd1e-4_drop0p0": {
+      "trial_id": "lr3e-4_wd1e-4_drop0p0",
+      "lr": 0.0003,
+      "weight_decay": 0.0001,
+      "dropout": 0.0
+    },
+    "lr1e-3_wd1e-4_drop0p0": {
+      "trial_id": "lr1e-3_wd1e-4_drop0p0",
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "dropout": 0.0
+    },
+    "lr3e-3_wd1e-4_drop0p0": {
+      "trial_id": "lr3e-3_wd1e-4_drop0p0",
+      "lr": 0.003,
+      "weight_decay": 0.0001,
+      "dropout": 0.0
+    },
+    "lr1e-3_wd1e-3_drop0p2": {
+      "trial_id": "lr1e-3_wd1e-3_drop0p2",
+      "lr": 0.001,
+      "weight_decay": 0.001,
+      "dropout": 0.2
+    }
   }
 }

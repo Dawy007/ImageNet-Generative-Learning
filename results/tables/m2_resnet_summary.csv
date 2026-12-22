@@ -1,0 +1,2 @@
+model,chosen_setting,val_accuracy,val_macro_f1,test_accuracy,test_macro_f1,parameters,training_time_s,inference_ms_per_image,peak_gpu_mem_mb
+resnet,lr3e-3_wd1e-4_drop0p0,0.780769,0.779759,0.758,0.760253,2797610,1436.495,0.665567,1865.2

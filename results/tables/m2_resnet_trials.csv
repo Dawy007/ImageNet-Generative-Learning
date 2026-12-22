@@ -1,0 +1,5 @@
+model,trial_id,learning_rate,weight_decay,dropout,best_step,val_accuracy,val_macro_f1,parameters,training_time_s,peak_gpu_mem_mb,selected
+resnet,lr3e-4_wd1e-4_drop0p0,0.0003,0.0001,0.0,2250,0.700769,0.701184,2797610,1389.502,1864.7,False
+resnet,lr1e-3_wd1e-4_drop0p0,0.001,0.0001,0.0,3250,0.761538,0.762299,2797610,1428.102,1865.2,False
+resnet,lr3e-3_wd1e-4_drop0p0,0.003,0.0001,0.0,4750,0.784615,0.782339,2797610,1451.264,1865.2,True
+resnet,lr1e-3_wd1e-3_drop0p2,0.001,0.001,0.2,4750,0.755385,0.754026,2797610,1443.691,1865.2,False
