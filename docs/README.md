@@ -224,8 +224,11 @@ ImageNet folders instead, see `python -m src.data.build_subset --help`.
 `src/models/vae.py`, trained with `src/training/train_vae.py`. The Milestone 1 grid had 48
 runs: four latent sizes, four beta values and three reconstruction losses. The comparison is
 in `results/local_vae/runs/grid_comparison.csv`. The planned run with KL warm-up has not
-been done. The other run records, the first five VAE runs and the Colab notebook are on the
-`main` branch.
+been done. The first five VAE runs are in `results/runs/`.
+
+The Colab notebook `notebooks/train_vae_colab.ipynb` still builds the dataset and trains the
+VAEs, but it clones the old repository, so change `GITHUB_OWNER` and `REPO_NAME` first. Skip
+its sections 5c and 5d: they were written for the older classifiers on the VAE encoder.
 
 To train the step 3 VAE again, first fill in and commit the "VAE settings" section of
 `docs/predictions.md`, because the trainer refuses to start without it:
@@ -264,14 +267,11 @@ predictions for these studies are in `results/predictions.md`.
 python -m pytest
 ```
 
-`test_required_project_directories_exist` fails on this branch, because the `notebooks/`
-folder is only on `main`.
-
 ### Rules for the repository
 
 - Do not commit images, `.npz` files or weights. `.gitignore` blocks them.
 - Write and commit a prediction before each study.
 - Keep the record of every run, failed runs included.
 
-`docs/CODE_GUIDE.md` describes the source files. Its Milestone 1 part was written for the VAE
-version on `main`.
+`docs/CODE_GUIDE.md` describes the source files. Its Milestone 1 part still describes
+classifiers on the VAE encoder.

@@ -50,7 +50,7 @@ The repository contains five main parts:
    VAL MSE, then runs the full-label and 10%-label classifier comparisons.
 5. `src/analysis/milestone1.py` turns the saved data report, run records, and
    checkpoints into the Milestone 1 CSV tables and figures.
-6. `notebooks/train_vae_colab.ipynb`, on the `main` branch only, provides the Colab/Drive sequence for
+6. `notebooks/train_vae_colab.ipynb` provides the Colab/Drive sequence for
    running those steps. TEST is kept for final evaluation and not model
    selection.
 
