@@ -70,19 +70,19 @@ class EfficientNet64(nn.Module):
 
     def __init__(self, num_classes: int = 10, dropout: float = 0.2) -> None:
         super().__init__()
-        # Stem keeps full 64x64 resolution so fine details are preserved early
+        # Stem downsamples 64x64 -> 32x32 (standard EfficientNet/MobileNetV2 stem)
         self.stem = nn.Sequential(
-            nn.Conv2d(3, 32, kernel_size=3, stride=1, padding=1, bias=False),
+            nn.Conv2d(3, 32, kernel_size=3, stride=2, padding=1, bias=False),
             nn.BatchNorm2d(32),
             nn.ReLU6(inplace=True),
         )
 
-        # Five MBConv stages gradually downsampling 64 -> 32 -> 16 -> 8 -> 4
+        # Five MBConv stages across 32 -> 16 -> 8 -> 4 spatial pyramid
         self.stages = nn.Sequential(
-            # Stage 1: 64x64, 32 -> 24
+            # Stage 1: 32x32, 32 -> 24
             MBConvBlock(32, 24, stride=1, expand_ratio=1),
             # Stage 2: 32x32, 24 -> 32
-            MBConvBlock(24, 32, stride=2, expand_ratio=4),
+            MBConvBlock(24, 32, stride=1, expand_ratio=4),
             MBConvBlock(32, 32, stride=1, expand_ratio=4),
             # Stage 3: 16x16, 32 -> 64
             MBConvBlock(32, 64, stride=2, expand_ratio=4),

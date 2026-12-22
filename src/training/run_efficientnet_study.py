@@ -362,9 +362,9 @@ def plot_efficientnet_block_diagram(out_path: Path, param_count: int) -> None:
 
     row1 = [
         (0.15, 1.25, "Input\n3x64x64", "none"),
-        (1.68, 1.50, "Stem Conv 3x3\ns1 + BN + ReLU6\n32x64x64", "conv"),
-        (3.46, 1.68, "Stage 1: MBConv\n1x (e=1, s=1)\n24x64x64", "mbconv"),
-        (5.42, 1.68, "Stage 2: MBConv\n2x (e=4, s=2)\n32x32x32", "mbconv"),
+        (1.68, 1.50, "Stem Conv 3x3\ns2 + BN + ReLU6\n32x32x32", "conv"),
+        (3.46, 1.68, "Stage 1: MBConv\n1x (e=1, s=1)\n24x32x32", "mbconv"),
+        (5.42, 1.68, "Stage 2: MBConv\n2x (e=4, s=1)\n32x32x32", "mbconv"),
         (7.38, 1.75, "Stage 3: MBConv\n3x (e=4, s=2)\n64x16x16", "mbconv"),
         (9.41, 1.85, "Stage 4: MBConv\n3x (e=6, s=2)\n96x8x8", "mbconv"),
     ]
