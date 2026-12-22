@@ -1,0 +1,198 @@
+{
+  "run_id": "grid_mse_z32_b0p25",
+  "kind": "vae_mse_experiment",
+  "member": "Ibrahim Eldawy",
+  "commit": "e67fe2e8b4933f4e1fa3cc0b7d372c93e4cf06ff",
+  "config": {
+    "run_name": "grid_mse_z32_b0p25",
+    "seed": 473,
+    "data_config": "configs/dataset.yaml",
+    "data_file": "/home/ibrahim-el-dawy/Study/Projects/CI/imagenet-representation-learning/data/processed/imagenet10_64_rgb.npz",
+    "model": {
+      "input_channels": 3,
+      "image_size": 64,
+      "latent_dim": 32
+    },
+    "objective": {
+      "reconstruction_likelihood": "mse",
+      "sigma2": 0.1,
+      "beta": 0.25,
+      "kl_warmup": false,
+      "kl_warmup_steps": 3000,
+      "laplace_scale": 1.0
+    },
+    "training": {
+      "epochs": 50,
+      "max_steps": null,
+      "batch_size": 128,
+      "optimizer": "adam",
+      "learning_rate": 0.001,
+      "validation_every_steps": 500,
+      "checkpoint_every_steps": 500,
+      "device": "auto"
+    },
+    "output": {
+      "run_record_dir": "/home/ibrahim-el-dawy/Study/Projects/CI/imagenet-representation-learning/results/local_vae/runs",
+      "checkpoint_dir": "/home/ibrahim-el-dawy/Study/Projects/CI/imagenet-representation-learning/results/local_vae/checkpoints"
+    }
+  },
+  "seed": 473,
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "train_time_s": 57.163,
+  "peak_gpu_mem_mb": 792.9,
+  "status": "finished",
+  "sessions": 1,
+  "metrics": {
+    "mse_per_pixel": 0.02240538309781979,
+    "recon": 275.31734750600964,
+    "kl": 75.50047302246094,
+    "neg_elbo": 350.8178205284706,
+    "active_units": 32,
+    "kl_per_dim": [
+      3.509040355682373,
+      2.222397565841675,
+      2.271552801132202,
+      2.154691219329834,
+      2.1763365268707275,
+      2.8492584228515625,
+      2.2104287147521973,
+      2.032470226287842,
+      2.300830364227295,
+      2.151387929916382,
+      2.3251333236694336,
+      2.144101619720459,
+      2.211158275604248,
+      2.0921037197113037,
+      2.3101484775543213,
+      2.3440215587615967,
+      2.910013437271118,
+      2.0940940380096436,
+      1.9436200857162476,
+      2.237013339996338,
+      1.9628182649612427,
+      2.137829303741455,
+      2.4290754795074463,
+      3.1704213619232178,
+      2.1209280490875244,
+      2.1817374229431152,
+      3.5905120372772217,
+      2.254040479660034,
+      2.122391700744629,
+      2.561880588531494,
+      2.310030221939087,
+      2.16900634765625
+    ]
+  },
+  "history": [
+    {
+      "step": 500,
+      "beta_t": 0.25,
+      "train_recon": 310.87664282226564,
+      "train_kl": 73.36348236894608,
+      "val_recon": 267.24784104567306,
+      "val_mse_per_pixel": 0.021748684980930424,
+      "val_kl": 75.98675537109375,
+      "val_neg_elbo": 343.2345964167668,
+      "val_active_units": 32
+    },
+    {
+      "step": 1000,
+      "beta_t": 0.25,
+      "train_recon": 260.5040964050293,
+      "train_kl": 73.53269186401367,
+      "val_recon": 266.0207684795673,
+      "val_mse_per_pixel": 0.02164882555986062,
+      "val_kl": 76.02648162841797,
+      "val_neg_elbo": 342.0472501079853,
+      "val_active_units": 32
+    },
+    {
+      "step": 1500,
+      "beta_t": 0.25,
+      "train_recon": 252.7757413330078,
+      "train_kl": 73.38456735229492,
+      "val_recon": 260.2697723858173,
+      "val_mse_per_pixel": 0.021180808299627058,
+      "val_kl": 75.33731842041016,
+      "val_neg_elbo": 335.60709080622746,
+      "val_active_units": 32
+    },
+    {
+      "step": 2000,
+      "beta_t": 0.25,
+      "train_recon": 245.67439587402345,
+      "train_kl": 73.53707531738281,
+      "val_recon": 261.84656888521636,
+      "val_mse_per_pixel": 0.021309128327247424,
+      "val_kl": 72.67830657958984,
+      "val_neg_elbo": 334.5248754648062,
+      "val_active_units": 32
+    },
+    {
+      "step": 2500,
+      "beta_t": 0.25,
+      "train_recon": 240.11564288330078,
+      "train_kl": 73.89687612915039,
+      "val_recon": 264.14707932692306,
+      "val_mse_per_pixel": 0.021496344346266526,
+      "val_kl": 75.39921569824219,
+      "val_neg_elbo": 339.54629502516525,
+      "val_active_units": 32
+    },
+    {
+      "step": 3000,
+      "beta_t": 0.25,
+      "train_recon": 235.88614672851563,
+      "train_kl": 74.52877600097656,
+      "val_recon": 265.6007774939904,
+      "val_mse_per_pixel": 0.021614646605956248,
+      "val_kl": 74.61405944824219,
+      "val_neg_elbo": 340.2148369422326,
+      "val_active_units": 32
+    },
+    {
+      "step": 3500,
+      "beta_t": 0.25,
+      "train_recon": 231.76838638305665,
+      "train_kl": 75.01886238098145,
+      "val_recon": 267.05989896334137,
+      "val_mse_per_pixel": 0.02173339021511567,
+      "val_kl": 75.78524017333984,
+      "val_neg_elbo": 342.8451391366812,
+      "val_active_units": 32
+    },
+    {
+      "step": 4000,
+      "beta_t": 0.25,
+      "train_recon": 228.6031325378418,
+      "train_kl": 75.43673429870606,
+      "val_recon": 272.0664997746394,
+      "val_mse_per_pixel": 0.02214082843218094,
+      "val_kl": 74.86778259277344,
+      "val_neg_elbo": 346.93428236741283,
+      "val_active_units": 32
+    },
+    {
+      "step": 4500,
+      "beta_t": 0.25,
+      "train_recon": 225.45018780517577,
+      "train_kl": 75.82738720703125,
+      "val_recon": 269.11204251802883,
+      "val_mse_per_pixel": 0.021900394085126045,
+      "val_kl": 75.05007934570312,
+      "val_neg_elbo": 344.16212186373195,
+      "val_active_units": 32
+    },
+    {
+      "step": 4600,
+      "beta_t": 0.25,
+      "train_recon": 223.0888557434082,
+      "train_kl": 76.12027793884278,
+      "val_recon": 275.31734149639425,
+      "val_mse_per_pixel": 0.02240538260875604,
+      "val_kl": 75.50047302246094,
+      "val_neg_elbo": 350.8178145188552,
+      "val_active_units": 32
+    }
+  ]
+}

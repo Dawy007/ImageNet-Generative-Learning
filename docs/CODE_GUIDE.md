@@ -46,8 +46,8 @@ The repository contains five main parts:
 3. `src/training/train_vae.py` trains each VAE setting in `configs/vae.yaml`.
    It saves checkpoints and run records, and selects settings using VAL
    measurements.
-4. `src/training/train_classifiers.py` chooses the best VAE by VAL negative
-   ELBO, then runs the full-label and 10%-label classifier comparisons.
+4. `src/training/train_classifiers.py` chooses the best plain autoencoder by
+   VAL MSE, then runs the full-label and 10%-label classifier comparisons.
 5. `src/analysis/milestone1.py` turns the saved data report, run records, and
    checkpoints into the Milestone 1 CSV tables and figures.
 6. `notebooks/train_vae_colab.ipynb` provides the Colab/Drive sequence for
@@ -578,7 +578,7 @@ Controls the classifier and representation comparisons.
 ### `configs/generation.yaml`
 
 Settings for Milestone 2 step 3, described in
-[`MILESTONE2_STEP3.md`](MILESTONE2_STEP3.md): the selected autoencoder, the covariance of
+[`README.md`](README.md): the selected VAE, the covariance of
 the fitted Gaussians, the judging classifier, the FID settings and the output folders.
 `synthetic_training` is a plan for step 5 and is not used yet.
 

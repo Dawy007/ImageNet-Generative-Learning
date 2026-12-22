@@ -44,7 +44,7 @@ def plot_standard_vs_fitted(standard: np.ndarray, fitted: np.ndarray, path) -> N
 
 
 def plot_class_samples(samples: list[np.ndarray], class_names: list[str], path) -> None:
-    """Required figure 4 (autoencoder half): one row of samples for every class."""
+    """Required figure 4 (VAE half): one row of samples for every class."""
     fig, axes = plt.subplots(len(samples), 1, figsize=(len(samples[0]) * 1.05 + 2.6, len(samples) * 1.08),
                              squeeze=False)
     for ax, images, name in zip(axes[:, 0], samples, class_names):
