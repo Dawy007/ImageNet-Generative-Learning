@@ -69,7 +69,7 @@ run records/results.
    storage locations and SHA-256 hashes for weights used in reported results.
 7. Complete Milestone 2: classifier/optimizer comparisons, VAE and VAE-GAN
    generation, FID/KID and synthetic-data experiments. The code for step 3 (new images)
-   is ready to run; see [`MILESTONE2_STEP3.md`](MILESTONE2_STEP3.md).
+   is ready to run with the VAE; see [`MILESTONE2_STEP3.md`](MILESTONE2_STEP3.md).
 
 ## Quick file map
 
