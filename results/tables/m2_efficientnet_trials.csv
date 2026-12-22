@@ -1,0 +1,5 @@
+model,trial_id,learning_rate,weight_decay,dropout,best_step,val_accuracy,val_macro_f1,parameters,training_time_s,peak_gpu_mem_mb,selected
+efficientnet,lr1e-3_wd1e-4_drop0p2,0.001,0.0001,0.2,2250,0.728462,0.727493,938714,990.129,2759.2,False
+efficientnet,lr3e-3_wd1e-4_drop0p2,0.003,0.0001,0.2,3750,0.759231,0.758528,938714,1040.198,2760.1,False
+efficientnet,lr1e-3_wd1e-3_drop0p2,0.001,0.001,0.2,2750,0.723077,0.726015,938714,1030.162,2760.1,False
+efficientnet,lr3e-3_wd1e-3_drop0p3,0.003,0.001,0.3,4750,0.77,0.768033,938714,1050.714,2760.1,True

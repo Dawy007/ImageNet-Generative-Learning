@@ -138,5 +138,31 @@
       "lr": 0.001,
       "weight_decay": 0.001
     }
+  },
+  "efficientnet": {
+    "lr1e-3_wd1e-4_drop0p2": {
+      "trial_id": "lr1e-3_wd1e-4_drop0p2",
+      "lr": 0.001,
+      "weight_decay": 0.0001,
+      "dropout": 0.2
+    },
+    "lr3e-3_wd1e-4_drop0p2": {
+      "trial_id": "lr3e-3_wd1e-4_drop0p2",
+      "lr": 0.003,
+      "weight_decay": 0.0001,
+      "dropout": 0.2
+    },
+    "lr1e-3_wd1e-3_drop0p2": {
+      "trial_id": "lr1e-3_wd1e-3_drop0p2",
+      "lr": 0.001,
+      "weight_decay": 0.001,
+      "dropout": 0.2
+    },
+    "lr3e-3_wd1e-3_drop0p3": {
+      "trial_id": "lr3e-3_wd1e-3_drop0p3",
+      "lr": 0.003,
+      "weight_decay": 0.001,
+      "dropout": 0.3
+    }
   }
 }

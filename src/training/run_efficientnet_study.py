@@ -396,25 +396,24 @@ def plot_efficientnet_block_diagram(out_path: Path, param_count: int) -> None:
     _draw_row(row1, 2.75, 1.15)
     _draw_row(row2, 0.95, 1.15)
 
-    # Connector arrow between row 1 end and row 2 start
+    # Clean orthogonal connector path in the white gap between Row 1 and Row 2
+    ax.plot([10.33, 10.33, 2.075], [2.72, 2.42, 2.42], color="#333333", lw=1.3)
     ax.annotate(
-        "", xy=(2.05, 2.13), xytext=(10.33, 2.72),
-        arrowprops=dict(arrowstyle="-|>,head_width=0.22,head_length=0.30", color="#444444", lw=1.1, connectionstyle="bar,fraction=-0.06"),
+        "", xy=(2.075, 2.13), xytext=(2.075, 2.42),
+        arrowprops=dict(arrowstyle="-|>,head_width=0.22,head_length=0.30", color="#333333", lw=1.3),
     )
 
-    # Legend
+    # Clean 2x2 legend with generous spacing
     legend_items = [
-        ("none", "No weights / pooling"),
-        ("conv", "Standard conv + BN + ReLU6 (random start)"),
-        ("mbconv", "MBConv depthwise separable block (random start)"),
-        ("head", "Linear classifier head (random start)"),
+        (0.20, 0.42, "none", "No weights / pooling"),
+        (4.60, 0.42, "conv", "Standard conv + BN + ReLU6 (random start)"),
+        (0.20, 0.12, "mbconv", "MBConv depthwise separable block (random start)"),
+        (4.60, 0.12, "head", "Linear classifier head (random start)"),
     ]
-    lx = 0.20
-    for kind, lbl in legend_items:
+    for lx, ly, kind, lbl in legend_items:
         fc, ec = styles[kind]
-        ax.add_patch(FancyBboxPatch((lx, 0.25), 0.28, 0.16, boxstyle="round,pad=0.01,rounding_size=0.03", facecolor=fc, edgecolor=ec, lw=1.3))
-        ax.text(lx + 0.36, 0.33, lbl, va="center", ha="left", fontsize=8.0, color="#222222")
-        lx += 2.80
+        ax.add_patch(FancyBboxPatch((lx, ly), 0.30, 0.16, boxstyle="round,pad=0.01,rounding_size=0.03", facecolor=fc, edgecolor=ec, lw=1.3))
+        ax.text(lx + 0.40, ly + 0.08, lbl, va="center", ha="left", fontsize=8.4, color="#222222")
 
     fig.tight_layout(pad=0.2)
     fig.savefig(out_path, dpi=300, bbox_inches="tight", facecolor="white")

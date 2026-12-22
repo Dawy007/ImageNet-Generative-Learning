@@ -48,7 +48,7 @@ from src.utils.test_gate import evaluate_test_once
 # (e.g., resnet, efficientnet, vit) register here as they are merged.
 MODEL_BUILDERS: dict[str, Callable[[int], nn.Module]] = {
     "supervised_encoder": lambda num_classes: EncoderClassifier(latent_dim=256, num_classes=num_classes),
-    "efficientnet": lambda num_classes: EfficientNet64(num_classes=num_classes, dropout=0.2),
+    "efficientnet": lambda num_classes: EfficientNet64(num_classes=num_classes, dropout=0.3),
 }
 
 
