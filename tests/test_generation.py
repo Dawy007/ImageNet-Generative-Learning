@@ -12,6 +12,8 @@ from src.evaluation.generation import agreement, nearest_images
 from src.models.autoencoder import Autoencoder
 from src.models.classification import EncoderClassifier
 from src.models.latent_gaussian import fit_class_gaussians, fit_gaussian
+from src.models.metrics import evaluate_vae
+from src.models.vae import VAE
 from src.training.train_autoencoder import evaluate_ae
 
 
@@ -82,24 +84,37 @@ def test_nearest_image_finds_copies_and_matches_brute_force():
     assert np.allclose(distance, brute.min(1), atol=1e-5)
 
 
-@pytest.fixture()
-def project(tmp_path):
+def test_vae_codes_are_the_posterior_means():
+    vae = VAE(8).eval()
+    x, wrapped = torch.rand(2, 3, 64, 64), step3.MeanCodeVAE(vae)
+    mu, _ = vae.encode(x)
+    assert torch.equal(wrapped.encode(x), mu)
+    assert torch.equal(wrapped(x), vae.decode(mu))
+
+
+@pytest.fixture(params=["autoencoder", "vae"])
+def project(tmp_path, request):
     """Untrained networks and random images: checks the workflow, not image quality."""
     torch.manual_seed(0)
     rng = np.random.default_rng(0)
     x, y = rng.integers(0, 256, (120, 64, 64, 3), dtype=np.uint8), np.tile(np.arange(10), 12)
     # TEST is None: any use of it would crash.
     data = Data(x, y, None, None, np.arange(100), np.arange(100, 120), np.arange(10))
-    model, judge = Autoencoder(8), EncoderClassifier(8, 10)
+    kind = request.param
+    model, judge = (VAE if kind == "vae" else Autoencoder)(8).eval(), EncoderClassifier(8, 10)
     checkpoints, ae_runs = tmp_path / "ckpt", tmp_path / "ae_runs"
     checkpoints.mkdir()
     ae_runs.mkdir()
     torch.save({"model": model.state_dict()}, checkpoints / "ae_tiny_last.pt")
     torch.save({"model": judge.state_dict()}, checkpoints / "judge.pt")
-    val_mse = evaluate_ae(model, to_tensor(data.split("val")[0]))["val_mse_per_pixel"]
+    val = to_tensor(data.split("val")[0])
+    if kind == "vae":
+        metrics = {"mse_per_pixel": evaluate_vae(model, val, 0.1, seed=473)["mse_per_pixel"]}
+    else:
+        metrics = evaluate_ae(model, val)
     (ae_runs / "ae_tiny.json").write_text(json.dumps({
-        "run_id": "ae_tiny", "config": {"model": {"latent_dim": 8}}, "train_time_s": 12.5,
-        "metrics": {"val_mse_per_pixel": val_mse}}))
+        "run_id": "ae_tiny", "kind": kind, "seed": 473, "train_time_s": 12.5, "metrics": metrics,
+        "config": {"model": {"latent_dim": 8}, "objective": {"sigma2": 0.1}}}))
     cfg = yaml.safe_load(open("configs/generation.yaml", encoding="utf-8"))
     cfg["autoencoder"] = {"run_id": "ae_tiny", "run_record_dir": str(ae_runs), "checkpoint_dir": str(checkpoints)}
     cfg["classifier"].update(run_id="judge", kwargs={"latent_dim": 8, "num_classes": 10},
@@ -140,7 +155,6 @@ def test_wrong_checkpoints_are_refused_and_recorded(project):
     with pytest.raises(ValueError, match="SHA-256"):
         step3.run(cfg, data=data, device="cpu", skip_fid=True)
     cfg["classifier"]["sha256"] = None
-    torch.save({"model": Autoencoder(8).state_dict()}, root / "ckpt" / "ae_tiny_last.pt")
     data.x_trainval = data.x_trainval // 4  # different pictures than the record was made with
     with pytest.raises(ValueError, match="not the one used"):
         step3.run(cfg, data=data, device="cpu", skip_fid=True)

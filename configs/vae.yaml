@@ -1,0 +1,31 @@
+# Default VAE experiment settings. Keep the shared budget fixed across comparisons.
+run_name: vae_baseline
+seed: 473
+data_config: configs/dataset.yaml
+data_file: /content/data/imagenet10_64_rgb.npz
+
+model:
+  input_channels: 3
+  image_size: 64
+  latent_dim: 128  # Starting point to evaluate, not an assignment-mandated value.
+
+objective:
+  reconstruction_likelihood: gaussian
+  sigma2: 0.1  # Reconstruction SSE / (2 * sigma2), summed over pixels.
+  beta: 0.2
+  kl_warmup: false
+  kl_warmup_steps: 3000
+
+training:
+  epochs: 50  # Shared budget for the baseline and all five comparison runs.
+  max_steps: null
+  batch_size: 128
+  optimizer: adam
+  learning_rate: 0.001
+  validation_every_steps: 500
+  checkpoint_every_steps: 500
+  device: auto
+
+output:
+  run_record_dir: /content/drive/MyDrive/imagenet-representation-learning/runs
+  checkpoint_dir: /content/drive/MyDrive/imagenet-representation-learning/checkpoints
