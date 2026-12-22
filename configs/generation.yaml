@@ -1,14 +1,45 @@
-# Milestone 2 starter template; use the selected Milestone 1 VAE and fixed data splits.
+# Milestone 2 generation settings.
+# Step 3 (new images) is complete below; step 4 (discriminator) reuses the same settings.
 seed: 473
-vae_checkpoint_id: PENDING
-class_conditional_method: PENDING  # Conditional VAE or class-specific latent distribution.
+data_config: configs/dataset.yaml
+data_file: data/processed/imagenet10_64_rgb.npz   # ignored by Git; or use --data
+
+autoencoder:
+  run_id: ae_z256                      # selected in Milestone 1 by VAL MSE (results/ae/selection.json)
+  run_record_dir: results/ae/runs
+  checkpoint_dir: results/ae/checkpoints
+
+# Gaussians fitted to TRAIN codes: full | ledoit_wolf | diagonal.
+# Overall: 11,700 codes for 256 latent numbers, so the full covariance is reliable.
+# Per class: only about 1,170 codes for 256 latent numbers. The slides call the full
+# covariance reliable up to a latent size of about 128, so Ledoit-Wolf shrinkage is used.
+latent_gaussian:
+  overall_covariance: full
+  class_covariance: ledoit_wolf
+class_conditional_method: one_gaussian_per_class
+
+# The classifier that judges the class-conditional samples. This is the best Milestone 1
+# classifier trained from scratch. After Milestone 2 steps 1 and 2, point it to the new
+# best classifier: `builder` is any "module:callable" that returns the network, and the
+# network must accept images in [0, 1] with shape (B, 3, 64, 64).
+classifier:
+  run_id: supervised_encoder
+  builder: src.models.classification:EncoderClassifier
+  kwargs: {latent_dim: 256, num_classes: 10}
+  checkpoint: checkpoints/supervised_encoder_best.pt
+  sha256: 85fa4fb18d6ba3142165e7e9013e8fdd439ddb74af04d37e6d52344f4fb9e6b8  # null = do not check
 
 quality_metrics:
-  implementation: PENDING  # Name and keep one FID/KID implementation throughout.
+  implementation: torch-fidelity       # one named FID library for every generator
   reference_split: train
-  generated_images_per_model: 10000
-  fid_kid_seed: 473
+  generated_images_per_model: 5000
+  batch_size: 64
 
+figures:
+  grid_samples: 64
+  samples_per_class: 8
+
+# Step 5 plan (not implemented yet).
 synthetic_training:
   ratios_per_real_labeled_image: [0.0, 0.25, 0.5, 1.0]
   label_fractions: [0.10, 1.0]
@@ -16,4 +47,5 @@ synthetic_training:
 
 output:
   run_record_dir: results/runs
-  checkpoint_dir: /content/drive/MyDrive/imagenet-representation-learning/checkpoints
+  tables_dir: results/tables
+  figures_dir: results/figures

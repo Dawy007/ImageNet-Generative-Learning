@@ -68,8 +68,8 @@ run records/results.
 6. Fill the checkpoint index at `results/checkpoints.csv` with external
    storage locations and SHA-256 hashes for weights used in reported results.
 7. Complete Milestone 2: classifier/optimizer comparisons, VAE and VAE-GAN
-   generation, FID/KID and synthetic-data experiments. Several fields in
-   `configs/generation.yaml` are still `PENDING`.
+   generation, FID/KID and synthetic-data experiments. The code for step 3 (new images)
+   is ready to run; see [`MILESTONE2_STEP3.md`](MILESTONE2_STEP3.md).
 
 ## Quick file map
 
@@ -78,7 +78,8 @@ run records/results.
 | `configs/dataset.yaml` | Class order, data sources, preprocessing and split configuration. |
 | `configs/vae.yaml` | VAE architecture, objective, budget and paths. |
 | `configs/classification.yaml` | Classifier comparisons, step budget and label-efficiency seeds. |
-| `configs/generation.yaml` | Milestone 2 starter settings (incomplete). |
+| `configs/generation.yaml` | Milestone 2 generation settings. |
+| `docs/MILESTONE2_STEP3.md` | How to run Milestone 2 step 3, and the choices behind it. |
 | `src/data/` | Dataset download/build, preprocessing, split indices and NPZ loader. |
 | `src/models/` | VAE, metrics and classifier architectures. |
 | `src/training/` | VAE and classifier training workflows. |
