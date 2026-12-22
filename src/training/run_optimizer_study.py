@@ -37,6 +37,7 @@ import yaml
 from src.data.dataset import load_npz, to_tensor
 from src.models.classification import EncoderClassifier, augment_images
 from src.models.efficient_classifier import EfficientNet64
+from src.models.resnet_classifier import ResNet64
 from src.models.vit_classifier import ViT64
 from src.training.train_classifiers import _atomic_json, _parameter_count, evaluate
 from src.utils.checkpoint import load_checkpoint, save_checkpoint
@@ -49,6 +50,7 @@ from src.utils.test_gate import evaluate_test_once
 # (e.g., resnet, efficientnet, vit) register here as they are merged.
 MODEL_BUILDERS: dict[str, Callable[[int], nn.Module]] = {
     "supervised_encoder": lambda num_classes: EncoderClassifier(latent_dim=256, num_classes=num_classes),
+    "resnet": lambda num_classes: ResNet64(num_classes=num_classes, dropout=0.0),
     "efficientnet": lambda num_classes: EfficientNet64(num_classes=num_classes, dropout=0.3),
     "vit": lambda num_classes: ViT64(num_classes=num_classes, dropout=0.2),
 }
