@@ -23,8 +23,8 @@ summarised at the end.
 | Part | State |
 |---|---|
 | Milestone 1: dataset, VAE grid, plain autoencoder, classifiers | Done; records are in `results/` |
-| Milestone 2, step 1: three classifiers | Not started |
-| Milestone 2, step 2: five optimisers | Not started |
+| Milestone 2, step 1: three classifiers | Trained and evaluated on the branch `feat/m2-resnet`, which also contains the ViT and EfficientNet work |
+| Milestone 2, step 2: five optimisers | Code on the branch `feat/m2-resnet`; no study results recorded yet |
 | **Milestone 2, step 3: new images** | **Done: run on the real dataset. See [the results](#results).** |
 | Milestone 2, step 4: discriminator (VAE-GAN) | Not started |
 | Milestone 2, step 5: usefulness at 10 % of the labels | Not started |
@@ -112,9 +112,9 @@ If the dataset or the VAE weights are lost, see [how to make them again](#the-re
 ### 2. Install and run
 
 ```bash
-git clone https://github.com/seiffmohammedd/Ci_project.git
-cd Ci_project
-git checkout classifiers-on-autoencoder
+git clone https://github.com/Dawy007/ImageNet-Generative-Learning.git
+cd ImageNet-Generative-Learning
+git checkout feat/m2-step3-generation
 python -m venv .venv
 source .venv/bin/activate          # Windows PowerShell: .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
@@ -260,7 +260,7 @@ in `results/local_vae/runs/grid_comparison.csv`. The planned run with KL warm-up
 been done. The first five VAE runs are in `results/runs/`.
 
 The Colab notebook `notebooks/train_vae_colab.ipynb` still builds the dataset and trains the
-VAEs, but it clones the old repository, so change `GITHUB_OWNER` and `REPO_NAME` first. Skip
+VAEs. It clones this repository. Skip
 its sections 5c and 5d: they were written for the older classifiers on the VAE encoder.
 
 To train the step 3 VAE again, first fill in and commit the "VAE settings" section of
