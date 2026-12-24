@@ -179,10 +179,16 @@ Run on 24 December 2026 with the VAE `grid_gaussian_z256_b1`, 5,000 images per s
   recognisable object. The fitted Gaussians improve FID only slightly over N(0, I).
 - **Requested class.** Agreement is about three times the 10 % of guessing, and close to the
   value for rebuilt VAL images. This suggests that most of the loss comes from the VAE's blur.
-  It differs a lot between classes: clogs reach 62.4 %, forklifts and king snakes 4.6 %.
+  The scores of single classes are less reliable, because the classifier tends to answer
+  "clog" for blurry images: for 59 % of the forklifts, 55 % of the king snakes and 45 % of the
+  stone walls. So the 62.4 % of the clogs does not show that the clog images are better.
 - **Copy check.** No sign of copying. The median distance to the nearest TRAIN image is 0.164,
   and the smallest is 0.096. A TRAIN image and its own rebuild differ by 0.093 (median).
 - **VAL error** from the mean codes: 0.0105 per pixel.
+
+Eight real VAL images of every class, their VAE rebuilds and eight generated images:
+
+![Real, rebuilt and generated images](../results/figures/generation_real_vs_rebuilt_vs_generated_grid_gaussian_z256_b1.png)
 
 ## How to read the results
 
