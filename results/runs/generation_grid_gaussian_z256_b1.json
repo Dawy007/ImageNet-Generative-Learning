@@ -1,0 +1,91 @@
+{
+  "run_id": "generation_grid_gaussian_z256_b1",
+  "kind": "generation",
+  "member": "Seif Mohamed",
+  "commit": "73e235d0f952e56a85ee3f09561e5f2daadee782",
+  "config": {
+    "seed": 473,
+    "data_config": "configs/dataset.yaml",
+    "data_file": "data/processed/imagenet10_64_rgb.npz",
+    "vae": {
+      "run_id": "grid_gaussian_z256_b1",
+      "run_record_dir": "results/local_vae/runs",
+      "checkpoint_dir": "results/local_vae/checkpoints"
+    },
+    "latent_gaussian": {
+      "overall_covariance": "full",
+      "class_covariance": "ledoit_wolf"
+    },
+    "class_conditional_method": "one_gaussian_per_class",
+    "classifier": {
+      "run_id": "supervised_encoder",
+      "builder": "src.models.classification:EncoderClassifier",
+      "kwargs": {
+        "latent_dim": 256,
+        "num_classes": 10
+      },
+      "checkpoint": "checkpoints/supervised_encoder_best.pt",
+      "sha256": "85fa4fb18d6ba3142165e7e9013e8fdd439ddb74af04d37e6d52344f4fb9e6b8"
+    },
+    "quality_metrics": {
+      "implementation": "torch-fidelity",
+      "reference_split": "train",
+      "generated_images_per_model": 5000,
+      "batch_size": 64
+    },
+    "figures": {
+      "grid_samples": 64,
+      "samples_per_class": 8
+    },
+    "synthetic_training": {
+      "ratios_per_real_labeled_image": [
+        0.0,
+        0.25,
+        0.5,
+        1.0
+      ],
+      "label_fractions": [
+        0.1,
+        1.0
+      ],
+      "repeat_seeds": [
+        473,
+        474,
+        475
+      ]
+    },
+    "output": {
+      "run_record_dir": "results/runs",
+      "tables_dir": "results/tables",
+      "figures_dir": "results/figures"
+    }
+  },
+  "seed": 473,
+  "gpu": "Quadro P1000",
+  "train_time_s": 430.034,
+  "peak_gpu_mem_mb": 1240.7,
+  "status": "finished",
+  "sessions": 1,
+  "metrics": {
+    "val_mse_per_pixel": 0.010523751607308021,
+    "training_time_s": 62.826,
+    "generated_images": 5000,
+    "copy_train_rebuild_rmse_median": 0.09263677895069122,
+    "copy_nearest_train_rmse_min": 0.09590734541416168,
+    "copy_nearest_train_rmse_median": 0.16352051496505737,
+    "copy_val_rebuild_nearest_train_rmse_median": 0.1726076751947403,
+    "copy_share_closer_than_rebuild": 0.0,
+    "copy_val_rebuild_share_closer_than_rebuild": 0.023076923076923078,
+    "classifier_agreement": 0.3072,
+    "judge": "supervised_encoder",
+    "judge_accuracy_val_real": 0.5923076923076923,
+    "judge_accuracy_val_rebuilds": 0.3223076923076923,
+    "fid_standard_normal": 205.68510667283033,
+    "fid_fitted_gaussian": 200.75102321892217,
+    "fid_class_conditional": 198.67911743071036
+  },
+  "checkpoint_sha256": {
+    "grid_gaussian_z256_b1": "4bd437efd4f2e001dcb41999d13826a75582ed829f6f96f9f1e1de8d6c3abb85",
+    "supervised_encoder": "85fa4fb18d6ba3142165e7e9013e8fdd439ddb74af04d37e6d52344f4fb9e6b8"
+  }
+}

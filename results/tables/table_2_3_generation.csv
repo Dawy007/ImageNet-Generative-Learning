@@ -1,0 +1,2 @@
+generator,fid_fitted_gaussian,fid_class_conditional,fid_standard_normal,classifier_agreement,judge,val_mse_per_pixel,training_time_s,generated_images
+grid_gaussian_z256_b1,200.75102321892217,198.67911743071036,205.68510667283033,0.3072,supervised_encoder,0.010523751607308021,62.826,5000

@@ -12,6 +12,7 @@ summarised at the end.
 - [How it works](#how-it-works)
 - [Run step 3](#run-step-3)
 - [What you get](#what-you-get)
+- [Results](#results)
 - [How to read the results](#how-to-read-the-results)
 - [Choices to defend in the report](#choices-to-defend-in-the-report)
 - [What comes next](#what-comes-next)
@@ -24,7 +25,7 @@ summarised at the end.
 | Milestone 1: dataset, VAE grid, plain autoencoder, classifiers | Done; records are in `results/` |
 | Milestone 2, step 1: three classifiers | Not started |
 | Milestone 2, step 2: five optimisers | Not started |
-| **Milestone 2, step 3: new images** | **Code finished and tested on made-up images. Not yet run on the real dataset, so there are no real figures or scores.** |
+| **Milestone 2, step 3: new images** | **Done: run on the real dataset. See [the results](#results).** |
 | Milestone 2, step 4: discriminator (VAE-GAN) | Not started |
 | Milestone 2, step 5: usefulness at 10 % of the labels | Not started |
 
@@ -156,6 +157,32 @@ The first run downloads the InceptionV3 weights for FID (about 96 MB).
 | `results/tables/generation_by_class_<run>.csv` | Agreement and closest TRAIN distance of every class | 27 |
 | `results/tables/generation_latent_gaussians_<run>.csv` | Covariance type, number of codes and shrinkage of every Gaussian | 26 |
 | `results/runs/generation_<run>.json` | The run record with all settings, scores and SHA-256 hashes | 41 |
+
+## Results
+
+Run on 24 December 2026 with the VAE `grid_gaussian_z256_b1`, 5,000 images per set and seed
+473. The full record is `results/runs/generation_grid_gaussian_z256_b1.json`.
+
+| Codes drawn from | FID against TRAIN (lower is better) |
+|---|---|
+| N(0, I) | 205.7 |
+| One Gaussian for all classes | 200.8 |
+| One Gaussian per class | **198.7** |
+
+| Classifier check (`supervised_encoder`) | Share correct |
+|---|---|
+| Real VAL images | 59.2 % |
+| VAL images rebuilt by the VAE | 32.2 % |
+| Class-conditional images (agreement) | 30.7 % |
+
+- **Quality.** The images are very blurry: typical colours and layouts, but rarely a
+  recognisable object. The fitted Gaussians improve FID only slightly over N(0, I).
+- **Requested class.** Agreement is about three times the 10 % of guessing, and close to the
+  value for rebuilt VAL images. This suggests that most of the loss comes from the VAE's blur.
+  It differs a lot between classes: clogs reach 62.4 %, forklifts and king snakes 4.6 %.
+- **Copy check.** No sign of copying. The median distance to the nearest TRAIN image is 0.164,
+  and the smallest is 0.096. A TRAIN image and its own rebuild differ by 0.093 (median).
+- **VAL error** from the mean codes: 0.0105 per pixel.
 
 ## How to read the results
 
