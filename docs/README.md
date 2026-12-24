@@ -190,6 +190,35 @@ Eight real VAL images of every class, their VAE rebuilds and eight generated ima
 
 ![Real, rebuilt and generated images](../results/figures/generation_real_vs_rebuilt_vs_generated_grid_gaussian_z256_b1.png)
 
+### One Gaussian or a mixture for each class?
+
+We also tried several Gaussians per class. "Own" gives each one its own Ledoit-Wolf
+covariance; "shared" gives them different means but one common covariance. Only the way new
+codes are drawn changes. The mixtures are fitted to TRAIN codes.
+
+| Gaussians per class | FID | Agreement | VAL log-likelihood of the codes |
+|---|---|---|---|
+| **1 (main run)** | 198.5 | 31.3 % | **-278.7** |
+| 2, own | 198.3 | 30.3 % | -284.7 |
+| 3, own | 198.0 | 29.7 % | -284.2 |
+| 5, own | not measured | 28.7 % | -286.5 |
+| 2, shared | not measured | 31.4 % | -280.6 |
+| 3, shared | **197.9** | 31.6 % | -281.0 |
+| 5, shared | 198.3 | 31.7 % | -281.6 |
+| 10, shared | not measured | **31.9 %** | -282.3 |
+
+FID is the mean of three sampling seeds and agreement the mean of ten, so the first row differs
+slightly from the tables above. No mixture gives a useful gain: the best FID is only 0.6 lower,
+and agreement rises by at most 0.5 points. Own covariances lower the agreement, and one
+Gaussian describes the VAL codes best. We therefore keep one Gaussian per class.
+
+Every run is in `results/tables/generation_mixture_comparison.csv`. To repeat it (about 25
+minutes on a small GPU):
+
+```bash
+python -m src.analysis.compare_mixtures --fid-methods 1-own 2-own 3-own 3-shared 5-shared
+```
+
 ## How to read the results
 
 - **N(0, I) against the fitted Gaussian.** Slide 22 shows N(0, I) failing for a *plain
@@ -216,7 +245,7 @@ Eight real VAL images of every class, their VAE rebuilds and eight generated ima
 | VAE `grid_gaussian_z256_b1` | It has the lowest VAL negative ELBO (944.1) of the Gaussian-likelihood runs in `results/local_vae/runs/grid_comparison.csv`. Laplace and MSE runs use another scale and cannot be ranked against it. TEST was not used. |
 | Full covariance for all classes together | 11,700 codes are many more than 256 latent numbers. |
 | Ledoit-Wolf shrinkage for each class | About 1,170 codes are few for 256 latent numbers. The slides call a full covariance reliable only up to a latent size of about 128. |
-| One Gaussian per class, not a mixture | A mixture would split 1,170 codes over several covariances and make each one less reliable. |
+| One Gaussian per class, not a mixture | A mixture would split 1,170 codes over several covariances and make each one less reliable. We tested it: [no useful gain](#one-gaussian-or-a-mixture-for-each-class). |
 | `torch-fidelity` for FID | One named library, as the slides ask. Step 4 must use the same one. |
 | `supervised_encoder` as the judge | It is the best Milestone 1 classifier trained from scratch. Steps 1 and 2 should replace it. |
 
