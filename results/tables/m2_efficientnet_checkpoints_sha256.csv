@@ -1,0 +1,2 @@
+checkpoint_id,model,filename,sha256,split_evaluation,notes
+efficientnet,efficientnet,efficientnet_best.pt,6741e4f00757d0fd401aee1ada010ededb2109650b73c92812ed3a13c98a72e5,VAL; TEST once,"100% labels, seed 473, lr3e-3_wd1e-3_drop0p3"

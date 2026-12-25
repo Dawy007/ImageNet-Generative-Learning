@@ -1,0 +1,62 @@
+# Milestone 2 Step 2: Controlled 5-optimizer study (5 optimizers x 3 log-spaced LRs = 15 runs).
+# Follows Milestone 2 Autoencoder Slides (Slides 15-19) and reuses Milestone 1 training rules.
+seed: 473
+repeat_seeds: [473, 474, 475]
+num_classes: 10
+data_file: /content/data/imagenet10_64_rgb.npz
+
+training:
+  max_steps: 5000
+  batch_size: 128
+  weight_decay: 0.0001
+  validation_every_steps: 250
+  early_stopping_patience: 10
+  augmentation: horizontal_flip_color_jitter
+  checkpoint_every_steps: 500
+  device: auto
+
+# Each optimizer sweeps 3 learning rates evenly spaced on a log scale (~3x spacing).
+# Remaining settings use library defaults (momentum=0.9 for SGD+Nesterov), documented in report.
+optimizers:
+  sgd_nesterov:
+    display_name: "SGD + Nesterov"
+    learning_rates: [0.01, 0.03, 0.1]
+    kwargs:
+      momentum: 0.9
+      nesterov: true
+      weight_decay: 0.0001
+  rmsprop:
+    display_name: "RMSprop"
+    learning_rates: [0.0001, 0.0003, 0.001]
+    kwargs:
+      alpha: 0.99
+      eps: 1.0e-8
+      weight_decay: 0.0001
+  adam:
+    display_name: "Adam"
+    learning_rates: [0.0003, 0.001, 0.003]
+    kwargs:
+      betas: [0.9, 0.999]
+      eps: 1.0e-8
+      weight_decay: 0.0001
+  nadam:
+    display_name: "NAdam"
+    learning_rates: [0.0003, 0.001, 0.003]
+    kwargs:
+      betas: [0.9, 0.999]
+      eps: 1.0e-8
+      weight_decay: 0.0001
+  adamw:
+    display_name: "AdamW"
+    learning_rates: [0.0003, 0.001, 0.003]
+    kwargs:
+      betas: [0.9, 0.999]
+      eps: 1.0e-8
+      weight_decay: 0.0001
+
+output:
+  run_record_dir: results/runs/m2_optimizers
+  checkpoint_dir: /content/drive/MyDrive/imagenet-representation-learning/m2_checkpoints
+  test_eval_file: /content/drive/MyDrive/imagenet-representation-learning/test_evals.json
+  tables_dir: results/tables
+  figures_dir: results/figures

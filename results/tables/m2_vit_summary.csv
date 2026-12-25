@@ -1,0 +1,2 @@
+model,chosen_setting,val_accuracy,val_macro_f1,test_accuracy,test_macro_f1,parameters,training_time_s,inference_ms_per_image,peak_gpu_mem_mb
+vit,lr1e-3_wd5e-2_drop0p2,0.611538,0.608436,0.542,0.543617,2277706,716.461,0.301315,1448.1

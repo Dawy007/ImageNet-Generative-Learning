@@ -1,0 +1,6 @@
+optimizer,best_lr,val_accuracy,val_accuracy_std,val_macro_f1,val_macro_f1_std,steps_to_90pct_val_acc,lr_sensitivity_f1_range,training_time_s,test_accuracy,test_macro_f1,is_best_overall
+SGD + Nesterov,0.03,0.766667,0.014723,0.766149,0.015789,2000,0.055841,821.234,0.742,0.743766,True
+RMSprop,0.001,0.756923,,0.758104,,1500,0.065345,844.95,,,False
+Adam,0.003,0.762308,,0.760364,,1750,0.060756,835.601,,,False
+NAdam,0.001,0.762308,,0.764406,,1500,0.057531,823.371,,,False
+AdamW,0.003,0.771538,,0.772593,,1250,0.088232,803.822,,,False
