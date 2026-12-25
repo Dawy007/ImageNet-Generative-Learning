@@ -31,3 +31,17 @@ Written before training the four runs. Do not change these after seeing results.
 - Date: 2026-12-22
 - Member: Mohamed Ibrahim
 - Prediction and reason: Trained from scratch on 11,700 64x64 ImageNet-10 pictures, both convolutional architectures (Residual network and EfficientNet64) will clearly outperform the Milestone 1 supervised baseline (0.5919 VAL macro-F1) and will beat the from-scratch Vision Transformer (ViT), because convolutional layers have strong local translation-equivariant inductive bias that learns faster on a small dataset. Between the two CNNs, EfficientNet64 (~0.8M parameters with depthwise separable MBConv blocks and BatchNorm) is expected to achieve strong generalization close to or competitive with the Residual network while using substantially fewer parameters.
+
+## Discriminator (VAE versus VAE-GAN)
+
+- Date: 2026-12-26
+- Member: Ibrahim Eldawy
+- Prediction and reason: Adding the discriminator will make the images sharper but the pixel error worse. FID against TRAIN will drop a lot compared with the plain VAE (198.7 to 205.7 in step 3), because the discriminator punishes blur, which is the main weakness of the VAE. The VAL reconstruction error per pixel will get worse than the 0.0105 of the plain VAE, because the sharp details that the decoder adds rarely line up pixel by pixel with the original.
+- Selection criterion: lowest FID against TRAIN of samples from the Gaussian fitted to the TRAIN codes. TEST is not used.
+
+## Generated images as training data
+
+- Date: 2026-12-26
+- Member: Ibrahim Eldawy
+- Prediction and reason: At 10 % of the labels, adding one generated image per real image will hurt the best classifier. The class Gaussians are fitted on only about 117 codes per class and overlap, so many generated images will not show the requested class and act like wrong labels.
+- Decision rule: a difference in VAL macro-F1 counts as real only if it is larger than the larger standard deviation over the three seeds.
