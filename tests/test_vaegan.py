@@ -9,7 +9,7 @@ import torch.nn.functional as F
 from src.data.dataset import Data
 from src.models.vae import VAE
 from src.models.vaegan import (
-    DCGANDiscriminator, ResidualDiscriminator, adversarial_loss, augment, build_discriminator, build_vae,
+    DCGANDiscriminator, ResidualDiscriminator, RunningGaussian, adversarial_loss, augment, build_discriminator, build_vae,
     discriminator_loss, draw_augmentation, feature_loss,
 )
 from src.training.train_vaegan import spread_of, train, update_average
@@ -130,3 +130,20 @@ def test_resume_gives_the_same_weights_as_one_session(tmp_path, tiny_data):
     train(_config(tmp_path / "b", steps=4), tiny_data, "cpu", use_fid=False)
     one, two = (torch.load(tmp_path / k / "c" / "tiny_last.pt", weights_only=False)["model"] for k in "ab")
     assert all(torch.allclose(one[k].float(), two[k].float(), atol=1e-6) for k in one)
+
+
+def test_running_gaussian_learns_mean_and_covariance():
+    torch.manual_seed(0)
+    mix = torch.tensor([[1.0, 0.0], [0.8, 0.5]])
+    g = RunningGaussian(2, decay=0.98, refresh=5)
+    for _ in range(400):
+        g.update(torch.randn(256, 2) @ mix.T + torch.tensor([3.0, -1.0]))
+    x = g.sample(20000)
+    assert torch.allclose(x.mean(0), torch.tensor([3.0, -1.0]), atol=0.1)
+    assert torch.allclose(torch.cov(x.T), mix @ mix.T, atol=0.12)
+
+
+def test_training_with_fitted_codes(tmp_path, tiny_data):
+    cfg = _config(tmp_path)
+    cfg["adversarial"]["new_codes"] = "fitted"
+    assert train(cfg, tiny_data, "cpu", use_fid=False)["status"] == "finished"

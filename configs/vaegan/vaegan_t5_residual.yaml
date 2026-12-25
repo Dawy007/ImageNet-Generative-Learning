@@ -1,0 +1,42 @@
+# Trial 5: trial 4 with residual networks for the encoder, the decoder and the discriminator.
+run_name: vaegan_t5_residual
+seed: 473
+data_config: configs/dataset.yaml
+data_file: data/processed/imagenet10_64_rgb.npz
+model:
+  latent_dim: 256
+  architecture: residual
+  start_from: null
+  channels: 32
+objective:
+  reconstruction_likelihood: gaussian
+  sigma2: 0.1
+  beta: 1.0
+adversarial:
+  enabled: true
+  loss: hinge
+  lambda_adv: 0.1
+  lambda_feature: 1.0
+  augment: true
+  discriminator:
+    architecture: residual
+    channels: 32
+  new_codes: fitted
+training:
+  max_steps: 15000
+  batch_size: 64
+  learning_rate: 0.0002
+  discriminator_learning_rate: 0.0002
+  betas:
+  - 0.0
+  - 0.99
+  ema_decay: 0.999
+  horizontal_flip: true
+  amp: true
+evaluation:
+  every_steps: 2500
+  fid_samples: 5000
+  fid_implementation: torch-fidelity
+output:
+  checkpoint_dir: checkpoints/vaegan
+  run_record_dir: results/runs

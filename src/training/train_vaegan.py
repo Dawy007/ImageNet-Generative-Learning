@@ -5,7 +5,7 @@
 One training step has two turns on the same batch of TRAIN images:
 
   turn 1  the discriminator learns to separate real images from rebuilds and from new images
-          (codes from N(0, I));
+          (codes from N(0, I), or from the running Gaussian of the codes: `new_codes`);
   turn 2  its weights are frozen, and the encoder and the decoder are updated.
 
 Loss of the encoder and the decoder, for one colour value (12,288 per image):
@@ -39,7 +39,7 @@ from src.models.latent_gaussian import fit_gaussian
 from src.models.metrics import evaluate_vae
 from src.models.vae import vae_loss
 from src.models.vaegan import (
-    PIXELS, adversarial_loss, augment, build_discriminator, build_vae, discriminator_loss,
+    PIXELS, RunningGaussian, adversarial_loss, augment, build_discriminator, build_vae, discriminator_loss,
     draw_augmentation, feature_loss,
 )
 from src.utils.checkpoint import load_checkpoint, save_checkpoint
@@ -142,7 +142,13 @@ def train(cfg: dict, data=None, device: str | None = None, use_fid: bool = True)
     opt_vae = torch.optim.Adam(vae.parameters(), lr=float(tr["learning_rate"]), betas=betas, fused=device.type == "cuda")
     opt_disc = torch.optim.Adam(disc.parameters(), lr=float(tr["discriminator_learning_rate"]), betas=betas,
                                 fused=device.type == "cuda") if use_gan else None
-    everything = torch.nn.ModuleDict({"vae": vae, "average": average, "disc": disc})
+    new_codes = adv.get("new_codes", "prior")
+    if new_codes not in ("prior", "fitted"):
+        raise ValueError("adversarial.new_codes must be 'prior' or 'fitted'")
+    parts = {"vae": vae, "average": average, "disc": disc}
+    if new_codes == "fitted":
+        parts["codes"] = RunningGaussian(vae.latent_dim).to(device)
+    everything = torch.nn.ModuleDict(parts)
 
     checkpoints = Path(out["checkpoint_dir"])
     last, best_path = checkpoints / f"{run_id}_last.pt", checkpoints / f"{run_id}_best.pt"
@@ -191,8 +197,13 @@ def train(cfg: dict, data=None, device: str | None = None, use_fid: bool = True)
             mu, logvar = mu.float(), logvar.float()
             z = vae.reparameterize(mu, logvar)
             if use_gan:  # rebuilds and new images share one batch, so they share its statistics
+                if new_codes == "fitted":
+                    everything["codes"].update(mu)
+                    z_new = everything["codes"].sample(batch)
+                else:
+                    z_new = torch.randn_like(z)
                 with amp():
-                    made = vae.decode(torch.cat([z, torch.randn_like(z)])).float()
+                    made = vae.decode(torch.cat([z, z_new])).float()
                 rebuilt, new = made[:batch], made[batch:]
             else:
                 with amp():
@@ -244,6 +255,11 @@ def train(cfg: dict, data=None, device: str | None = None, use_fid: bool = True)
                 history.append({"step": step, **{k: float(v) / count for k, v in sums.items()},
                                 **{f"val_{k}" if k in ("mse_per_pixel", "mean_code_mse", "recon", "kl", "neg_elbo", "active_units")
                                    else k: v for k, v in metrics.items()}})
+                if use_gan:  # memorising discriminator: VAL images get a much lower P(real) than TRAIN images
+                    with torch.no_grad(), amp():
+                        t_val = draw_augmentation(len(x_val), device) if use_augment else None
+                        logits = torch.cat([disc(b)[0] for b in augment(x_val, t_val).split(batch)])
+                    history[-1]["p_val"] = float(torch.sigmoid(logits.float()).mean())
                 sums, count = {}, 0
                 snapshots.append(images[:8])
                 score = metrics.get("fid_fitted_gaussian", metrics["neg_elbo"])

@@ -199,6 +199,43 @@ def build_discriminator(cfg: dict) -> nn.Module:
     raise ValueError(f"unknown discriminator '{name}'; choose 'dcgan' or 'residual'")
 
 
+# ---------------------------------------------------------------- codes of new images
+
+class RunningGaussian(nn.Module):
+    """Mean and covariance of the latest mean codes, kept up to date during training.
+
+    Step 3 makes new images from a Gaussian fitted to the TRAIN codes. With this class the
+    discriminator judges images made in the same way, and not images from N(0, I), which is
+    not where the codes lie.
+    """
+
+    def __init__(self, latent_dim: int, decay: float = 0.99, refresh: int = 25):
+        super().__init__()
+        self.decay, self.refresh = decay, refresh
+        self.register_buffer("mean", torch.zeros(latent_dim, dtype=torch.float64))
+        self.register_buffer("second", torch.eye(latent_dim, dtype=torch.float64))
+        self.register_buffer("cholesky", torch.eye(latent_dim, dtype=torch.float64))
+        self.register_buffer("updates", torch.zeros((), dtype=torch.long))
+
+    @torch.no_grad()
+    def update(self, codes: torch.Tensor) -> None:
+        x = codes.detach().double()
+        self.mean.lerp_(x.mean(0), 1 - self.decay)
+        self.second.lerp_(x.T @ x / len(x), 1 - self.decay)
+        self.updates += 1
+        if int(self.updates) % self.refresh == 0:
+            covariance = self.second - torch.outer(self.mean, self.mean)
+            small = 1e-4 * covariance.diagonal().mean() * torch.eye(len(covariance), device=x.device, dtype=x.dtype)
+            factor, info = torch.linalg.cholesky_ex(covariance + small)
+            if int(info) == 0:  # otherwise the last valid factor stays
+                self.cholesky.copy_(factor)
+
+    @torch.no_grad()
+    def sample(self, n: int) -> torch.Tensor:
+        eps = torch.randn(n, len(self.mean), device=self.mean.device, dtype=torch.float64)
+        return (self.mean + eps @ self.cholesky.T).float()
+
+
 # ---------------------------------------------------------------- augmentation and losses
 
 def draw_augmentation(n: int, device) -> dict:
