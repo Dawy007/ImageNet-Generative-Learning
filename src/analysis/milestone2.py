@@ -204,6 +204,28 @@ def table_cost(generators: list[str]) -> None:
     write(TABLES / "table_2_6_cost.csv", rows)
 
 
+def checkpoint_list(generators: list[str], notes: dict) -> None:
+    """results/checkpoints.csv: every step 4 and step 5 checkpoint, plus the ones used from before."""
+    from src.utils.test_gate import sha256_file
+    rows = []
+
+    def add(checkpoint_id, model, path, record, split, note=""):
+        if Path(path).exists():
+            rows.append({"checkpoint_id": checkpoint_id, "model": model, "run_id": checkpoint_id, "cloud_uri": "",
+                         "sha256": sha256_file(path), "split_evaluation": split, "notes": note,
+                         "local_path": str(path), "run_record": str(record)})
+
+    add("resnet", "resnet", "checkpoints/resnet_best.pt", RUNS / "resnet.json", "VAL; TEST once", "step 1, judge of the generated images")
+    add("grid_gaussian_z256_b1", "generator", "results/local_vae/checkpoints/grid_gaussian_z256_b1_last.pt",
+        "results/local_vae/runs/grid_gaussian_z256_b1.json", "VAL only", "Milestone 1 VAE")
+    for run_id in generators:
+        add(run_id, "generator", f"checkpoints/vaegan/{run_id}_best.pt", RUNS / f"{run_id}.json", "VAL only", notes.get(run_id, ""))
+    for record in sorted((RUNS / "m2_usefulness").glob("*.json")):
+        run = json.loads(record.read_text())
+        add(run["run_id"], run["config"]["model"], f"checkpoints/usefulness/{run['run_id']}_best.pt", record, "VAL; TEST once", "step 5")
+    write(Path("results/checkpoints.csv"), rows)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--final", required=True)
@@ -219,6 +241,7 @@ def main() -> None:
     figure_losses(final, [load(r) for r in args.failed], m1["fid_fitted_gaussian"])
     figure_progress(args.final, Path("checkpoints/vaegan"))
     figure_usefulness()
+    checkpoint_list([*args.trials, *([args.control] if args.control else []), args.final], {args.final: "step 4, final VAE-GAN"})
     table_cost(["grid_gaussian_z256_b1", *([args.control] if args.control else []), args.final])
 
 

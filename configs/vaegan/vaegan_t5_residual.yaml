@@ -1,4 +1,5 @@
-# Trial 5: trial 4 with residual networks for the encoder, the decoder and the discriminator.
+# Trial 5: trial 3 (adversarial weight 1, new images from N(0, I)) with residual networks for
+# the encoder, the decoder and the discriminator.
 run_name: vaegan_t5_residual
 seed: 473
 data_config: configs/dataset.yaml
@@ -15,13 +16,13 @@ objective:
 adversarial:
   enabled: true
   loss: hinge
-  lambda_adv: 0.1
+  lambda_adv: 1.0
   lambda_feature: 1.0
   augment: true
   discriminator:
     architecture: residual
     channels: 32
-  new_codes: fitted
+  new_codes: prior
 training:
   max_steps: 15000
   batch_size: 64

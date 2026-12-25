@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import time
 from pathlib import Path
 
 import matplotlib
@@ -116,6 +117,22 @@ def probe_encoder(run_id: str, vae, data, classes: int, seed: int, device) -> di
     return record.data["metrics"]
 
 
+@torch.no_grad()
+def generation_speed(vae, device, n: int = 2560, batch: int = 256) -> dict:
+    """Milliseconds to decode one new image, and the number of weights of the encoder and decoder."""
+    z = torch.randn(batch, vae.latent_dim, device=device)
+    for _ in range(3):  # warm-up
+        vae.decode(z)
+    if device.type == "cuda":
+        torch.cuda.synchronize()
+    start = time.perf_counter()
+    for _ in range(n // batch):
+        vae.decode(z)
+    if device.type == "cuda":
+        torch.cuda.synchronize()
+    return {"ms_per_image": 1000 * (time.perf_counter() - start) / n, "parameters": sum(p.numel() for p in vae.parameters())}
+
+
 def rows_figure(rows: list[tuple[str, np.ndarray]], title: str, path: Path, width: float) -> None:
     fig, axes = plt.subplots(len(rows), 1, figsize=(width, len(rows) * 1.0 + 0.5), squeeze=False)
     for ax, (name, images) in zip(axes[:, 0], rows):
@@ -168,11 +185,12 @@ def main() -> None:
     pairs = [(0, 4), (3, 9), (6, 7)]  # squash-forklift, eft-king snake, the two dogs
     first = {c: x_val[np.flatnonzero(y_val == c)[1]] for c in range(10)}
     rebuild_rows, morphs, samples, quality, probes = [("VAL image", x_val[show])], {p: [] for p in pairs}, {}, [], []
-    n, k = args.samples, len(names)
+    n, k, speed = args.samples, len(names), {}
     requested = np.repeat(np.arange(k), n // k)
     for run_id, label in zip(args.runs, labels):
         run, weights = find_run(run_id)
         vae = load_vae(run, weights, device)
+        speed[run_id] = generation_speed(vae, device)
         rebuild_rows.append((label, decode(vae, encode(vae, x_val[show], device), device)))
         for a, b in pairs:
             ends = encode(vae, np.stack([first[a], first[b]]), device)
@@ -195,6 +213,7 @@ def main() -> None:
         probes.append({"encoder": run_id, **{m: v for m, v in probe_encoder(run_id, vae, data, k, seed, device).items()}})
         print(probes[-1], flush=True)
         del vae, run
+    (tables / "generation_speed.json").write_text(json.dumps(speed, indent=2))
     write_rows(tables / "generation_fid_kid_10000.csv", quality)
     write_rows(tables / "representation_linear_probe.csv", probes)
     rows_figure(rebuild_rows, "The same VAL images, rebuilt by each generator", figures / "m2_rebuilds_vae_vs_vaegan.png", 10.5)

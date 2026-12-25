@@ -153,6 +153,7 @@ def train(cfg: dict, data=None, device: str | None = None, use_fid: bool = True)
     checkpoints = Path(out["checkpoint_dir"])
     last, best_path = checkpoints / f"{run_id}_last.pt", checkpoints / f"{run_id}_best.pt"
     record = RunRecord(out["run_record_dir"], run_id, config=cfg, seed=seed, kind="vae_gan" if use_gan else "vae_control")
+    record.data["config"] = cfg  # a resumed run may have a larger step budget
     record.data["parameters"] = {
         "encoder": sum(p.numel() for p in vae.encoder.parameters()),
         "decoder": sum(p.numel() for p in vae.decoder.parameters()),
