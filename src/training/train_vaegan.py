@@ -136,10 +136,12 @@ def train(cfg: dict, data=None, device: str | None = None, use_fid: bool = True)
         vae.load_state_dict(start["model"])
     use_gan = bool(adv["enabled"])
     disc = build_discriminator(adv["discriminator"]).to(device) if use_gan else torch.nn.Identity()
+    vae, disc = vae.to(memory_format=torch.channels_last), disc.to(memory_format=torch.channels_last)  # faster
     average = copy.deepcopy(vae).requires_grad_(False).eval()
     betas = tuple(tr["betas"])
-    opt_vae = torch.optim.Adam(vae.parameters(), lr=float(tr["learning_rate"]), betas=betas)
-    opt_disc = torch.optim.Adam(disc.parameters(), lr=float(tr["discriminator_learning_rate"]), betas=betas) if use_gan else None
+    opt_vae = torch.optim.Adam(vae.parameters(), lr=float(tr["learning_rate"]), betas=betas, fused=device.type == "cuda")
+    opt_disc = torch.optim.Adam(disc.parameters(), lr=float(tr["discriminator_learning_rate"]), betas=betas,
+                                fused=device.type == "cuda") if use_gan else None
     everything = torch.nn.ModuleDict({"vae": vae, "average": average, "disc": disc})
 
     checkpoints = Path(out["checkpoint_dir"])
@@ -180,7 +182,7 @@ def train(cfg: dict, data=None, device: str | None = None, use_fid: bool = True)
         while step < steps:
             epoch, number = divmod(step, per_epoch)
             order = torch.randperm(n, generator=torch.Generator().manual_seed(seed * 100003 + epoch))
-            x = x_train[order[number * batch:(number + 1) * batch].to(device)]
+            x = x_train[order[number * batch:(number + 1) * batch].to(device)].contiguous(memory_format=torch.channels_last)
             if tr["horizontal_flip"]:
                 x = torch.where(torch.rand(batch, 1, 1, 1, device=device) < 0.5, x.flip(-1), x)
 

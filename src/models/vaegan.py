@@ -43,13 +43,13 @@ class DownBlock(nn.Module):
 class ResidualEncoder(nn.Module):
     """64 -> 32 -> 16 -> 8 -> 4; outputs the mean and the log-variance of every latent number."""
 
-    def __init__(self, latent_dim: int, ch: int = 64):
+    def __init__(self, latent_dim: int, ch: int = 32):
         super().__init__()
         self.conv = nn.Sequential(
             nn.Conv2d(3, ch, 3, 1, 1), DownBlock(ch, ch * 2), DownBlock(ch * 2, ch * 4),
-            DownBlock(ch * 4, ch * 8), DownBlock(ch * 8, ch * 8), nn.BatchNorm2d(ch * 8), nn.ReLU())
-        self.fc_mu = nn.Linear(ch * 8 * 16, latent_dim)
-        self.fc_logvar = nn.Linear(ch * 8 * 16, latent_dim)
+            DownBlock(ch * 4, ch * 8), DownBlock(ch * 8, ch * 16), nn.BatchNorm2d(ch * 16), nn.ReLU())
+        self.fc_mu = nn.Linear(ch * 16 * 16, latent_dim)
+        self.fc_logvar = nn.Linear(ch * 16 * 16, latent_dim)
 
     def forward(self, x):
         h = self.conv(x * 2 - 1).flatten(1)
@@ -89,17 +89,17 @@ class UpBlock(nn.Module):
 class ResidualDecoder(nn.Module):
     """Code -> 4x4 -> 8 -> 16 -> 32 -> 64 x 64 image in [0, 1]."""
 
-    def __init__(self, latent_dim: int, ch: int = 64):
+    def __init__(self, latent_dim: int, ch: int = 32):
         super().__init__()
         self.ch = ch
-        self.fc = nn.Linear(latent_dim, ch * 8 * 16)
+        self.fc = nn.Linear(latent_dim, ch * 16 * 16)
         self.blocks = nn.ModuleList([
-            UpBlock(ch * 8, ch * 8, latent_dim), UpBlock(ch * 8, ch * 4, latent_dim),
+            UpBlock(ch * 16, ch * 8, latent_dim), UpBlock(ch * 8, ch * 4, latent_dim),
             UpBlock(ch * 4, ch * 2, latent_dim), UpBlock(ch * 2, ch, latent_dim)])
         self.out = nn.Sequential(nn.BatchNorm2d(ch), nn.ReLU(), nn.Conv2d(ch, 3, 3, 1, 1), nn.Sigmoid())
 
     def forward(self, z):
-        h = self.fc(z).view(-1, self.ch * 8, 4, 4)
+        h = self.fc(z).view(-1, self.ch * 16, 4, 4)
         for block in self.blocks:
             h = block(h, z)
         return self.out(h)
@@ -111,7 +111,7 @@ def build_vae(model_cfg: dict) -> VAE:
     architecture = model_cfg.get("architecture", "m1")
     vae = VAE(latent_dim)
     if architecture == "residual":
-        ch = int(model_cfg.get("channels", 64))
+        ch = int(model_cfg.get("channels", 32))
         vae.encoder, vae.decoder = ResidualEncoder(latent_dim, ch), ResidualDecoder(latent_dim, ch)
     elif architecture != "m1":
         raise ValueError(f"unknown architecture '{architecture}'; choose 'm1' or 'residual'")
@@ -164,14 +164,14 @@ class ResidualDiscriminator(nn.Module):
     features over a small group of images: a collapsed generator has a small spread, so the
     discriminator can see mode collapse and punish it."""
 
-    def __init__(self, ch: int = 64, group: int = 4):
+    def __init__(self, ch: int = 32, group: int = 4):
         super().__init__()
         self.group = group
         self.blocks = nn.ModuleList([
             SNDownBlock(3, ch, first=True), SNDownBlock(ch, ch * 2), SNDownBlock(ch * 2, ch * 4),
             SNDownBlock(ch * 4, ch * 8)])
-        self.last = SNDownBlock(ch * 8 + 1, ch * 8, down=False)
-        self.head = spectral_norm(nn.Linear(ch * 8, 1))
+        self.last = SNDownBlock(ch * 8 + 1, ch * 16, down=False)
+        self.head = spectral_norm(nn.Linear(ch * 16, 1))
 
     def _spread(self, h):
         b, c, height, width = h.shape
@@ -195,7 +195,7 @@ def build_discriminator(cfg: dict) -> nn.Module:
     if name == "dcgan":
         return DCGANDiscriminator(spectral=bool(cfg.get("spectral_norm", False)))
     if name == "residual":
-        return ResidualDiscriminator(int(cfg.get("channels", 64)))
+        return ResidualDiscriminator(int(cfg.get("channels", 32)))
     raise ValueError(f"unknown discriminator '{name}'; choose 'dcgan' or 'residual'")
 
 

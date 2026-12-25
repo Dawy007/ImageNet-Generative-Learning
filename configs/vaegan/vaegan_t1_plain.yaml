@@ -1,0 +1,40 @@
+# Trial 1: the Milestone 1 VAE plus the discriminator of slide 32, with no stabilisation.
+run_name: vaegan_t1_plain
+seed: 473
+data_config: configs/dataset.yaml
+data_file: data/processed/imagenet10_64_rgb.npz
+model:
+  latent_dim: 256
+  architecture: m1
+  start_from: null
+objective:
+  reconstruction_likelihood: gaussian
+  sigma2: 0.1
+  beta: 1.0
+adversarial:
+  enabled: true
+  loss: bce
+  lambda_adv: 1.0
+  lambda_feature: 0.0
+  augment: false
+  discriminator:
+    architecture: dcgan
+    spectral_norm: false
+training:
+  max_steps: 12000
+  batch_size: 64
+  learning_rate: 0.0002
+  discriminator_learning_rate: 0.0002
+  betas:
+  - 0.5
+  - 0.999
+  ema_decay: 0.999
+  horizontal_flip: true
+  amp: true
+evaluation:
+  every_steps: 2000
+  fid_samples: 5000
+  fid_implementation: torch-fidelity
+output:
+  checkpoint_dir: checkpoints/vaegan
+  run_record_dir: results/runs
