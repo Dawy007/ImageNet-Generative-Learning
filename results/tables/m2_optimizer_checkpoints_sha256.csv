@@ -1,0 +1,4 @@
+checkpoint_id,model,optimizer,filename,sha256,split_evaluation,notes
+m2opt_resnet__sgd_nesterov__lr0p03__seed473,resnet,sgd_nesterov,m2opt_resnet__sgd_nesterov__lr0p03__seed473_best.pt,45ff6c603ff1190565439e482e276805b47ff20a434fd7ac29f8471f81723f58,VAL; TEST once,"lr=0.03, seed=473"
+m2opt_resnet__sgd_nesterov__lr0p03__seed474,resnet,sgd_nesterov,m2opt_resnet__sgd_nesterov__lr0p03__seed474_best.pt,a7e8ebf3b95f1400e2acd2d52f95d6c7e9cd3525dd3ec8ed029cc45062022c08,VAL only,"lr=0.03, seed=474"
+m2opt_resnet__sgd_nesterov__lr0p03__seed475,resnet,sgd_nesterov,m2opt_resnet__sgd_nesterov__lr0p03__seed475_best.pt,05710468e3568f5d1e506c7eb9b8f1cccf29ed07508cd8aaf2a10caaf31b048c,VAL only,"lr=0.03, seed=475"
