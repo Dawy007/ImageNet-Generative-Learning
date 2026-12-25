@@ -303,6 +303,9 @@ def train_single_optimizer_run(
 
     if not keep_checkpoints and checkpoint.exists():
         checkpoint.unlink()
+    if device.type == "cuda":
+        del model, optimizer, scaler
+        torch.cuda.empty_cache()
     return record.data
 
 
