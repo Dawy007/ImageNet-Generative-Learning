@@ -117,7 +117,8 @@ def project(tmp_path):
         "config": {"model": {"latent_dim": 8}, "objective": {"sigma2": 0.1}}}))
     cfg = yaml.safe_load(open("configs/generation.yaml", encoding="utf-8"))
     cfg["vae"] = {"run_id": "vae_tiny", "run_record_dir": str(vae_runs), "checkpoint_dir": str(checkpoints)}
-    cfg["classifier"].update(run_id="judge", kwargs={"latent_dim": 8, "num_classes": 10},
+    cfg["classifier"].update(run_id="judge", builder="src.models.classification:EncoderClassifier",
+                             kwargs={"latent_dim": 8, "num_classes": 10},
                              checkpoint=str(checkpoints / "judge.pt"), sha256=None)
     cfg["quality_metrics"]["generated_images_per_model"] = 50
     cfg["figures"] = {"grid_samples": 16, "samples_per_class": 3}

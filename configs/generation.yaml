@@ -21,16 +21,17 @@ latent_gaussian:
   class_covariance: ledoit_wolf
 class_conditional_method: one_gaussian_per_class
 
-# The classifier that judges the class-conditional samples. This is the best Milestone 1
-# classifier trained from scratch. After Milestone 2 steps 1 and 2, point it to the new
-# best classifier: `builder` is any "module:callable" that returns the network, and the
-# network must accept images in [0, 1] with shape (B, 3, 64, 64).
+# The classifier that judges the class-conditional samples: the ResNet of Milestone 2 step 1
+# (VAL accuracy 0.781, recorded in results/runs/resnet.json on the branch feat/m2-resnet of the
+# shared repository). To use another judge, change this section: `builder`
+# is any "module:callable" that returns the network, and the network must accept images in
+# [0, 1] with shape (B, 3, 64, 64).
 classifier:
-  run_id: supervised_encoder
-  builder: src.models.classification:EncoderClassifier
-  kwargs: {latent_dim: 256, num_classes: 10}
-  checkpoint: checkpoints/supervised_encoder_best.pt
-  sha256: 85fa4fb18d6ba3142165e7e9013e8fdd439ddb74af04d37e6d52344f4fb9e6b8  # null = do not check
+  run_id: resnet
+  builder: src.models.resnet_classifier:ResNet64
+  kwargs: {num_classes: 10, dropout: 0.0}
+  checkpoint: checkpoints/resnet_best.pt
+  sha256: 1ba3b8655092153e25b4027f8237f913d06e20a57bc3e47ca01d6c57249a7a26  # null = do not check
 
 quality_metrics:
   implementation: torch-fidelity       # one named FID library for every generator

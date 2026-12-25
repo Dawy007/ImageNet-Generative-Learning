@@ -24,7 +24,7 @@ summarised at the end.
 |---|---|
 | Milestone 1: dataset, VAE grid, plain autoencoder, classifiers | Done; records are in `results/` |
 | Milestone 2, step 1: three classifiers | Trained and evaluated on the branch `feat/m2-resnet`, which also contains the ViT and EfficientNet work |
-| Milestone 2, step 2: five optimisers | Code on the branch `feat/m2-resnet`; no study results recorded yet |
+| Milestone 2, step 2: five optimisers | Done on the branch `feat/m2-optimizer-results` |
 | **Milestone 2, step 3: new images** | **Done: run on the real dataset. See [the results](#results).** |
 | Milestone 2, step 4: discriminator (VAE-GAN) | Not started |
 | Milestone 2, step 5: usefulness at 10 % of the labels | Not started |
@@ -105,7 +105,7 @@ Each set has 5,000 images:
 |---|---|
 | `imagenet10_64_rgb.npz` (the dataset) | `data/processed/` |
 | `grid_gaussian_z256_b1_last.pt` (the VAE) | `results/local_vae/checkpoints/` |
-| `supervised_encoder_best.pt` (the classifier that judges the images) | `checkpoints/` |
+| `resnet_best.pt` (the ResNet that judges the images) | `checkpoints/` |
 
 If the dataset or the VAE weights are lost, see [how to make them again](#the-rest-of-the-project).
 
@@ -160,7 +160,7 @@ The first run downloads the InceptionV3 weights for FID (about 96 MB).
 
 ## Results
 
-Run on 24 December 2026 with the VAE `grid_gaussian_z256_b1`, 5,000 images per set and seed
+Run on 25 December 2026 with the VAE `grid_gaussian_z256_b1`, 5,000 images per set and seed
 473. The full record is `results/runs/generation_grid_gaussian_z256_b1.json`.
 
 | Codes drawn from | FID against TRAIN (lower is better) |
@@ -169,19 +169,21 @@ Run on 24 December 2026 with the VAE `grid_gaussian_z256_b1`, 5,000 images per s
 | One Gaussian for all classes | 200.8 |
 | One Gaussian per class | **198.7** |
 
-| Classifier check (`supervised_encoder`) | Share correct |
+| Classifier check (`resnet`, from Milestone 2 step 1) | Share correct |
 |---|---|
-| Real VAL images | 59.2 % |
-| VAL images rebuilt by the VAE | 32.2 % |
-| Class-conditional images (agreement) | 30.7 % |
+| Real VAL images | 78.1 % |
+| VAL images rebuilt by the VAE | 20.1 % |
+| Class-conditional images (agreement) | 15.4 % |
 
 - **Quality.** The images are very blurry: typical colours and layouts, but rarely a
   recognisable object. The fitted Gaussians improve FID only slightly over N(0, I).
-- **Requested class.** Agreement is about three times the 10 % of guessing, and close to the
-  value for rebuilt VAL images. This suggests that most of the loss comes from the VAE's blur.
-  The scores of single classes are less reliable, because the classifier tends to answer
-  "clog" for blurry images: for 59 % of the forklifts, 55 % of the king snakes and 45 % of the
-  stone walls. So the 62.4 % of the clogs does not show that the clog images are better.
+- **Requested class.** Agreement is only a little above the 10 % of guessing. The ResNet is good
+  on sharp photographs, but it was never trained on blurry ones: it answers "slug" for 82 % of
+  the generated images and for 67 % of the rebuilt VAL images. So the 95.4 % of the slugs does
+  not show that the slug images are better. Acorn squash (38.6 %) is the only other class above
+  10 %; it is the answer for 9 % of all generated images.
+- **Where the loss comes from.** Rebuilt real images already fall from 78.1 % to 20.1 %, so most
+  of the loss comes from the VAE's blur, and only the last 5 points from drawing new codes.
 - **Copy check.** No sign of copying. The median distance to the nearest TRAIN image is 0.164,
   and the smallest is 0.096. A TRAIN image and its own rebuild differ by 0.093 (median).
 - **VAL error** from the mean codes: 0.0105 per pixel.
@@ -198,19 +200,19 @@ codes are drawn changes. The mixtures are fitted to TRAIN codes.
 
 | Gaussians per class | FID | Agreement | VAL log-likelihood of the codes |
 |---|---|---|---|
-| **1 (main run)** | 198.5 | 31.3 % | **-278.7** |
-| 2, own | 198.3 | 30.3 % | -284.7 |
-| 3, own | 198.0 | 29.7 % | -284.2 |
-| 5, own | not measured | 28.7 % | -286.5 |
-| 2, shared | not measured | 31.4 % | -280.6 |
-| 3, shared | **197.9** | 31.6 % | -281.0 |
-| 5, shared | 198.3 | 31.7 % | -281.6 |
-| 10, shared | not measured | **31.9 %** | -282.3 |
+| **1 (main run)** | 198.5 | 15.5 % | **-278.7** |
+| 2, own | 198.3 | 15.1 % | -284.7 |
+| 3, own | 198.0 | 15.1 % | -284.2 |
+| 5, own | not measured | 14.9 % | -286.5 |
+| 2, shared | not measured | 15.5 % | -280.6 |
+| 3, shared | **197.9** | 15.4 % | -281.0 |
+| 5, shared | 198.3 | 15.4 % | -281.6 |
+| 10, shared | not measured | 15.3 % | -282.3 |
 
 FID is the mean of three sampling seeds and agreement the mean of ten, so the first row differs
 slightly from the tables above. No mixture gives a useful gain: the best FID is only 0.6 lower,
-and agreement rises by at most 0.5 points. Own covariances lower the agreement, and one
-Gaussian describes the VAL codes best. We therefore keep one Gaussian per class.
+no mixture raises agreement by more than 0.1 points, and one Gaussian describes the VAL codes
+best. We therefore keep one Gaussian per class.
 
 Every run is in `results/tables/generation_mixture_comparison.csv`. To repeat it (about 25
 minutes on a small GPU):
@@ -228,8 +230,8 @@ python -m src.analysis.compare_mixtures --fid-methods 1-own 2-own 3-own 3-shared
 - **FID.** The images are blurry, because the VAE decoder is blurry, and FID punishes blur.
   FID also has a bias: with fewer images it comes out higher. Only compare FIDs made with
   the same library, 5,000 images and the same TRAIN reference.
-- **Classifier agreement.** The judge is not perfect: it reaches 59 % accuracy on real VAL
-  images. So compare the agreement with `judge_accuracy_val_real` and
+- **Classifier agreement.** The judge is not perfect: it reaches 78 % accuracy on real VAL
+  images, and far less on blurry ones. So compare the agreement with `judge_accuracy_val_real` and
   `judge_accuracy_val_rebuilds` in the run record. The second value shows how much is lost
   through blur alone.
 - **Copy check.** The distance is the pixel RMSE on a 0 to 1 scale. A copied image would
@@ -247,7 +249,7 @@ python -m src.analysis.compare_mixtures --fid-methods 1-own 2-own 3-own 3-shared
 | Ledoit-Wolf shrinkage for each class | About 1,170 codes are few for 256 latent numbers. The slides call a full covariance reliable only up to a latent size of about 128. |
 | One Gaussian per class, not a mixture | A mixture would split 1,170 codes over several covariances and make each one less reliable. We tested it: [no useful gain](#one-gaussian-or-a-mixture-for-each-class). |
 | `torch-fidelity` for FID | One named library, as the slides ask. Step 4 must use the same one. |
-| `supervised_encoder` as the judge | It is the best Milestone 1 classifier trained from scratch. Steps 1 and 2 should replace it. |
+| The step 1 ResNet as the judge | It has the best VAL accuracy (78.1 %) of the step 1 classifiers, all trained from scratch. The best step 2 run is the same network trained with SGD and Nesterov momentum, and is practically equal (VAL 78.3 %). |
 
 The code is in `src/analysis/generate_images.py` (the whole workflow),
 `src/models/latent_gaussian.py` (fitting and sampling), `src/evaluation/generation.py`
@@ -256,7 +258,7 @@ The code is in `src/analysis/generate_images.py` (the whole workflow),
 
 ## What comes next
 
-- **After steps 1 and 2:** put the new best classifier in the `classifier` section of
+- **Another judge**, such as the best step 2 network: put it in the `classifier` section of
   `configs/generation.yaml` and run step 3 again.
 - **Step 4:** train the VAE-GAN and save it like a Milestone 1 VAE run: `<run_id>_last.pt`
   and a JSON run record. Then change `vae.run_id` and its folders in the config. The

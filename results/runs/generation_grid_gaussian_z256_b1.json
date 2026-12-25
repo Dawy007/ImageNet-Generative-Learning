@@ -2,7 +2,7 @@
   "run_id": "generation_grid_gaussian_z256_b1",
   "kind": "generation",
   "member": "Seif Mohamed",
-  "commit": "73e235d0f952e56a85ee3f09561e5f2daadee782",
+  "commit": "f44c2419a6ae33887e1b8f46e7a0c1aae4ca880b",
   "config": {
     "seed": 473,
     "data_config": "configs/dataset.yaml",
@@ -18,14 +18,14 @@
     },
     "class_conditional_method": "one_gaussian_per_class",
     "classifier": {
-      "run_id": "supervised_encoder",
-      "builder": "src.models.classification:EncoderClassifier",
+      "run_id": "resnet",
+      "builder": "src.models.resnet_classifier:ResNet64",
       "kwargs": {
-        "latent_dim": 256,
-        "num_classes": 10
+        "num_classes": 10,
+        "dropout": 0.0
       },
-      "checkpoint": "checkpoints/supervised_encoder_best.pt",
-      "sha256": "85fa4fb18d6ba3142165e7e9013e8fdd439ddb74af04d37e6d52344f4fb9e6b8"
+      "checkpoint": "checkpoints/resnet_best.pt",
+      "sha256": "1ba3b8655092153e25b4027f8237f913d06e20a57bc3e47ca01d6c57249a7a26"
     },
     "quality_metrics": {
       "implementation": "torch-fidelity",
@@ -62,10 +62,10 @@
   },
   "seed": 473,
   "gpu": "Quadro P1000",
-  "train_time_s": 430.034,
-  "peak_gpu_mem_mb": 1240.7,
+  "train_time_s": 581.647,
+  "peak_gpu_mem_mb": 1243.3,
   "status": "finished",
-  "sessions": 1,
+  "sessions": 2,
   "metrics": {
     "val_mse_per_pixel": 0.010523751607308021,
     "training_time_s": 62.826,
@@ -76,16 +76,16 @@
     "copy_val_rebuild_nearest_train_rmse_median": 0.1726076751947403,
     "copy_share_closer_than_rebuild": 0.0,
     "copy_val_rebuild_share_closer_than_rebuild": 0.023076923076923078,
-    "classifier_agreement": 0.3072,
-    "judge": "supervised_encoder",
-    "judge_accuracy_val_real": 0.5923076923076923,
-    "judge_accuracy_val_rebuilds": 0.3223076923076923,
-    "fid_standard_normal": 205.68510667283033,
-    "fid_fitted_gaussian": 200.75102321892217,
-    "fid_class_conditional": 198.67911743071036
+    "classifier_agreement": 0.1538,
+    "judge": "resnet",
+    "judge_accuracy_val_real": 0.7807692307692308,
+    "judge_accuracy_val_rebuilds": 0.20076923076923076,
+    "fid_standard_normal": 205.68520665970652,
+    "fid_fitted_gaussian": 200.75112310078057,
+    "fid_class_conditional": 198.67924823640527
   },
   "checkpoint_sha256": {
     "grid_gaussian_z256_b1": "4bd437efd4f2e001dcb41999d13826a75582ed829f6f96f9f1e1de8d6c3abb85",
-    "supervised_encoder": "85fa4fb18d6ba3142165e7e9013e8fdd439ddb74af04d37e6d52344f4fb9e6b8"
+    "resnet": "1ba3b8655092153e25b4027f8237f913d06e20a57bc3e47ca01d6c57249a7a26"
   }
 }
