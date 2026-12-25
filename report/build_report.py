@@ -1,0 +1,195 @@
+"""Build report/milestone2_report.pdf from report/milestone2_report.md.
+
+    python -m pip install markdown weasyprint
+    python report/build_report.py
+
+The text is Markdown. Two marks are replaced here, so no table is typed by hand:
+  {{table NAME}}                 a table made from the CSV files in results/tables (functions below)
+  {{figure FILE | width | caption}}   a numbered figure from results/figures
+"""
+from __future__ import annotations
+
+import csv
+import html
+import re
+from pathlib import Path
+
+import markdown
+from weasyprint import HTML
+
+ROOT = Path(__file__).resolve().parents[1]
+TABLES, FIGURES = ROOT / "results/tables", ROOT / "results/figures"
+
+
+def rows(name: str) -> list[dict]:
+    with (TABLES / name).open(newline="", encoding="utf-8") as stream:
+        return list(csv.DictReader(stream))
+
+
+def pct(v, digits=1):
+    return f"{100 * float(v):.{digits}f}" if v not in ("", None) else "–"
+
+
+def num(v, digits=0):
+    return f"{float(v):,.{digits}f}" if v not in ("", None) else "–"
+
+
+def pm(r, key, digits=1):
+    return f"{pct(r[key + '_mean'], digits)} ± {pct(r[key + '_std'], digits)}"
+
+
+def duration(v):
+    if v in ("", None):
+        return "not recorded"
+    s = float(v)
+    return f"{s:.0f} s" if s < 120 else f"{s / 60:.0f} min" if s < 5400 else f"{s / 3600:.1f} h"
+
+
+def table(head: list[str], body: list[list], best: int | None = None) -> str:
+    text = "<table><thead><tr>" + "".join(f"<th>{h}</th>" for h in head) + "</tr></thead><tbody>"
+    for i, line in enumerate(body):
+        text += f"<tr{' class=best' if i == best else ''}>" + "".join(f"<td>{html.escape(str(c), quote=False)}</td>" for c in line) + "</tr>"
+    return text + "</tbody></table>"
+
+
+NAMES = {"grid_gaussian_z256_b1": "VAE (Milestone 1)", "vaegan_final": "VAE-GAN (final)", "vae_control": "VAE, residual, no discriminator",
+         "resnet": "Best classifier (ResNet64)", "fine_tuned_vae_encoder": "Fine-tuned VAE encoder"}
+
+
+def t_dataset():
+    return table(["Label", "Class", "WordNet ID", "TRAIN", "VAL", "TEST"],
+                 [[r["local_label"], r["name"], w, r["train"], r["val"], r["test"]] for r, w in zip(rows("table_1_1_dataset.csv"), (
+                     "n07717410 n04326547 n03983396 n01631663 n03384352 n03047690 n02107574 n02107312 n01945685 n01734418").split())])
+
+
+def t_classifiers():
+    return table(["Model", "VAL acc. %", "VAL F1 %", "TEST acc. %", "TEST F1 %", "Weights", "Training", "ms / image", "GPU memory", "GPU"],
+                 [[r["model"], pct(r["val_accuracy"]), pct(r["val_macro_f1"]), pct(r["test_accuracy"]), pct(r["test_macro_f1"]), num(r["parameters"]),
+                   duration(r["training_time_s"]), num(r["inference_ms_per_image"], 2), (num(r["peak_gpu_mem_mb"]) + " MB") if r["peak_gpu_mem_mb"] else "not recorded",
+                   r["gpu"].replace("NVIDIA GeForce ", "").replace("Tesla ", "")] for r in rows("table_2_1_classifiers.csv")], 0)
+
+
+def t_trials_classifiers():
+    body = []
+    for name, label in (("resnet", "ResNet64"), ("efficientnet", "EfficientNet64"), ("vit", "ViT64")):
+        for r in rows(f"m2_{name}_trials.csv"):
+            body.append([label, r["learning_rate"], r["weight_decay"], r["dropout"], pct(r["val_accuracy"]), pct(r["val_macro_f1"]), "chosen" if r["selected"] == "True" else ""])
+    return table(["Network", "Learning rate", "Weight decay", "Dropout", "VAL acc. %", "VAL F1 %", ""], body)
+
+
+def t_optimizers():
+    body = []
+    for r in rows("table_2_2_optimizers.csv"):
+        spread = r["val_accuracy_std"] != ""
+        body.append([r["optimizer"], r["best_lr"], pct(r["val_accuracy"]) + (f" ± {pct(r['val_accuracy_std'])}" if spread else ""),
+                     pct(r["val_macro_f1"]) + (f" ± {pct(r['val_macro_f1_std'])}" if spread else ""), num(r["steps_to_90pct_val_acc"]),
+                     pct(r["lr_sensitivity_f1_range"]), duration(r["training_time_s"]), pct(r["test_accuracy"]), pct(r["test_macro_f1"])])
+    return table(["Optimiser", "Best lr", "VAL acc. %", "VAL F1 %", "Steps to 90 %", "F1 range over lr", "Training", "TEST acc. %", "TEST F1 %"], body, 0)
+
+
+def t_optimizer_grid():
+    return table(["Optimiser", "Learning rate", "VAL acc. %", "VAL F1 %", "Best step", "Steps to 90 %"],
+                 [[r["display_name"], r["learning_rate"], pct(r["val_accuracy"]), pct(r["val_macro_f1"]), num(r["best_step"]), num(r["steps_to_90pct_val_acc"])]
+                  for r in rows("m2_optimizer_grid_15runs.csv")])
+
+
+def t_generation():
+    order = {"grid_gaussian_z256_b1": 0, "vae_control": 1, "vaegan_final": 2}
+    body = sorted(rows("table_2_3_generation.csv"), key=lambda r: order.get(r["generator"], 9))
+    return table(["Generator", "FID, fitted Gaussian", "FID, one per class", "FID, N(0, I)", "Classifier agreement %", "VAL error per pixel", "Training"],
+                 [[NAMES.get(r["generator"], r["generator"]), num(r["fid_fitted_gaussian"], 1), num(r["fid_class_conditional"], 1), num(r["fid_standard_normal"], 1),
+                   pct(r["classifier_agreement"]), num(r["val_mse_per_pixel"], 4), duration(r["training_time_s"])] for r in body], len(body) - 1)
+
+
+def t_fid_kid():
+    kinds = {"standard_normal": "N(0, I)", "fitted_gaussian": "fitted Gaussian", "class_conditional": "one Gaussian per class"}
+    return table(["Generator", "Codes", "FID", "KID x 1000", "Agreement %"],
+                 [[NAMES.get(r["generator"], r["generator"]), kinds[r["codes"]], num(r["fid"], 1), f"{1000 * float(r['kid']):.1f} ± {1000 * float(r['kid_std']):.1f}",
+                   pct(r["classifier_agreement"])] for r in rows("generation_fid_kid_10000.csv")])
+
+
+def t_by_class():
+    a, b = (rows(f"generation_by_class_{g}.csv") for g in ("grid_gaussian_z256_b1", "vaegan_final"))
+    return table(["Requested class", "VAE agreement %", "VAE-GAN agreement %", "VAE closest TRAIN image", "VAE-GAN closest TRAIN image"],
+                 [[x["class"], pct(x["classifier_agreement"]), pct(y["classifier_agreement"]), num(x["closest_train_rmse"], 3), num(y["closest_train_rmse"], 3)] for x, y in zip(a, b)])
+
+
+def t_vaegan_trials():
+    return table(["Run", "Networks", "Discriminator", "Loss", "Stabilised", "λ adv", "λ feat", "Steps", "Best FID", "Last FID", "VAL error", "Spread", "D accuracy %"],
+                 [[r["run_id"].replace("vaegan_", ""), r["networks"], r["discriminator"], r["loss"] or "–", "yes" if r["spectral_norm"] == "True" else "no" if r["loss"] else "–",
+                   r["lambda_adv"], r["lambda_feature"], num(r["steps"]), num(r["best_fid"], 1), num(r["last_fid"], 1), num(r["val_mse_per_pixel"], 4),
+                   num(r["sample_spread"], 2), pct(r["last_d_accuracy"], 0)] for r in rows("vaegan_trials.csv")], len(rows("vaegan_trials.csv")) - 1)
+
+
+def t_probe():
+    return table(["Frozen encoder", "VAL acc. %", "VAL F1 %", "TEST acc. %", "TEST F1 %"],
+                 [[NAMES.get(r["encoder"], r["encoder"]), pct(r["val_accuracy"]), pct(r["val_macro_f1"]), pct(r["test_accuracy"]), pct(r["test_macro_f1"])]
+                  for r in rows("representation_linear_probe.csv")])
+
+
+def _usefulness(keep):
+    return table(["Model", "Labels", "Ratio", "Real + generated", "VAL acc. %", "VAL F1 %", "TEST acc. %", "TEST F1 %", "Against ratio 0 (VAL F1)"],
+                 [[NAMES.get(r["model"], r["model"]), f"{float(r['label_percent']):.0f} %", f"{float(r['synthetic_ratio']):g}", f"{r['real_images']} + {r['generated_images']}",
+                   pm(r, "val_accuracy"), pm(r, "val_macro_f1"), pm(r, "test_accuracy"), pm(r, "test_macro_f1"), r["against_ratio_0"] or "–"]
+                  for r in rows("table_2_4_generated_as_training_data.csv") if keep(r)])
+
+
+def t_usefulness():
+    return _usefulness(lambda r: r["model"] == "resnet" and float(r["synthetic_ratio"]) in (0, 1) and float(r["label_percent"]) == 10)
+
+
+def t_usefulness_extra():
+    return _usefulness(lambda r: True)
+
+
+def t_cost():
+    return table(["Model", "Task", "Weights", "Training", "GPU memory", "ms / image", "GPU"],
+                 [[NAMES.get(r["model"], r["model"]) if r["task"] == "generation" else r["model"], r["task"], num(r["parameters"]), duration(r["training_time_s"]),
+                   (num(r["peak_gpu_mem_mb"]) + " MB") if r["peak_gpu_mem_mb"] else "not recorded", num(r["ms_per_image"], 2), r["gpu"].replace("NVIDIA GeForce ", "")] for r in rows("table_2_6_cost.csv")])
+
+
+def t_contributions():
+    return table(["Git author", "Commits", "Active days", "Code lines + / −", "Notebook lines + / −", "Other lines + / −", "With AI co-author", "Main files"],
+                 [[r["member"], r["commits"], r["active_days"], f"{num(r['code_added'])} / {num(r['code_removed'])}", f"{num(r['notebook_added'])} / {num(r['notebook_removed'])}",
+                   f"{num(r['other_added'])} / {num(r['other_removed'])}", r["commits_with_ai_co_author"], r["main_files"].replace("; ", ", ").replace("src/", "")] for r in rows("contributions.csv")])
+
+
+CSS = """
+@page { size: A4; margin: 18mm 17mm 18mm; @bottom-center { content: counter(page) " / " counter(pages); font: 8pt sans-serif; color: #77756f } }
+@page :first { @bottom-center { content: none } }
+body { font: 9.7pt/1.48 "DejaVu Serif", Georgia, serif; color: #1a1a19 }
+h1, h2, h3, th, figcaption, .cover { font-family: "DejaVu Sans", Arial, sans-serif }
+h1 { font-size: 16pt; color: #1f3864; margin: 0 0 8pt; break-before: page; border-bottom: 1.5pt solid #1f3864; padding-bottom: 4pt }
+h2 { font-size: 12pt; color: #1f3864; margin: 15pt 0 5pt; break-after: avoid } h3 { font-size: 10pt; margin: 11pt 0 3pt; break-after: avoid }
+p { margin: 0 0 7pt } ul, ol { margin: 0 0 7pt; padding-left: 16pt } li { margin-bottom: 2.5pt }
+table { border-collapse: collapse; width: 100%; font-size: 7.6pt; line-height: 1.32; margin: 5pt 0 10pt; font-family: "DejaVu Sans", Arial, sans-serif; break-inside: avoid }
+th { text-align: left; background: #e9eef6; border-bottom: 1pt solid #1f3864; padding: 3.5pt 4pt; vertical-align: bottom } td { border-bottom: .4pt solid #d5d4ce; padding: 3pt 4pt; vertical-align: top; overflow-wrap: anywhere }
+tr.best td { background: #fdf3ec; font-weight: bold } .tcap { font: bold 8.6pt "DejaVu Sans", sans-serif; margin: 9pt 0 2pt; break-after: avoid }
+figure { margin: 8pt auto 11pt; text-align: center; break-inside: avoid } figure img { max-width: 100% } figcaption { font-size: 8pt; color: #44433f; text-align: left; margin-top: 3pt }
+code { font: 8.2pt "DejaVu Sans Mono", monospace; background: #f3f2ee; padding: 0 2pt } pre { background: #f3f2ee; padding: 6pt; font-size: 7.8pt; line-height: 1.35; white-space: pre-wrap }
+.cover { text-align: center; padding-top: 52mm } .cover .t { font-size: 25pt; font-weight: bold; color: #1f3864; line-height: 1.25 } .cover .s { font-size: 13pt; margin: 9pt 0 26pt; color: #44433f } .cover p { font-size: 10pt }
+blockquote { border-left: 3pt solid #c4511b; margin: 6pt 0 9pt; padding: 3pt 9pt; background: #fdf6f1 } blockquote p { margin: 0 }
+.eq { text-align: center; font-style: italic; margin: 6pt 0 8pt }
+"""
+
+
+def main() -> None:
+    source = (ROOT / "report/milestone2_report.md").read_text(encoding="utf-8")
+    counter = {"figure": 0}
+
+    def figure(match):
+        name, width, caption = (part.strip() for part in match.group(1).split("|", 2))
+        counter["figure"] += 1
+        return f'\n<figure><img src="{(FIGURES / name).as_uri()}" style="width:{width}"><figcaption><b>Figure {counter["figure"]}.</b> {caption}</figcaption></figure>\n'
+
+    source = re.sub(r"\{\{figure (.+?)\}\}", figure, source, flags=re.S)
+    source = re.sub(r"\{\{table (\w+)\}\}", lambda m: "\n" + globals()[f"t_{m.group(1)}"]() + "\n", source)
+    body = markdown.markdown(source, extensions=["extra", "sane_lists"])
+    document = f"<html lang=en><head><meta charset=utf-8><title>CSE473 Milestone 2 report</title><style>{CSS}</style></head><body>{body}</body></html>"
+    out = ROOT / "report/milestone2_report.pdf"
+    HTML(string=document, base_url=str(ROOT)).write_pdf(out)
+    print(out, f"{out.stat().st_size / 1e6:.1f} MB, {counter['figure']} figures")
+
+
+if __name__ == "__main__":
+    main()
