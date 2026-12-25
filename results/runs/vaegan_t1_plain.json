@@ -1,0 +1,203 @@
+{
+  "run_id": "vaegan_t1_plain",
+  "kind": "vae_gan",
+  "member": "Ibrahim Eldawy",
+  "commit": "74f2cca2b5675983c1a670eb949f7b0ef04f7d1f",
+  "config": {
+    "run_name": "vaegan_t1_plain",
+    "seed": 473,
+    "data_config": "configs/dataset.yaml",
+    "data_file": "data/processed/imagenet10_64_rgb.npz",
+    "model": {
+      "latent_dim": 256,
+      "architecture": "m1",
+      "start_from": null
+    },
+    "objective": {
+      "reconstruction_likelihood": "gaussian",
+      "sigma2": 0.1,
+      "beta": 1.0
+    },
+    "adversarial": {
+      "enabled": true,
+      "loss": "bce",
+      "lambda_adv": 1.0,
+      "lambda_feature": 0.0,
+      "augment": false,
+      "discriminator": {
+        "architecture": "dcgan",
+        "spectral_norm": false
+      }
+    },
+    "training": {
+      "max_steps": 12000,
+      "batch_size": 64,
+      "learning_rate": 0.0002,
+      "discriminator_learning_rate": 0.0002,
+      "betas": [
+        0.5,
+        0.999
+      ],
+      "ema_decay": 0.999,
+      "horizontal_flip": true,
+      "amp": true
+    },
+    "evaluation": {
+      "every_steps": 2000,
+      "fid_samples": 5000,
+      "fid_implementation": "torch-fidelity"
+    },
+    "output": {
+      "checkpoint_dir": "checkpoints/vaegan",
+      "run_record_dir": "results/runs"
+    }
+  },
+  "seed": 473,
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "train_time_s": 250.977,
+  "peak_gpu_mem_mb": 6036.3,
+  "status": "finished",
+  "sessions": 1,
+  "metrics": {
+    "mse_per_pixel": 0.03927436620761186,
+    "recon": 2413.017059795673,
+    "kl": 421.7574462890625,
+    "neg_elbo": 2834.7745060847355,
+    "active_units": 256,
+    "mean_code_mse": 0.039028033232077576,
+    "sample_spread": 0.22783727943897247,
+    "fid_fitted_gaussian": 289.5197888021405,
+    "best_step": 10000,
+    "training_steps": 12000
+  },
+  "parameters": {
+    "encoder": 2788768,
+    "decoder": 1743011,
+    "discriminator": 2764737
+  },
+  "history": [
+    {
+      "step": 2000,
+      "d_loss": 1.0416866455078124,
+      "p_real": 0.653091552734375,
+      "p_rebuilt": 0.4442650146484375,
+      "p_new": 0.2713592834472656,
+      "d_accuracy": 0.741404296875,
+      "adversarial": 1.5675528564453125,
+      "feature": 0.06740682983398437,
+      "recon": 3907.27875,
+      "kl": 416.2654375,
+      "val_mse_per_pixel": 0.031061275555537296,
+      "val_recon": 1908.4047701322113,
+      "val_kl": 205.65379333496094,
+      "val_neg_elbo": 2114.0585634671725,
+      "val_active_units": 256,
+      "val_mean_code_mse": 0.02922923784989577,
+      "sample_spread": 0.3315316140651703,
+      "fid_fitted_gaussian": 298.0364954699339
+    },
+    {
+      "step": 4000,
+      "d_loss": 1.064902099609375,
+      "p_real": 0.641892333984375,
+      "p_rebuilt": 0.4558895568847656,
+      "p_new": 0.26778125,
+      "d_accuracy": 0.72855078125,
+      "adversarial": 1.769217041015625,
+      "feature": 0.05180286026000976,
+      "recon": 3705.55725,
+      "kl": 421.75796875,
+      "val_mse_per_pixel": 0.03341182983838595,
+      "val_recon": 2052.8228252704325,
+      "val_kl": 383.963134765625,
+      "val_neg_elbo": 2436.7859600360575,
+      "val_active_units": 256,
+      "val_mean_code_mse": 0.033168377509483926,
+      "sample_spread": 0.2535093128681183,
+      "fid_fitted_gaussian": 337.59492826860674
+    },
+    {
+      "step": 6000,
+      "d_loss": 0.9482545166015625,
+      "p_real": 0.688483642578125,
+      "p_rebuilt": 0.43337326049804686,
+      "p_new": 0.19355905151367186,
+      "d_accuracy": 0.761029296875,
+      "adversarial": 2.2415458984375,
+      "feature": 0.06283110427856445,
+      "recon": 4826.31,
+      "kl": 1090.9145,
+      "val_mse_per_pixel": 0.04619883280534011,
+      "val_recon": 2838.456287560096,
+      "val_kl": 185.91754150390625,
+      "val_neg_elbo": 3024.373829064002,
+      "val_active_units": 256,
+      "val_mean_code_mse": 0.040095894397833405,
+      "sample_spread": 0.26758816838264465,
+      "fid_fitted_gaussian": 299.59031583991793
+    },
+    {
+      "step": 8000,
+      "d_loss": 0.8414213256835937,
+      "p_real": 0.7258512573242187,
+      "p_rebuilt": 0.3947931823730469,
+      "p_new": 0.15490493774414063,
+      "d_accuracy": 0.793185546875,
+      "adversarial": 2.483221435546875,
+      "feature": 0.07244000244140625,
+      "recon": 5043.0715,
+      "kl": 4684.774,
+      "val_mse_per_pixel": 0.05427120477725298,
+      "val_recon": 3334.422821514423,
+      "val_kl": 429.0040588378906,
+      "val_neg_elbo": 3763.4268803523137,
+      "val_active_units": 256,
+      "val_mean_code_mse": 0.05437806435120411,
+      "sample_spread": 0.11651173233985901,
+      "fid_fitted_gaussian": 316.78991160385254
+    },
+    {
+      "step": 10000,
+      "d_loss": 0.7694072265625,
+      "p_real": 0.7513718872070313,
+      "p_rebuilt": 0.3586816101074219,
+      "p_new": 0.14248371887207031,
+      "d_accuracy": 0.818177734375,
+      "adversarial": 2.628852783203125,
+      "feature": 0.07700918579101562,
+      "recon": 4945.886,
+      "kl": 728.158,
+      "val_mse_per_pixel": 0.03927436620761186,
+      "val_recon": 2413.017059795673,
+      "val_kl": 421.7574462890625,
+      "val_neg_elbo": 2834.7745060847355,
+      "val_active_units": 256,
+      "val_mean_code_mse": 0.039028033232077576,
+      "sample_spread": 0.22783727943897247,
+      "fid_fitted_gaussian": 289.5197888021405
+    },
+    {
+      "step": 12000,
+      "d_loss": 0.7059343872070313,
+      "p_real": 0.7760387573242188,
+      "p_rebuilt": 0.329464111328125,
+      "p_new": 0.12179055786132813,
+      "d_accuracy": 0.8410078125,
+      "adversarial": 2.779932373046875,
+      "feature": 0.08331674957275391,
+      "recon": 4873.479,
+      "kl": 739.0185,
+      "val_mse_per_pixel": 0.04337007015179365,
+      "val_recon": 2664.657110126202,
+      "val_kl": 410.1352844238281,
+      "val_neg_elbo": 3074.79239455003,
+      "val_active_units": 256,
+      "val_mean_code_mse": 0.04327087842501127,
+      "sample_spread": 0.13981054723262787,
+      "fid_fitted_gaussian": 296.1298861849829
+    }
+  ],
+  "checkpoint_sha256": {
+    "vaegan_t1_plain_best.pt": "50bbc56833f943995d43a8f7cfd00df9c755992e7ae7fb5f5b5bffcedd7156b9"
+  }
+}
