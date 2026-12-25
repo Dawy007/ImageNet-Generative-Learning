@@ -1,0 +1,50 @@
+# Milestone 2, step 5: generated images as training data.
+seed: 473                      # draws the generated images
+seeds: [473, 474, 475]         # training seeds
+num_classes: 10
+data_file: data/processed/imagenet10_64_rgb.npz
+
+generator:                     # the generator with the lower FID in Table 2.3
+  run_id: vaegan_final
+  run_record_dir: results/runs
+  checkpoint_dir: checkpoints/vaegan
+  # About 117 labelled codes per class for 256 latent numbers: this estimate describes
+  # held-out codes best at 10 % of the labels (docs/README.md, "Which covariance").
+  class_covariance: ledoit_wolf_scaled
+
+# The best setting of step 2, unchanged (results/tables/table_2_2_optimizers.csv).
+models:
+  resnet:
+    optimizer: sgd_nesterov
+    learning_rate: 0.03
+    kwargs: {momentum: 0.9, nesterov: true, weight_decay: 0.0001}
+  # Extra from the project brief: the encoder of the Milestone 1 VAE, fine-tuned with the
+  # optimiser setting chosen for the fine-tuned encoder in Milestone 1.
+  fine_tuned_vae_encoder:
+    run_id: grid_gaussian_z256_b1
+    run_record_dir: results/local_vae/runs
+    checkpoint_dir: results/local_vae/checkpoints
+    optimizer: adamw
+    learning_rate: 0.001
+    kwargs: {weight_decay: 0.0001}
+
+studies:
+  - {model: resnet, label_percent: 10, ratios: [0, 1]}            # the six runs of slide 36
+  - {model: resnet, label_percent: 10, ratios: [0.25, 0.5]}       # extra: the other ratios of the brief
+  - {model: fine_tuned_vae_encoder, label_percent: 10, ratios: [0, 0.25, 0.5, 1]}  # extra
+
+training:                      # the shared rules of Milestone 1 and step 2
+  max_steps: 5000
+  batch_size: 128
+  weight_decay: 0.0001
+  validation_every_steps: 250
+  early_stopping_patience: 10
+  augmentation: horizontal_flip_color_jitter
+  checkpoint_every_steps: 500
+  device: auto
+
+output:
+  run_record_dir: results/runs/m2_usefulness
+  checkpoint_dir: checkpoints/usefulness
+  test_eval_file: results/test_evals.json
+  tables_dir: results/tables

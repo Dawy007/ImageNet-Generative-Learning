@@ -129,8 +129,14 @@ def train_single_optimizer_run(
     runs_dir: Path,
     checkpoints_dir: Path,
     keep_checkpoints: bool = False,
+    config_note: dict | None = None,
+    kind: str = "optimizer_study",
 ) -> dict:
-    """Train one (optimizer, lr, seed) run on 100% TRAIN and evaluate on VAL only."""
+    """Train one (optimizer, lr, seed) run on the given images and evaluate on VAL only.
+
+    `config_note` is added to the recorded configuration. Step 5 uses it to record the label
+    fraction and the synthetic ratio of its training set.
+    """
     runs_dir.mkdir(parents=True, exist_ok=True)
     checkpoints_dir.mkdir(parents=True, exist_ok=True)
     record_path = runs_dir / f"{run_name}.json"
@@ -152,8 +158,9 @@ def train_single_optimizer_run(
         "seed": int(seed),
         "train_fraction": 100.0,
         "training": train_cfg,
+        **(config_note or {}),
     }
-    record = RunRecord(runs_dir, run_name, config=run_config, seed=seed, kind="optimizer_study")
+    record = RunRecord(runs_dir, run_name, config=run_config, seed=seed, kind=kind)
 
     random.seed(seed)
     np.random.seed(seed)

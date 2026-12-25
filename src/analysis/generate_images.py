@@ -36,6 +36,7 @@ from src.evaluation.generation import agreement, fid_against_reference, nearest_
 from src.models.latent_gaussian import fit_class_gaussians, fit_gaussian
 from src.models.metrics import evaluate_vae
 from src.models.vae import VAE
+from src.models.vaegan import build_vae
 from src.utils.run_record import RunRecord, git_commit, load_all_runs
 from src.utils.test_gate import sha256_file
 from src.visualization.generation import (
@@ -51,14 +52,20 @@ TABLE_COLUMNS = (
 )
 
 
+def vae_checkpoint(run: dict, checkpoint_dir: str) -> Path:
+    """Step 4 keeps the checkpoint with the lowest FID; Milestone 1 keeps the last one."""
+    suffix = "best" if run["kind"] in ("vae_gan", "vae_control") else "last"
+    return Path(checkpoint_dir) / f"{run['run_id']}_{suffix}.pt"
+
+
 def load_vae(run: dict, checkpoint_dir: str, device) -> VAE:
-    """The trained VAE of a run record."""
+    """The trained VAE of a run record (Milestone 1), or the VAE part of a VAE-GAN (step 4)."""
     if not run["kind"].startswith("vae"):  # Laplace and MSE runs are "vae_..._experiment"
         raise ValueError(f"{run['run_id']} is a '{run['kind']}' run, not a VAE")
-    path = Path(checkpoint_dir) / f"{run['run_id']}_last.pt"
+    path = vae_checkpoint(run, checkpoint_dir)
     if not path.exists():
         raise FileNotFoundError(f"VAE checkpoint not found: {path}")
-    vae = VAE(int(run["config"]["model"]["latent_dim"]))
+    vae = build_vae(run["config"]["model"])
     vae.load_state_dict(torch.load(path, map_location="cpu", weights_only=False)["model"])
     return vae.to(device).eval()
 
@@ -70,7 +77,7 @@ def check_against_record(vae: VAE, run: dict, val: torch.Tensor) -> None:
     recorded = run["metrics"]["mse_per_pixel"]
     if abs(measured - recorded) > 1e-4:
         raise ValueError(f"VAL MSE is {measured:.5f} but the record of {run['run_id']} says {recorded:.5f}: "
-                         "the checkpoint or the dataset is not the one used in Milestone 1")
+                         "the checkpoint or the dataset is not the one used in that run")
 
 
 @torch.no_grad()
@@ -226,7 +233,7 @@ def run(cfg: dict, data=None, device: str | None = None, skip_fid: bool = False,
     device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
     vae_cfg = cfg["vae"]
     vae_run = json.loads((Path(vae_cfg["run_record_dir"]) / f"{vae_cfg['run_id']}.json").read_text(encoding="utf-8"))
-    vae_path = Path(vae_cfg["checkpoint_dir"]) / f"{vae_cfg['run_id']}_last.pt"
+    vae_path = vae_checkpoint(vae_run, vae_cfg["checkpoint_dir"])
     classes = yaml.safe_load(Path(cfg["data_config"]).read_text(encoding="utf-8"))["classes"]
     class_names = [entry["name"] for entry in sorted(classes, key=lambda entry: entry["assigned_label"])]
 
