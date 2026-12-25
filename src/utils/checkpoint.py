@@ -46,5 +46,5 @@ def load_checkpoint(path, model, optimizer=None, scheduler=None, map_location="c
         scheduler.load_state_dict(state["scheduler"])
     torch.set_rng_state(state["rng_cpu"].cpu())
     if state.get("rng_cuda") is not None and torch.cuda.is_available():
-        torch.cuda.set_rng_state_all(state["rng_cuda"])
+        torch.cuda.set_rng_state_all([s.cpu() for s in state["rng_cuda"]])  # map_location may have moved them
     return {"step": state["step"], "extra": state["extra"]}

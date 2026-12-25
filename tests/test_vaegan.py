@@ -124,12 +124,14 @@ def test_training_writes_record_and_weights(tmp_path, tiny_data, enabled):
     assert (tmp_path / "c" / "tiny_best.pt").exists()
 
 
-def test_resume_gives_the_same_weights_as_one_session(tmp_path, tiny_data):
-    train(_config(tmp_path / "a", steps=4), tiny_data, "cpu", use_fid=False)
-    train(_config(tmp_path / "b", steps=2), tiny_data, "cpu", use_fid=False)
-    train(_config(tmp_path / "b", steps=4), tiny_data, "cpu", use_fid=False)
-    one, two = (torch.load(tmp_path / k / "c" / "tiny_last.pt", weights_only=False)["model"] for k in "ab")
-    assert all(torch.allclose(one[k].float(), two[k].float(), atol=1e-6) for k in one)
+@pytest.mark.parametrize("device", ["cpu", pytest.param("cuda", marks=pytest.mark.skipif(not torch.cuda.is_available(), reason="no GPU"))])
+def test_resume_gives_the_same_weights_as_one_session(tmp_path, tiny_data, device):
+    train(_config(tmp_path / "a", steps=4), tiny_data, device, use_fid=False)
+    train(_config(tmp_path / "b", steps=2), tiny_data, device, use_fid=False)
+    train(_config(tmp_path / "b", steps=4), tiny_data, device, use_fid=False)
+    one, two = (torch.load(tmp_path / k / "c" / "tiny_last.pt", weights_only=False, map_location="cpu")["model"] for k in "ab")
+    tolerance = 1e-6 if device == "cpu" else 2e-3  # GPU kernels are not exactly repeatable
+    assert all(torch.allclose(one[k].float(), two[k].float(), atol=tolerance) for k in one)
 
 
 def test_running_gaussian_learns_mean_and_covariance():
