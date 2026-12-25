@@ -1,0 +1,11 @@
+model_of_each_class,all TRAIN labels,labelled 10 %
+"one Gaussian, full covariance",-252.031144712697,not usable
+"one Gaussian, Ledoit-Wolf",-285.6266929492646,-311.9189939202202
+"one Gaussian, scaled Ledoit-Wolf",-253.08013198498557,-275.2758160076889
+"one Gaussian, diagonal",-276.6242671732739,-279.688722132078
+"mixture of 2, diagonal",-269.5510792494889,-279.4539837806208
+"mixture of 3, diagonal",-268.0530846926998,-278.87582158754026
+"mixture of 2, own Ledoit-Wolf",-290.6560887807784,not usable
+"mixture of 3, own Ledoit-Wolf",-291.4959270285008,not usable
+"mixture of 2, shared Ledoit-Wolf",-287.2918236452955,not usable
+"mixture of 3, shared Ledoit-Wolf",-287.60777477016046,not usable

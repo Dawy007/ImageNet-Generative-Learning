@@ -13,6 +13,7 @@ summarised at the end.
 - [Run step 3](#run-step-3)
 - [What you get](#what-you-get)
 - [Results](#results)
+- [Inside the latent space](#inside-the-latent-space)
 - [How to read the results](#how-to-read-the-results)
 - [Choices to defend in the report](#choices-to-defend-in-the-report)
 - [What comes next](#what-comes-next)
@@ -211,8 +212,8 @@ codes are drawn changes. The mixtures are fitted to TRAIN codes.
 
 FID is the mean of three sampling seeds and agreement the mean of ten, so the first row differs
 slightly from the tables above. No mixture gives a useful gain: the best FID is only 0.6 lower,
-no mixture raises agreement by more than 0.1 points, and one Gaussian describes the VAL codes
-best. We therefore keep one Gaussian per class.
+no mixture raises agreement by more than 0.1 points, and among these Ledoit-Wolf models one
+Gaussian describes the VAL codes best. We therefore keep one Gaussian per class.
 
 Every run is in `results/tables/generation_mixture_comparison.csv`. To repeat it (about 25
 minutes on a small GPU):
@@ -220,6 +221,80 @@ minutes on a small GPU):
 ```bash
 python -m src.analysis.compare_mixtures --fid-methods 1-own 2-own 3-own 3-shared 5-shared
 ```
+
+## Inside the latent space
+
+These analyses explain the results above. They use the same VAE, seed and judge, train no
+network and never use TEST. To repeat them:
+
+```bash
+python -m src.analysis.analyse_latent_space              # add --skip-fid for the short version
+```
+
+The numbers are in `results/tables/latent_*.csv`.
+
+### Where the codes lie
+
+Means over 1,000 codes of each kind:
+
+| | Real TRAIN codes | Fitted Gaussian | N(0, I) |
+|---|---|---|---|
+| Distance to the mean code | 13.2 | 13.3 | 16.0 |
+| Distance between two codes | 18.8 | 18.9 | 22.6 |
+| Distance to the nearest (other) TRAIN code | 13.0 | 13.3 | 16.0 |
+| Difference between two decoded images (RMSE) | 0.317 | 0.306 | 0.251 |
+
+- N(0, I) lies **too far out**, but not in another world: the KL term keeps the codes of a VAE
+  near N(0, I). That is why FID improves only from 205.7 to 200.8 with the fitted Gaussian.
+- N(0, I) gives every latent number a spread of 1. The real spreads go from 0.12 to 1.70, so
+  N(0, I) moves the important numbers too little, and its images differ less from each other.
+- The fitted Gaussian gets the average distances right, but not their variety: real codes lie
+  anywhere from about 4 to 21 from the mean, and fitted samples only from about 11 to 16. The
+  real cloud is not exactly Gaussian.
+
+![Real codes, fitted samples and plain noise](../results/figures/latent_code_cloud_grid_gaussian_z256_b1.png)
+
+### Which covariance, and one Gaussian or a mixture
+
+Every model is fitted to four fifths of the TRAIN codes of a class and tested on the rest (five
+folds). The table shows the mean log-likelihood of the held-out codes; higher is better.
+
+| Model of each class | All TRAIN labels | Labelled 10 % |
+|---|---|---|
+| One Gaussian, full covariance | **-252.0** | not usable |
+| One Gaussian, Ledoit-Wolf (used in step 3) | -285.6 | -311.9 |
+| One Gaussian, scaled Ledoit-Wolf | -253.1 | **-275.3** |
+| One Gaussian, diagonal | -276.6 | -279.7 |
+| Mixture of 2, diagonal | -269.6 | -279.5 |
+| Mixture of 3, diagonal | -268.1 | -278.9 |
+| Mixture of 2, own Ledoit-Wolf | -290.7 | not usable |
+| Mixture of 3, own Ledoit-Wolf | -291.5 | not usable |
+| Mixture of 2, shared Ledoit-Wolf | -287.3 | not usable |
+| Mixture of 3, shared Ledoit-Wolf | -287.6 | not usable |
+
+![Covariance estimates and shrinkage](../results/figures/latent_covariances_grid_gaussian_z256_b1.png)
+
+- **Ledoit-Wolf is not the best description of our codes.** It pulls every latent number
+  towards one common variance, but our numbers have very different spreads. The shrinkage is
+  0.24 to 0.37 with all labels and 0.71 to 0.82 with 10 % of them.
+- **Scaling fixes this.** "Scaled" divides every number by its own spread before the shrinkage.
+  It is nearly as good as the full covariance with all labels, and the best with 10 %.
+- **With 10 % of the labels** a class has 117 codes. That is too few for a full covariance of
+  256 numbers, and some mixture components would get fewer than 20 codes.
+- **Mixtures** help only the diagonal model. The best single Gaussian beats every mixture.
+
+The images change much less than the likelihood (all labels, means of three sampling seeds):
+
+| Covariance of each class | FID | Agreement |
+|---|---|---|
+| Full | **197.4** | **16.6 %** |
+| Ledoit-Wolf (used in step 3) | 198.5 | 15.3 % |
+| Scaled Ledoit-Wolf | 198.9 | 15.6 % |
+| Diagonal | 201.8 | 13.8 % |
+
+The full covariance is best in all three seeds, but only by about 1 FID point. We keep
+Ledoit-Wolf in the main run, as the slides advise for 256 latent numbers. The diagonal is
+clearly worse, so how the numbers move together does matter.
 
 ## How to read the results
 
@@ -246,7 +321,7 @@ python -m src.analysis.compare_mixtures --fid-methods 1-own 2-own 3-own 3-shared
 |---|---|
 | VAE `grid_gaussian_z256_b1` | It has the lowest VAL negative ELBO (944.1) of the Gaussian-likelihood runs in `results/local_vae/runs/grid_comparison.csv`. Laplace and MSE runs use another scale and cannot be ranked against it. TEST was not used. |
 | Full covariance for all classes together | 11,700 codes are many more than 256 latent numbers. |
-| Ledoit-Wolf shrinkage for each class | About 1,170 codes are few for 256 latent numbers. The slides call a full covariance reliable only up to a latent size of about 128. |
+| Ledoit-Wolf shrinkage for each class | About 1,170 codes are few for 256 latent numbers. The slides call a full covariance reliable only up to a latent size of about 128. We tested it: [the full covariance is slightly better here](#which-covariance-and-one-gaussian-or-a-mixture), by about 1 FID point. |
 | One Gaussian per class, not a mixture | A mixture would split 1,170 codes over several covariances and make each one less reliable. We tested it: [no useful gain](#one-gaussian-or-a-mixture-for-each-class). |
 | `torch-fidelity` for FID | One named library, as the slides ask. Step 4 must use the same one. |
 | The step 1 ResNet as the judge | It has the best VAL accuracy (78.1 %) of the step 1 classifiers, all trained from scratch. The best step 2 run is the same network trained with SGD and Nesterov momentum, and is practically equal (VAL 78.3 %). |
@@ -264,7 +339,8 @@ The code is in `src/analysis/generate_images.py` (the whole workflow),
   and a JSON run record. Then change `vae.run_id` and its folders in the config. The
   Gaussians are fitted again on the new codes, and Table 2.3 gets a second row.
 - **Step 5:** only 10 % of the labels may be used. Call `fit_class_gaussians` with the codes
-  and labels of the `label10` split, not of all TRAIN images.
+  and labels of the `label10` split, not of all TRAIN images. The `ledoit_wolf_scaled`
+  covariance describes held-out codes best with so few labels.
 
 ## The rest of the project
 

@@ -12,7 +12,7 @@ import numpy as np
 import torch
 from sklearn.covariance import ledoit_wolf
 
-COVARIANCES = ("full", "ledoit_wolf", "diagonal")
+COVARIANCES = ("full", "ledoit_wolf", "ledoit_wolf_scaled", "diagonal")
 
 
 @dataclass
@@ -59,6 +59,13 @@ def fit_gaussian(codes, kind: str = "full") -> LatentGaussian:
         covariance = np.cov(x, rowvar=False).reshape(d, d)
     elif kind == "ledoit_wolf":
         covariance, shrinkage = ledoit_wolf(x)
+    elif kind == "ledoit_wolf_scaled":
+        # Every latent number is first divided by its own spread, so the shrinkage pulls towards
+        # the diagonal covariance and not towards one common variance.
+        spread = x.std(axis=0)
+        spread[spread == 0] = 1.0
+        covariance, shrinkage = ledoit_wolf(x / spread)
+        covariance = covariance * np.outer(spread, spread)
     elif kind == "diagonal":
         covariance = np.diag(x.var(axis=0, ddof=1))
     else:
