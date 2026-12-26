@@ -1,0 +1,383 @@
+<div class="cover" markdown="1">
+<p>Ain Shams University · Faculty of Engineering · Mechatronics Engineering Department<br>CSE473: Computational Intelligence · Fall 2026</p>
+<div class="t">Learning ImageNet Representations with Variational Autoencoders and GANs</div>
+<div class="s">Milestone 2 report: classifiers, optimisers, new images, VAE-GAN<br>(VAE version, bonus task)</div>
+<p>Team members: Mohamed Ibrahim (moi515), Seif Mohamed, Ibrahim Eldawy, Ahmed (ahmed74-cmd)</p>
+<p>Repository: github.com/Dawy007/ImageNet-Generative-Learning</p>
+</div>
+
+# 1. Summary
+
+Milestone 2 has two questions. Which classifier and optimiser work best on our ten ImageNet classes at 64 × 64 pixels? And can our Milestone 1 VAE be turned into a better generator, whose images are also useful as training data? We chose the VAE version of the project (bonus), so the model of step 4 is a **VAE-GAN**. No pretrained network is used in any loss.
+
+| Step | Main result |
+|---|---|
+| 1. Three classifiers from scratch | The residual network is best: VAL macro-F1 **78.0 %**, TEST 76.0 %. EfficientNet is 1.3 points behind on VAL with a third of the weights; the vision transformer reaches 60.8 % |
+| 2. Five optimisers | SGD with Nesterov momentum at 0.03 is selected: VAL macro-F1 76.6 ± 1.6 % over three seeds. The lead over AdamW is smaller than this spread. Our own AdamW equals the library version |
+| 3. New images from the VAE | FID 200.8 with a Gaussian fitted to the codes and 205.7 with N(0, I). The images are blurry, and 15.4 % are recognised as the requested class |
+| 4. VAE-GAN | FID **115.6** (104.7 with one Gaussian per class); **38.5 %** are recognised. The pixel error rises from 0.0105 to 0.0274. No copies of TRAIN images were found |
+| 5. Generated images as training data | At 10 % of the labels they **hurt**: VAL macro-F1 falls from 52.9 ± 0.8 % to 50.2 ± 0.7 %. On TEST the drop (44.7 to 43.6 %) is within the spread |
+
+**Three conclusions**
+
+1. **The discriminator makes the difference, not the size of the network.** A control run with the same larger encoder and decoder but without a discriminator has an FID of 195.3, almost that of the small VAE.
+2. **Stable training is a question of balance.** The first trial without stabilisation collapsed; four trials failed the opposite way, with a discriminator that only guessed. Spectral normalisation, augmentation, two discriminator steps and different learning rates gave one stable run. All eleven trials are reported.
+3. **Better-looking images are not automatically useful images.** Only 39 % of the generated training images show the requested class to our best classifier, so many act like wrong labels.
+
+Both predictions for steps 4 and 5, written before the runs, were right on VAL. The main limitations are that the final VAE-GAN was trained with one seed, and that its images show convincing textures but rarely a complete object.
+
+# 2. Data and splits {.new}
+
+The dataset has the ten ImageNet-1k classes of our assignment card. It is the same as in Milestone 1, and no split was changed.
+
+<p class="tcap">Table 1.1 (repeated). Images per class and split</p>
+{{table dataset}}
+
+- **Source.** ILSVRC-2012, read from ten class-specific Hugging Face copies (`mlnomad/imnet1k_*`), at most 1,300 training images per class. `src/data/build_hf_subset.py` rebuilds the array file.
+- **Preprocessing.** The shorter side is resized to 64 pixels with a box filter, then the centre 64 × 64 is cropped. Grayscale files are converted to RGB. `results/tables/table_1_1_data_quality.csv` lists every converted file; no image was rejected.
+- **Splits.** VAL is a stratified 10 % of the training images (seed 473): 11,700 TRAIN and 1,300 VAL images. TEST is the 500 official validation images of the ten classes.
+- **The labelled 10 %.** 117 images per class, drawn once in Milestone 1 and saved in `data/indices/label10_idx.npy`. Step 5 uses this same file.
+
+# 3. Methods
+
+## 3.1 Step 1: three classifiers
+
+Three networks from three families were trained from random weights on all TRAIN labels: a residual network, an efficient network and a vision transformer. Each had four hyperparameter trials (slide 14). All three share the rules of Milestone 1: random horizontal flips and colour changes, batch size 128, at most 5,000 steps, a VAL check every 250 steps, and a stop after 10 checks without a better VAL macro-F1. The checkpoint with the best VAL macro-F1 is kept. The optimiser is AdamW.
+
+## 3.2 Step 2: five optimisers
+
+The best network of step 1 was trained again with SGD with Nesterov momentum, RMSprop, Adam, NAdam and AdamW, at three learning rates each. The rates of one optimiser are about a factor of three apart, around its usual value. Everything else is fixed: network, augmentation, batch size, constant learning rate and step budget. The other settings are the PyTorch defaults, except momentum 0.9 for SGD and a weight decay of 0.0001 for all five. The best single setting was repeated with two more seeds.
+
+The AdamW update rule was also written by hand (`src/training/custom_adamw.py`). With gradient *g*, step *t* and learning rate *η*:
+
+<p class="eq">m ← β₁m + (1 − β₁)g,  v ← β₂v + (1 − β₂)g²,  w ← w − ηλw − η · m̂ / (√v̂ + ε),  m̂ = m / (1 − β₁ᵗ),  v̂ = v / (1 − β₂ᵗ)</p>
+
+The weight decay λ acts on the weight itself and does not pass through the averages *m* and *v*. That is the difference between AdamW and Adam.
+
+## 3.3 Step 3: new images from the VAE decoder
+
+The VAE is `grid_gaussian_z256_b1` from Milestone 1: 256 latent numbers, β = 1, Gaussian likelihood. It has the lowest VAL negative ELBO (944.1) of the runs with this likelihood. As slide 3 asks, the mean of the encoder is used as the code of an image.
+
+1. All TRAIN images are encoded once, without augmentation.
+2. One Gaussian with a full covariance is fitted to all 11,700 codes. One Gaussian per class is fitted to about 1,170 codes, with Ledoit-Wolf shrinkage, because slide 26 calls a full covariance reliable only up to about 128 latent numbers.
+3. The covariance is factorised as Σ = L Lᵀ, and a new code is z = μ + L ε with ε ~ N(0, I). The decoder turns it into an image.
+
+One Gaussian per class was chosen over a mixture: on VAL codes and on the FID, no mixture of 2 to 10 Gaussians was better by a useful amount (`results/tables/generation_mixture_comparison.csv`).
+
+## 3.4 Step 4: the VAE-GAN
+
+The decoder of a VAE is trained to reduce the pixel error. When several sharp images are possible, their blurry average has the smallest error, so the VAE produces blur. The discriminator is a second network that learns to tell TRAIN images from decoder images, and the decoder is trained to fool it. Blur is easy to recognise, so it is punished.
+
+{{figure m2_vaegan_overview.png | 100% | The VAE-GAN. The discriminator judges two kinds of decoder images: rebuilds of TRAIN images and new images. In the final run the codes of the new images come from N(0, I); the Gaussian fitted to the codes was tested in trials 4 and 8. After training, the encoder and the decoder are kept and the discriminator is not used any more.}}
+
+One training step has two turns on the same batch of images.
+
+**Turn 1, the discriminator D.** It is trained with the hinge loss. *x* is a TRAIN image, *x̂* its rebuild and *x̃* a new image; all pass through the same kind of random augmentation first.
+
+<p class="eq">L(D) = mean max(0, 1 − D(x)) + ½ mean max(0, 1 + D(x̂)) + ½ mean max(0, 1 + D(x̃))</p>
+
+**Turn 2, the encoder and the decoder.** The weights of D are frozen, but the gradient passes through it.
+
+<p class="eq">L = [ ‖x − x̂‖² / (2σ²) + β · KL ] / 12,288 + λ<sub>adv</sub> · L<sub>adv</sub> + λ<sub>feat</sub> · L<sub>feat</sub></p>
+
+<p class="tcap">Every loss term and its weight in the final run</p>
+
+| Term | Meaning | Weight |
+|---|---|---|
+| ‖x − x̂‖² / (2σ²) | Reconstruction: the negative log-likelihood of a Gaussian with σ² = 0.1, summed over the pixels, as in Milestone 1 | 1 / 12,288 |
+| KL | Distance of the code distribution from N(0, I), summed over the 256 latent numbers | β / 12,288 with β = 1 |
+| L<sub>adv</sub> = −½ mean D(x̂) − ½ mean D(x̃) | Adversarial loss: D should call the images real | λ<sub>adv</sub> = 1 |
+| L<sub>feat</sub> | Mean absolute difference between the features of *x* and *x̂* in the four layers of D (learned similarity, [2]) | λ<sub>feat</sub> = 1 |
+
+The division by 12,288 (the colour values of one image) only changes the units: the bracket is exactly the Milestone 1 loss. **No pretrained network is used in any loss.** The features in L<sub>feat</sub> come from our own discriminator, which starts from random weights and never sees a label. InceptionV3 is used only to measure FID and KID.
+
+**What keeps the training stable**
+
+- *Spectral normalisation* [6] of every discriminator layer limits how fast its output can change.
+- *Augmentation for the discriminator* [7]: real and generated images are shifted by up to 8 pixels and slightly recoloured before D sees them, so D cannot memorise the 11,700 TRAIN images.
+- *Balance of the two sides* [8, 9]: D has a four times higher learning rate (0.0004 against 0.0001) and two steps for each decoder step.
+- *Averaged weights*: the encoder and decoder that we evaluate are a running average (decay 0.9995) of the trained weights.
+- *Fading learning rate*: both rates fall in a straight line to 5 % during the second half.
+
+**Changes to the Milestone 1 VAE.** The slides allow changes when they are stated and justified. The final VAE-GAN uses a deeper residual encoder and decoder with the same 256 latent numbers. The reason is a measurement: in trial 7, with the Milestone 1 networks, even the *rebuilds* of TRAIN images had an FID of 109, so the small decoder itself limited the quality. To separate the effect of the discriminator from the effect of the larger networks, we also trained the same larger VAE **without** a discriminator (the control run). The Milestone 1 VAE stays the first row of Table 2.3.
+
+**How the final checkpoint is chosen.** Every 2,500 steps the FID against TRAIN is measured with 5,000 new images from the Gaussian fitted to the TRAIN codes. The checkpoint with the lowest FID is kept. VAL is used only to measure the reconstruction error, and TEST is not loaded at all.
+
+## 3.5 Measures for generated images
+
+- **FID** [8] compares the mean and covariance of InceptionV3 features of the generated images and of all 11,700 TRAIN images. Lower is better. All values use the library `torch-fidelity` with 5,000 generated images. FID is **biased upwards when there are few images**: the covariance has 2,048 × 2,048 values, its estimate from a small sample is noisy, and the noise adds to the distance even if both sets come from the same source. So only values with the same number of images can be compared. For scale, our 1,300 *real* VAL images have an FID of 24.3 against TRAIN.
+- **KID** [10] measures a similar distance without this bias. It is reported as an extra, together with FID on 10,000 images, because the project brief asks for them.
+- **Classifier agreement** is the share of class-conditional images that a classifier assigns to the requested class. The judge is the ResNet of step 1, the same as in step 3. It is practically equal to the best network of step 2 (VAL accuracy 78.1 % against 78.3 %), whose weights were not available on the machine that ran step 4.
+- **Copy check.** For every generated image the nearest TRAIN image (pixel RMSE) is found. A very small distance means a copy.
+
+## 3.6 Step 5: generated images as training data
+
+The best classifier with its best optimiser setting (ResNet64, SGD with Nesterov momentum, learning rate 0.03) is trained at 10 % of the labels. Ratio 0 uses only the 1,170 labelled images. Ratio 1 adds one generated image per real image, 117 per class. Each ratio has three seeds, which gives the six runs of slide 36.
+
+The label budget stays at 10 %. The VAE-GAN never saw a label. The class Gaussians, which need labels, are fitted on the 117 labelled codes of each class only. For so few codes a scaled Ledoit-Wolf covariance is used, which described held-out codes best in step 3. The generated images are drawn once and are the same for all seeds. The step budget is the same for every ratio.
+
+As extras from the project brief, ratios 0.25 and 0.5 and the fine-tuned encoder of the Milestone 1 VAE were also run at 10 % of the labels.
+
+# 4. Network architectures
+
+All networks in this section take 64 × 64 × 3 images in [0, 1] and start from random weights. The only pretrained network in the comparison tables is the ResNet-18 reference of Milestone 1.
+
+{{figure m2_resnet_block_diagram.png | 88% | Residual network (ResNet64), 2,797,610 weights. The input of each block is added to its output, so the gradient has a direct path to the early layers.}}
+
+{{figure m2_efficientnet_block_diagram.png | 88% | Efficient network (EfficientNet64), 938,714 weights. Each block widens the channels, filters every channel alone (depthwise) and narrows them again, which needs few weights.}}
+
+{{figure m2_vit_block_diagram.png | 88% | Vision transformer (ViT64), 2,277,706 weights. The image becomes 64 patches of 8 × 8 pixels plus a class token; in every layer each token looks at all others.}}
+
+{{figure m2_vae_m1_block_diagram.png | 100% | The Milestone 1 VAE used in step 3. Used as trained in Milestone 1 in step 3; its encoder is fine-tuned in the extra runs of step 5.}}
+
+{{figure m2_residual_encoder.png | 100% | Encoder of the final VAE-GAN.}}
+
+{{figure m2_residual_decoder.png | 100% | Decoder of the final VAE-GAN. The code z enters at the start and again in every block, where it sets the scale and shift of the batch normalisation.}}
+
+{{figure m2_residual_blocks.png | 92% | The blocks of the residual networks. The discriminator block belongs to trials 5 and 6 only.}}
+
+{{figure m2_discriminator_slide.png | 100% | Discriminator of slide 32, used in the final VAE-GAN with spectral normalisation. The hinge loss uses the logit directly; the sigmoid is applied only to report P(real).}}
+
+# 5. Protocol
+
+- **Splits.** Networks are trained on TRAIN. Every choice of a classifier, an optimiser, a learning rate or a checkpoint uses VAL. For generators, the choice uses FID against TRAIN, as the slides ask. TEST is used once per final model. A gate in the code (`src/utils/test_gate.py`) writes each TEST result with the SHA-256 of the checkpoint to a file and refuses a second evaluation of the same model.
+- **Predictions first.** The predictions for the classifiers, the optimisers, the discriminator and the generated training data were written in `results/predictions.md` before the runs. The step 5 script refuses to start without its prediction. No prediction was written for step 3.
+- **Seeds.** The base seed is 473. Repeated runs use 473, 474 and 475. Results are given as mean ± sample standard deviation. A difference counts as real only if it is larger than the larger of the two standard deviations.
+- **One FID library.** All FID and KID values come from `torch-fidelity`, with the same TRAIN reference.
+- **Run records.** Every run, also a failed one, has a JSON file with its settings, seed, GPU, time, memory and curves.
+- **Hardware.** Steps 1 and 2: NVIDIA RTX 2050. Steps 4 and 5: NVIDIA RTX 4060 Laptop, 8 GB. Every table with times names the GPU.
+- **Precision.** The optimiser study and step 5 use mixed precision (float16) when a GPU is present.
+
+**How to reproduce steps 3 to 5** (from the repository root, after the dataset has been built)
+
+```
+python -m src.training.train_vaegan --config configs/vaegan/vaegan_final.yaml
+python -m src.training.train_vaegan --config configs/vaegan/vae_control.yaml
+python -m src.analysis.generate_images --config configs/generation_vaegan.yaml
+python -m src.analysis.compare_generators --runs grid_gaussian_z256_b1 vae_control vaegan_final
+python -m src.training.run_usefulness_study
+python -m src.evaluation.evaluate_checkpoint --id vaegan_final --split val
+```
+
+`results/checkpoints.csv` lists every checkpoint with its SHA-256. Weights and images are not in Git.
+
+# 6. Results {.new}
+
+## 6.1 Step 1: classifiers
+
+> **Prediction (Mohamed Ibrahim, before the runs).** Both convolutional networks clearly beat the Milestone 1 baseline and the vision transformer, because convolutions learn faster on a small dataset. The efficient network comes close to the residual network with far fewer weights.
+
+<p class="tcap">Table 2.1. The three classifiers, the Milestone 1 encoders and the pretrained reference (TEST only)</p>
+{{table classifiers}}
+
+The prediction was right. The residual network is best (VAL macro-F1 78.0 %) and is the selected classifier for steps 2 and 5. The efficient network is only 1.3 points behind with a third of the weights. The vision transformer reaches 60.8 %, just above the Milestone 1 baseline (59.2 %): it has no built-in knowledge that neighbouring pixels belong together and must learn it from 11,700 images. On TEST the order is the same. The pretrained reference (94.2 %) saw all ImageNet training images with their labels, so it is an upper limit and not a competitor. The two Milestone 1 encoders in this table belong to the plain autoencoder. Training times were measured on different GPUs, so only times on the same GPU can be compared.
+
+<p class="tcap">All twelve trials (at most four per classifier)</p>
+{{table trials_classifiers}}
+
+{{figure m2_classifier_curves.png | 100% | Required figure 1. Training and VAL curves of the three classifiers.}}
+
+The training loss of the two convolutional networks falls close to zero while their VAL loss stops improving early: they fit TRAIN almost perfectly. VAL macro-F1 still rises slowly, so the kept checkpoint is a late one. The transformer learns more slowly in all three plots and is still behind at the end.
+
+## 6.2 Step 2: optimisers
+
+> **Prediction (Mohamed Ibrahim, before the runs).** AdamW and NAdam reach 90 % of their best accuracy in fewer steps and end higher than RMSprop and SGD. SGD is slower and more sensitive to the learning rate.
+
+<p class="tcap">Table 2.2. Best setting of every optimiser. The best setting overall was repeated with three seeds (mean ± standard deviation)</p>
+{{table optimizers}}
+
+The first half of the prediction was right: AdamW needs the fewest steps to 90 % of its best accuracy (1,250) and SGD the most (2,000). The second half was wrong: SGD with learning rate 0.03 gave the best single run (VAL macro-F1 78.4 %) and was selected. Its lead is not a real difference, however. Over three seeds SGD has 76.6 ± 1.6 %, and the single AdamW run (77.3 %) lies inside this spread. SGD was also the least sensitive to the learning rate, and AdamW the most. The best SGD seed scored 74.2 % accuracy on TEST. RMSprop, Adam and AdamW were best at the largest learning rate that was tried, so an even larger one might be better for them.
+
+{{figure m2_optimizer_study.png | 100% | Required figure 2. Left: VAL accuracy against the learning rate. Right: curves of the best setting of each optimiser; the dots mark 90 % of the best accuracy.}}
+
+<p class="tcap">All fifteen runs</p>
+{{table optimizer_grid}}
+
+{{figure m2_adamw_verification.png | 92% | Our own AdamW against the library version on a small problem. The largest difference between any two weights stays at the level of rounding errors (about 10⁻⁷).}}
+
+## 6.3 Steps 3 and 4: new images, and VAE against VAE-GAN
+
+> **Prediction for step 4 (Ibrahim Eldawy, before the runs).** The discriminator makes the images sharper but the pixel error worse. FID drops a lot compared with the plain VAE, because the discriminator punishes blur. The VAL error gets worse than 0.0105, because the sharp details that the decoder adds rarely line up with the original pixel by pixel.
+
+### Step 3: the plain VAE
+
+{{figure generation_latent_mismatch_grid_gaussian_z256_b1.png | 90% | Mean and spread of the real TRAIN codes of the Milestone 1 VAE, compared with N(0, I).}}
+
+{{figure generation_normal_vs_fitted_grid_gaussian_z256_b1.png | 100% | Required figure 3. 64 images from N(0, I) (left) and 64 from the Gaussian fitted to the TRAIN codes (right). Milestone 1 VAE.}}
+
+With the plain VAE, the fitted Gaussian lowers the FID only from 205.7 to 200.8. The KL term already keeps the codes near N(0, I), so there is little to repair. A plain autoencoder would show a much larger gap. All images are blurry: colours and layouts are typical, but objects are rarely recognisable. The codes are not the problem, the decoder is.
+
+### Step 4: VAE against VAE-GAN
+
+<p class="tcap">Table 2.3. New images, 5,000 per generator and kind of code. Lower FID is better</p>
+{{table generation}}
+
+**The prediction was right on both points.** The VAE-GAN lowers the FID with the fitted Gaussian from 200.8 to 115.6 and with one Gaussian per class from 198.7 to 104.7. The share of class-conditional images that the ResNet recognises rises from 15.4 % to 38.5 %, where guessing gives 10 %. The price is the pixel error: 0.0274 instead of 0.0105, which is 2.6 times higher. For scale, real VAL images have an FID of 24.3, so the images are much better but still far from real.
+
+**The gain comes from the discriminator and not from the larger networks.** The control run has the same encoder and decoder and the same VAE loss, but no discriminator. Its FID is 195.3, almost the same as that of the small VAE. The control was trained for 15,000 steps; its FID did not improve after step 10,000. The generator with the lower FID, and therefore the one used in step 5, is the VAE-GAN.
+
+{{figure m2_class_samples_vae_vs_vaegan.png | 100% | Required figure 4. New images of every class from the VAE and the VAE-GAN. They are the first samples of the fixed seed and were not selected.}}
+
+The VAE images are smooth clouds of colour. The VAE-GAN images have edges and textures, and many show the typical look of the class: orange bodies on moss for the eft, rough stone texture for the stone wall, black and tan shapes for the two dogs. Complete objects are rare: a dog often has a plausible coat but no correct head or legs. The network learned local texture better than global shape.
+
+<p class="tcap">Agreement and copy check for every class</p>
+{{table by_class}}
+
+Agreement rises in nine of the ten classes. Stone wall (81.6 %) and eft (63.0 %) are best: both are defined by colour and texture. King snake (12.0 %) and pop bottle (17.8 %) stay close to guessing, because they need a long, exact outline. Slug falls from 95.4 % to 25.8 %, but the old value meant nothing: the ResNet answered "slug" for most blurry images of any class. The judge itself recognises 78.1 % of the real VAL images, 20.1 % of the VAE rebuilds and 37.3 % of the VAE-GAN rebuilds. New VAE-GAN images (38.5 %) are thus recognised as often as rebuilds of real photographs, so the decoder is again the limit and not the way codes are drawn.
+
+{{figure m2_rebuilds_vae_vs_vaegan.png | 100% | Required figure 5. The same VAL images, one per class, rebuilt by the generators.}}
+
+This figure explains the higher pixel error. The VAE rebuild is blurry but keeps the position of every part. The VAE-GAN rebuild looks sharp, yet it invents details: the wheel of the forklift becomes a yellow shape with edges and the snake gets a dog-like body. As a *generator* the VAE-GAN is better; to *store* an image, the VAE is better.
+
+{{figure generation_copy_check_grid_gaussian_z256_b1.png | 100% | Required figure 6, VAE. The generated image of every class that is closest to a TRAIN image, and that TRAIN image.}}
+
+{{figure generation_copy_check_vaegan_final.png | 100% | Required figure 6, VAE-GAN.}}
+
+**No sign of copying.** Even the closest pairs show different objects, often from different classes; they are close only because both have a plain background. The smallest distance is 0.107 for the VAE-GAN and 0.096 for the VAE. New VAE-GAN images are as far from their nearest TRAIN image (median 0.165) as rebuilds of VAL images, which the model never saw (0.167).
+
+{{figure generation_normal_vs_fitted_vaegan_final.png | 100% | Codes from N(0, I) (left) and from the fitted Gaussian (right), decoded by the VAE-GAN.}}
+
+For the VAE-GAN the choice of the code matters more: the FID is 123.7 with N(0, I), 115.6 with the fitted Gaussian and 104.7 with one Gaussian per class. Images from N(0, I) have hard contrasts and mixed-up objects, because these codes lie further out than the codes of real images. This holds although the discriminator saw new images from N(0, I) during training.
+
+### The path to the stable run
+
+Eleven trials came before the final run. Each one changed one idea and was judged by the lowest FID (Gaussian fitted to the TRAIN codes) and by the balance between the two sides. All eleven run records are in `results/runs/`, including the failed and the interrupted ones.
+
+<p class="tcap">All VAE-GAN runs. "Networks" are the encoder and decoder. FID is the lowest value of the run</p>
+{{table vaegan_trials}}
+
+| Trial | What was changed, and why | What happened |
+|---|---|---|
+| 1 | Milestone 1 networks, discriminator of slide 32, cross-entropy loss, no stabilisation | **Failure.** The discriminator became too strong (accuracy 74 % → 84 %, adversarial loss 1.6 → 2.8). The new images became alike: their spread fell from 0.33 to 0.14 (mode collapse). FID 290 to 338, worse than the plain VAE |
+| 2 | Spectral normalisation, hinge loss, augmentation, feature loss, λ<sub>adv</sub> = 0.1 | Stable. FID 183.9 with almost no loss in pixel error (0.0121), but still blurry |
+| 3 | λ<sub>adv</sub> = 1, because the discriminator had little influence | FID 160.2; pixel error about twice as high (0.0226) |
+| 4 | Trial 2 with new codes from the Gaussian fitted to the codes, the same source as in step 3 | **Worse and unstable:** FID between 189 and 253. The target moves while the encoder is trained |
+| 5 | Larger residual encoder, decoder and discriminator | **Stopped early.** The discriminator stayed at 50 % accuracy, which is guessing, so it taught the decoder nothing |
+| 6 | Trial 5 with an R1 gradient penalty [5] instead of spectral normalisation | **Stopped early.** The discriminator was still close to guessing |
+| 7 | Trial 3 with weaker augmentation | FID 154.8. The rebuilds of TRAIN images alone have an FID of 109, so the small decoder is the limit |
+| 8 | Trial 7 with codes from the fitted Gaussian | **Worse:** FID 173.6 and pixel error 0.0395. Same result as in trial 4 |
+| 9 | Trial 7 with the larger encoder and decoder | **Stopped early.** Now the decoder was too strong: discriminator accuracy 51 % |
+| 10 | Trial 9 with colour changes only as augmentation, to make the discriminator's task easier | **Stopped early.** Accuracy 52 %, no better |
+| 11 | Trial 10 with the learning rates 0.0001 (decoder) and 0.0004 (discriminator), and two discriminator steps | **First run with large networks in balance** (accuracy 62 to 68 %). FID 132.9 at step 7,500, then worse: the discriminator began to memorise TRAIN (P(real) 0.55 for TRAIN but 0.38 for unseen VAL images) |
+| Final | Trial 11 with the shifts switched on again (against memorising), a slower average of the weights, a fading learning rate and 45,000 steps | **Best run.** FID 115.6 at step 22,500. No collapse and no memorising: accuracy 56 to 57 %, and P(real) for unseen VAL images stays near the value for TRAIN images. The second half brought no further gain (FID 116 to 125) |
+
+The failures are of two opposite kinds. In trial 1 the discriminator won and the decoder collapsed to a few images. In trials 5, 6, 9 and 10 the discriminator was too weak and gave no useful gradient. The final settings lie between the two.
+
+{{figure m2_vaegan_loss_curves.png | 100% | Required figure 7. Loss curves of the final run (top) and of failed runs. In trial 1 the curves of real and generated images move apart until the discriminator wins; in trial 9 they lie on top of each other (guessing). In the final run they stay apart by a small, constant distance. Spectral normalisation keeps all values close to 0.5.}}
+
+{{figure m2_vaegan_progress.png | 78% | The same eight codes during the final run. Sharp texture appears within 2,500 steps; larger shapes form later. After step 22,500 the content keeps changing without getting better, which agrees with the flat FID curve.}}
+
+### Extras: KID, features and interpolation
+
+<p class="tcap">FID and KID with 10,000 generated images (project brief)</p>
+{{table fid_kid}}
+
+KID has no small-sample bias and gives the same ranking: it is halved by the discriminator and hardly changed by the larger networks. FID with 10,000 images is 1 to 3 points lower than with 5,000, which is the bias described in Section 3.5.
+
+<p class="tcap">Linear probe on the frozen encoders, all TRAIN labels (TEST used once per encoder)</p>
+{{table probe}}
+
+The features of the encoder become much better for classification, from 28.6 % to 41.2 % TEST accuracy, but **the control reaches the same value**. This gain comes from the larger encoder. The discriminator improves what the decoder draws, not what the encoder knows about the classes.
+
+{{figure m2_interpolation_6_7.png | 100% | Interpolation between the codes of two VAL images, Greater Swiss Mountain dog to miniature pinscher.}}
+
+{{figure m2_interpolation_3_9.png | 100% | Interpolation from an eft to a king snake.}}
+
+The images change smoothly in all three generators, so there are no empty regions between the codes. The VAE goes through a blurry average; the VAE-GAN stays sharp on the whole way, but its shapes in the middle do not belong to either animal.
+
+## 6.4 Step 5: generated images as training data
+
+> **Prediction (Ibrahim Eldawy, before the runs).** At 10 % of the labels, adding one generated image per real image hurts the best classifier. The class Gaussians are fitted on only about 117 codes and overlap, so many generated images do not show the requested class and act like wrong labels.
+
+<p class="tcap">Table 2.4. Generated images as training data, 10 % of the labels, three seeds (mean ± standard deviation)</p>
+{{table usefulness}}
+
+{{figure m2_accuracy_by_ratio.png | 100% | Required figure 8. Left: ratio 0 against ratio 1 for the best classifier; the dots are the three seeds. Right: all ratios and the second model (extra).}}
+
+**The prediction was right on VAL.** The generated images lower the VAL macro-F1 from 52.9 ± 0.8 % to 50.2 ± 0.7 %. The difference of 2.7 points is larger than the larger standard deviation (0.8), so by our rule (Section 5) it is real. All three seeds with generated images are below all three seeds without them. **On TEST the effect is not certain:** the macro-F1 falls from 44.7 ± 2.3 % to 43.6 ± 1.0 %, and this 1.1 points is smaller than the spread. In no case did the generated images help this classifier.
+
+**Why they hurt.** The ResNet of step 1, which was trained on all labels, recognises the requested class in only 39.3 % of the 1,170 generated training images (`results/tables/usefulness_image_agreement.csv`). For king snake it is 12 % and for slug 17 %. This judge makes mistakes on generated images, but the size of the number supports the reason in the prediction: a large part of the added images acts like wrong labels. The images also add little that is new, because everything they show was learned from the same TRAIN images.
+
+<p class="tcap">All ratios and both models (extra)</p>
+{{table usefulness_extra}}
+
+A smaller share of generated images does less harm: at ratios 0.25 and 0.5 there is no real difference for the best classifier. For the fine-tuned VAE encoder the rule says "helps" at 0.25, "hurts" at 0.5 and "no real difference" at 1. Effects of less than one point that change their direction are most likely noise: three seeds give an unreliable, sometimes very small standard deviation (0.1 points at ratio 0). We draw no conclusion from this row. The best classifier itself is clearly better than the fine-tuned encoder at 10 % of the labels, with and without generated images.
+
+## 6.5 Cost
+
+<p class="tcap">Table 2.6 (project brief). Cost of every model</p>
+{{table cost}}
+
+The VAE-GAN is the most expensive model of the project. It trained for 101 minutes, about 97 times as long as the Milestone 1 VAE on the same GPU, because it has larger networks, a second network, two discriminator steps per decoder step and many more steps. The best checkpoint appeared at half of this time. The larger VAE without a discriminator needed 13 minutes and brought almost nothing, so the time was well spent on the discriminator and not on the size. Making one image takes 0.25 ms instead of 0.02 ms, which is still very fast. The memory of about 6 GB in both step 4 runs includes the FID network and all TRAIN images on the GPU, so it is not the need of the networks alone. The efficient network gives the best accuracy for its size: 1.3 points of VAL macro-F1 less than the residual network with a third of the weights.
+
+# 7. Discussion
+
+**What worked**
+
+- *The discriminator removes most of the blur.* FID falls from 200.8 to 115.6 and KID is halved. The control run shows that this comes from the discriminator and not from the larger networks.
+- *Balance decided whether the training worked.* The largest steps forward came from spectral normalisation, from augmentation in front of the discriminator, and from giving the discriminator a higher learning rate and two steps when the decoder became larger. The kind of discriminator mattered less: the simple one of slide 32 was enough.
+- *Sampling with one Gaussian per class.* It gave the lowest FID for every generator, and the gain is larger for the VAE-GAN (11 points) than for the VAE (2 points).
+
+**What did not work**
+
+- *Training the discriminator on codes from the fitted Gaussian* (trials 4 and 8). The idea was to train on exactly the codes that are used later. It made the FID worse twice, probably because this Gaussian moves while the encoder is trained.
+- *Longer training.* The second half of the final run gave no gain.
+- *Generated images as training data.* They did not help the best classifier at any ratio, and at ratio 1 they hurt it on VAL.
+
+**Why better images still do not help a classifier.** FID rewards a realistic look: textures, colours and edges. A classifier needs images that show the right class. Our VAE-GAN learned the first much better than the second, because it never saw a label. The label enters only through the class Gaussians, and with 117 codes in 256 dimensions these overlap. A generator that receives the class during training is the natural next step.
+
+**Quality against cost.** The VAE-GAN needs 101 minutes of training instead of 1 minute, and its rebuilds have 2.6 times the pixel error. It is worth this for generating images. For compressing or restoring an image, the plain VAE is the better and cheaper choice. For classification, the ResNet trained from scratch is far better than any encoder of our autoencoders.
+
+**Limitations**
+
+1. The final VAE-GAN was trained with **one seed**. The gap to the VAE (85 FID points) is far larger than the changes within the run (116 to 125 after step 22,500), but we did not measure the spread between seeds.
+2. The best checkpoint and the reported FID use the same measure, codes and TRAIN reference. The reported value may therefore be slightly too good. The FID with 10,000 images (113.1) and the KID confirm it.
+3. The eleven trials changed one idea at a time but not always one setting, and four were stopped early. They show a path and not a complete comparison.
+4. FID and KID use a network trained on photographs of ImageNet, and the copy check compares pixels. A copy that is shifted or recoloured could be missed.
+5. The judge of the agreement was trained on sharp photographs, so its answers for blurry VAE images are unreliable.
+6. In step 2 only the best setting has three seeds, and three optimisers were best at the edge of their learning-rate range.
+7. All results are for ten classes and 64 × 64 pixels.
+
+# 8. Contribution report
+
+The table and the chart are generated from the Git history by `python -m src.analysis.contributions`. Merge commits are left out. Code lines are those of .py, .sh, .yaml, .yml, .toml, .cfg and .ini files.
+
+{{table contributions}}
+
+{{figure contributions_weekly.png | 80% | Commits per week and author.}}
+
+**Work of each member, as shown by the history**
+
+- **Mohamed Ibrahim (moi515):** probe and fine-tuning studies in Milestone 1; the three classifiers and the optimiser study (steps 1 and 2), including the hand-written AdamW.
+- **Seif Mohamed:** the plain autoencoder and its latent-space analysis in Milestone 1; new images from the VAE decoder (step 3), the mixture comparison and the analysis of the codes.
+- **Ibrahim Eldawy:** the dataset, the VAE and its 48-run grid in Milestone 1; the VAE-GAN (step 4), generated images as training data (step 5) and this report.
+- **Ahmed (ahmed74-cmd):** the supervised baseline, the pretrained reference and the Milestone 1 tables.
+- **"Claude"** is the author name of three commits made by an AI tool in the step 3 work (see the next section).
+
+# 9. AI-tool disclosure
+
+- **Claude Code (Anthropic), steps 4 and 5 and this report.** For Ibrahim Eldawy's part, the tool wrote most of the code for the VAE-GAN, step 5, the comparison scripts, their tests and the figures. It ran the experiments, chose the settings of the trials from their results and drafted this report. The predictions for steps 4 and 5 are the member's own choice, made before the runs; the tool put them into words. These commits carry the line "Co-Authored-By: Claude".
+- **Claude, step 3.** Several step 3 commits carry the same line, and three have "Claude" as their author.
+- **GitHub Copilot, Milestone 1.** Four early commits by Ibrahim Eldawy carry a "Co-Authored-By: Copilot" line.
+- The history shows no AI mark on the commits of the other members.
+
+# 10. References
+
+1. D. P. Kingma, M. Welling. Auto-Encoding Variational Bayes. ICLR 2014.
+2. A. B. L. Larsen, S. K. Sønderby, H. Larochelle, O. Winther. Autoencoding beyond pixels using a learned similarity metric (VAE-GAN). ICML 2016.
+3. I. Goodfellow et al. Generative Adversarial Nets. NeurIPS 2014.
+4. A. Radford, L. Metz, S. Chintala. Unsupervised Representation Learning with Deep Convolutional GANs. ICLR 2016.
+5. L. Mescheder, A. Geiger, S. Nowozin. Which Training Methods for GANs do actually Converge? (R1 penalty). ICML 2018.
+6. T. Miyato, T. Kataoka, M. Koyama, Y. Yoshida. Spectral Normalization for GANs. ICLR 2018.
+7. S. Zhao, Z. Liu, J. Lin, J.-Y. Zhu, S. Han. Differentiable Augmentation for Data-Efficient GAN Training. NeurIPS 2020.
+8. M. Heusel, H. Ramsauer, T. Unterthiner, B. Nessler, S. Hochreiter. GANs Trained by a Two Time-Scale Update Rule Converge to a Local Nash Equilibrium (FID). NeurIPS 2017.
+9. H. Zhang, I. Goodfellow, D. Metaxas, A. Odena. Self-Attention GANs. ICML 2019.
+10. M. Bińkowski, D. J. Sutherland, M. Arbel, A. Gretton. Demystifying MMD GANs (KID). ICLR 2018.
+11. T. Chen, M. Lucic, N. Houlsby, S. Gelly. On Self Modulation for GANs. ICLR 2019.
+12. O. Ledoit, M. Wolf. A well-conditioned estimator for large-dimensional covariance matrices. Journal of Multivariate Analysis, 2004.
+13. K. He, X. Zhang, S. Ren, J. Sun. Deep Residual Learning for Image Recognition. CVPR 2016.
+14. M. Tan, Q. V. Le. EfficientNet. ICML 2019. M. Sandler et al. MobileNetV2. CVPR 2018.
+15. A. Dosovitskiy et al. An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale. ICLR 2021.
+16. I. Loshchilov, F. Hutter. Decoupled Weight Decay Regularization (AdamW). ICLR 2019. D. P. Kingma, J. Ba. Adam. ICLR 2015. T. Dozat. Incorporating Nesterov Momentum into Adam. ICLR Workshop 2016.
+17. O. Russakovsky et al. ImageNet Large Scale Visual Recognition Challenge. IJCV 2015.
+18. A. Obukhov et al. torch-fidelity: High-fidelity performance metrics for generative models in PyTorch. 2020.
