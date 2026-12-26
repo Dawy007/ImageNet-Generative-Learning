@@ -1,33 +1,30 @@
-# Trial 7: trial 6, but the discriminator judges new images made from the running Gaussian of
+# Trial 8: trial 7, but the discriminator judges new images made from the running Gaussian of
 # the codes, as step 3 makes them.
-run_name: vaegan_t7_r1_fitted
+run_name: vaegan_t8_light_fitted
 seed: 473
 data_config: configs/dataset.yaml
 data_file: data/processed/imagenet10_64_rgb.npz
 model:
   latent_dim: 256
-  architecture: residual
+  architecture: m1
   start_from: null
-  channels: 32
 objective:
   reconstruction_likelihood: gaussian
   sigma2: 0.1
   beta: 1.0
 adversarial:
   enabled: true
-  loss: bce
+  loss: hinge
   lambda_adv: 1.0
   lambda_feature: 1.0
   augment: true
   discriminator:
-    architecture: residual
-    channels: 32
-    spectral_norm: false
-  r1_gamma: 1.0
-  r1_every: 16
+    architecture: dcgan
+    spectral_norm: true
+  augment_strength: light
   new_codes: fitted
 training:
-  max_steps: 10000
+  max_steps: 20000
   batch_size: 64
   learning_rate: 0.0002
   discriminator_learning_rate: 0.0002

@@ -1,0 +1,9 @@
+discriminator,spectral_norm,learning_rate,augmentation,loss,accuracy_steps_1_50,accuracy_steps_201_250
+residual,False,0.0002,full,bce,0.53,0.62
+residual,True,0.0002,full,hinge,0.53,0.64
+dcgan,True,0.0002,full,hinge,0.56,0.65
+dcgan,False,0.0002,full,bce,0.57,0.65
+residual,True,0.0008,full,hinge,0.52,0.59
+dcgan,True,0.0008,full,hinge,0.56,0.65
+residual,True,0.0002,light,hinge,0.56,0.67
+dcgan,True,0.0002,light,hinge,0.59,0.70

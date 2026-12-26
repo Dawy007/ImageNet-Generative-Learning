@@ -173,6 +173,7 @@ def train(cfg: dict, data=None, device: str | None = None, use_fid: bool = True)
         else contextlib.nullcontext
     kind, w_adv, w_feat = adv["loss"], float(adv["lambda_adv"]), float(adv["lambda_feature"])
     beta, sigma2, use_augment = float(objective["beta"]), float(objective["sigma2"]), bool(adv["augment"])
+    strength = adv.get("augment_strength", "full")
     r1_gamma, r1_every = float(adv.get("r1_gamma", 0)), int(adv.get("r1_every", 16))
     last_penalty = torch.zeros((), device=device)
     decay, sums, count = float(tr["ema_decay"]), {}, 0
@@ -213,7 +214,7 @@ def train(cfg: dict, data=None, device: str | None = None, use_fid: bool = True)
                     rebuilt = vae.decode(z).float()
 
             if use_gan:  # ---- turn 1: the discriminator
-                t = [draw_augmentation(batch, device) if use_augment else None for _ in range(3)]
+                t = [draw_augmentation(batch, device, strength) if use_augment else None for _ in range(3)]
                 with amp():
                     logits, _ = disc(torch.cat([augment(x, t[0]), augment(rebuilt.detach(), t[1]), augment(new.detach(), t[2])]))
                 real_l, rebuilt_l, new_l = logits.float().split(batch)
@@ -234,8 +235,8 @@ def train(cfg: dict, data=None, device: str | None = None, use_fid: bool = True)
             loss = (recon + beta * kl) / PIXELS
             if use_gan:
                 disc.requires_grad_(False)
-                t_new = draw_augmentation(batch, device) if use_augment else None
-                t_pair = draw_augmentation(batch, device) if use_augment else None  # same for image and rebuild
+                t_new = draw_augmentation(batch, device, strength) if use_augment else None
+                t_pair = draw_augmentation(batch, device, strength) if use_augment else None  # same for image and rebuild
                 with amp():
                     logits, features = disc(torch.cat([augment(rebuilt, t_pair), augment(new, t_new)]))
                     with torch.no_grad():
@@ -264,7 +265,7 @@ def train(cfg: dict, data=None, device: str | None = None, use_fid: bool = True)
                                    else k: v for k, v in metrics.items()}})
                 if use_gan:  # memorising discriminator: VAL images get a much lower P(real) than TRAIN images
                     with torch.no_grad(), amp():
-                        t_val = draw_augmentation(len(x_val), device) if use_augment else None
+                        t_val = draw_augmentation(len(x_val), device, strength) if use_augment else None
                         logits = torch.cat([disc(b)[0] for b in augment(x_val, t_val).split(batch)])
                     history[-1]["p_val"] = float(torch.sigmoid(logits.float()).mean())
                 sums, count = {}, 0

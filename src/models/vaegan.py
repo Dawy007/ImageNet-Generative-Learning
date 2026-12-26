@@ -241,17 +241,24 @@ class RunningGaussian(nn.Module):
 
 # ---------------------------------------------------------------- augmentation and losses
 
-def draw_augmentation(n: int, device) -> dict:
-    """Random numbers of one differentiable augmentation per image (Zhao et al., 2020)."""
-    return {"brightness": torch.rand(n, 1, 1, 1, device=device) - 0.5,
-            "saturation": torch.rand(n, 1, 1, 1, device=device) * 2,
-            "contrast": torch.rand(n, 1, 1, 1, device=device) + 0.5,
+def draw_augmentation(n: int, device, strength: str = "full") -> dict:
+    """Random numbers of one differentiable augmentation per image (Zhao et al., 2020).
+
+    "light" keeps the shifts, uses 40 % of the colour changes and leaves the cutout out. The full
+    strength made the discriminator slow to learn (see the report).
+    """
+    if strength not in ("full", "light"):
+        raise ValueError(f"unknown augmentation strength '{strength}'; choose 'full' or 'light'")
+    k = 1.0 if strength == "full" else 0.4
+    unit = lambda: 2 * torch.rand(n, 1, 1, 1, device=device) - 1  # noqa: E731  uniform in [-1, 1]
+    cutout = torch.randint(0, 65, (n, 2), device=device)
+    return {"brightness": 0.5 * k * unit(), "saturation": 1 + k * unit(), "contrast": 1 + 0.5 * k * unit(),
             "shift": torch.randint(-8, 9, (n, 2), device=device),
-            "cutout": torch.randint(0, 65, (n, 2), device=device)}
+            "cutout": cutout if strength == "full" else torch.full_like(cutout, 500)}  # 500: outside the image
 
 
 def augment(x: torch.Tensor, t: dict | None) -> torch.Tensor:
-    """Colour change, shift by up to 8 pixels and a 32 x 32 cutout, on images in [0, 1].
+    """Colour change, shift by up to 8 pixels and (full strength) a 31 x 31 cutout, on images in [0, 1].
 
     The discriminator only ever sees augmented images, real ones and generated ones alike, so
     it cannot memorise the 11,700 TRAIN images. The gradient passes through to the decoder.
