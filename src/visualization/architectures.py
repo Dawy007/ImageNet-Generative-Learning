@@ -95,7 +95,7 @@ def residual_blocks(path):
     fig, ax = canvas(12, 3.6)
     parts = (("Encoder block (halves the size)", ["BN, ReLU", "conv 3x3", "BN, ReLU", "conv 3x3", "average\npool"], "average pool, conv 1x1", NAVY, BLUE_FILL, 2.35),
              ("Decoder block (doubles the size)", ["BN scaled\nby z, ReLU", "upsample,\nconv 3x3", "BN scaled\nby z, ReLU", "conv 3x3"], "upsample, conv 1x1", ORANGE, ORANGE_FILL, 1.2),
-             ("Discriminator block (halves the size)", ["LeakyReLU", "SN conv\n3x3", "LeakyReLU", "SN conv\n3x3"], "SN conv 1x1", GREEN, GREEN_FILL, 0.05))
+             ("Discriminator block (halves the size)", ["LeakyReLU", "conv\n3x3", "LeakyReLU", "conv\n3x3"], "conv 1x1", GREEN, GREEN_FILL, 0.05))
     for title, names, skip, edge, fill, y in parts:
         ax.text(0.1, y + 0.45, title.replace(" (", "\n("), fontsize=9, color=INK, va="center", weight="bold")
         x = 3.3
@@ -117,7 +117,7 @@ def residual_blocks(path):
 
 def main() -> None:
     out = Path("results/figures")
-    vae, disc, slide, m1 = build_vae({"latent_dim": 256, "architecture": "residual"}), ResidualDiscriminator(), DCGANDiscriminator(), VAE(256)
+    vae, disc, slide, m1 = build_vae({"latent_dim": 256, "architecture": "residual"}), ResidualDiscriminator(spectral=False), DCGANDiscriminator(), VAE(256)
     overview(vae, disc, out / "m2_vaegan_overview.png")
     n = lambda m: f"{count(m):,}"  # noqa: E731
     d = [slide.blocks[i] for i in range(4)]
@@ -127,7 +127,7 @@ def main() -> None:
     b = disc.blocks
     chain([(64, "image\n64 x 64 x 3", "in")] + [(s, f"residual block\n{s} x {s} x {c}", n(k)) for s, c, k in zip((32, 16, 8, 4), (32, 64, 128, 256), b)]
           + [(4, "spread\nchannel +\nres. block\n4 x 4 x 512", n(disc.last)), (4, "sum over\npositions\n512", ""), (4, "linear\n1 logit", n(disc.head))],
-          f"Residual discriminator: {count(disc):,} weights, spectral normalisation, trained from scratch", out / "m2_discriminator_residual.png", GREEN, GREEN_FILL)
+          f"Residual discriminator: {count(disc):,} weights, trained from scratch", out / "m2_discriminator_residual.png", GREEN, GREEN_FILL)
     e, g = vae.encoder, vae.decoder
     chain([(64, "image\n64 x 64 x 3", "in"), (64, "conv 3x3\n64 x 64 x 32", n(e.conv[0]))] + [(s, f"residual block\n{s} x {s} x {c}", n(e.conv[i + 1])) for i, (s, c) in enumerate(zip((32, 16, 8, 4), (64, 128, 256, 512)))]
           + [(4, "two linear layers\nmean 256\nlog-variance 256", f"{count(e.fc_mu) + count(e.fc_logvar):,}")],

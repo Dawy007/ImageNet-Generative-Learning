@@ -10,7 +10,7 @@ from src.data.dataset import Data
 from src.models.vae import VAE
 from src.models.vaegan import (
     DCGANDiscriminator, ResidualDiscriminator, RunningGaussian, adversarial_loss, augment, build_discriminator, build_vae,
-    discriminator_loss, draw_augmentation, feature_loss,
+    discriminator_loss, draw_augmentation, feature_loss, r1_penalty,
 )
 from src.training.train_vaegan import spread_of, train, update_average
 
@@ -149,3 +149,17 @@ def test_training_with_fitted_codes(tmp_path, tiny_data):
     cfg = _config(tmp_path)
     cfg["adversarial"]["new_codes"] = "fitted"
     assert train(cfg, tiny_data, "cpu", use_fid=False)["status"] == "finished"
+
+
+def test_r1_penalty_of_a_linear_judge_is_its_squared_weight():
+    class Linear(torch.nn.Module):
+        def forward(self, x):
+            return 2 * x.sum(dim=(1, 2, 3)), []
+    assert r1_penalty(Linear(), torch.rand(3, 1, 4, 4)).item() == pytest.approx(4 * 16)
+
+
+def test_training_with_r1_and_no_spectral_normalisation(tmp_path, tiny_data):
+    cfg = _config(tmp_path)
+    cfg["adversarial"].update(loss="bce", r1_gamma=1.0, r1_every=2, discriminator={"architecture": "residual", "channels": 4, "spectral_norm": False})
+    record = train(cfg, tiny_data, "cpu", use_fid=False)
+    assert record["status"] == "finished" and record["history"][-1]["r1"] > 0

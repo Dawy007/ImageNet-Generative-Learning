@@ -144,13 +144,15 @@ class DCGANDiscriminator(nn.Module):
         return self.head(h.flatten(1)).squeeze(1), features
 
 
-class SNDownBlock(nn.Module):
-    def __init__(self, c_in: int, c_out: int, down: bool = True, first: bool = False):
+class JudgeBlock(nn.Module):
+    """Residual block without batch normalisation, with optional spectral normalisation."""
+
+    def __init__(self, c_in: int, c_out: int, wrap, down: bool = True, first: bool = False):
         super().__init__()
         self.first, self.down = first, down
-        self.conv1 = spectral_norm(nn.Conv2d(c_in, c_out, 3, 1, 1))
-        self.conv2 = spectral_norm(nn.Conv2d(c_out, c_out, 3, 1, 1))
-        self.skip = spectral_norm(nn.Conv2d(c_in, c_out, 1))
+        self.conv1 = wrap(nn.Conv2d(c_in, c_out, 3, 1, 1))
+        self.conv2 = wrap(nn.Conv2d(c_out, c_out, 3, 1, 1))
+        self.skip = wrap(nn.Conv2d(c_in, c_out, 1))
 
     def forward(self, x):
         h = x if self.first else F.leaky_relu(x, 0.2)
@@ -160,18 +162,19 @@ class SNDownBlock(nn.Module):
 
 
 class ResidualDiscriminator(nn.Module):
-    """Spectrally normalised residual network. One extra channel holds the spread of the
+    """Residual network. One extra channel holds the spread of the
     features over a small group of images: a collapsed generator has a small spread, so the
     discriminator can see mode collapse and punish it."""
 
-    def __init__(self, ch: int = 32, group: int = 4):
+    def __init__(self, ch: int = 32, group: int = 4, spectral: bool = True):
         super().__init__()
+        wrap = spectral_norm if spectral else (lambda layer: layer)
         self.group = group
         self.blocks = nn.ModuleList([
-            SNDownBlock(3, ch, first=True), SNDownBlock(ch, ch * 2), SNDownBlock(ch * 2, ch * 4),
-            SNDownBlock(ch * 4, ch * 8)])
-        self.last = SNDownBlock(ch * 8 + 1, ch * 16, down=False)
-        self.head = spectral_norm(nn.Linear(ch * 16, 1))
+            JudgeBlock(3, ch, wrap, first=True), JudgeBlock(ch, ch * 2, wrap), JudgeBlock(ch * 2, ch * 4, wrap),
+            JudgeBlock(ch * 4, ch * 8, wrap)])
+        self.last = JudgeBlock(ch * 8 + 1, ch * 16, wrap, down=False)
+        self.head = wrap(nn.Linear(ch * 16, 1))
 
     def _spread(self, h):
         b, c, height, width = h.shape
@@ -195,7 +198,7 @@ def build_discriminator(cfg: dict) -> nn.Module:
     if name == "dcgan":
         return DCGANDiscriminator(spectral=bool(cfg.get("spectral_norm", False)))
     if name == "residual":
-        return ResidualDiscriminator(int(cfg.get("channels", 32)))
+        return ResidualDiscriminator(int(cfg.get("channels", 32)), spectral=bool(cfg.get("spectral_norm", True)))
     raise ValueError(f"unknown discriminator '{name}'; choose 'dcgan' or 'residual'")
 
 
@@ -287,6 +290,17 @@ def adversarial_loss(kind: str, rebuilt, new) -> torch.Tensor:
     if kind == "hinge":
         return -0.5 * (rebuilt.mean() + new.mean())
     raise ValueError(f"unknown adversarial loss '{kind}'; choose 'bce' or 'hinge'")
+
+
+def r1_penalty(disc: nn.Module, real: torch.Tensor) -> torch.Tensor:
+    """Squared length of the gradient of the logit at real images (Mescheder et al., 2018).
+
+    A discriminator that changes steeply around the TRAIN images is punished. This stops it from
+    winning too early without limiting every layer, as spectral normalisation does.
+    """
+    real = real.detach().requires_grad_(True)
+    gradient, = torch.autograd.grad(disc(real)[0].sum(), real, create_graph=True)
+    return gradient.square().sum(dim=(1, 2, 3)).mean()
 
 
 def feature_loss(real_features, rebuilt_features) -> torch.Tensor:

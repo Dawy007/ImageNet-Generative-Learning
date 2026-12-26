@@ -1,6 +1,6 @@
-# Trial 6: trial 5, but the discriminator judges new images made from the running Gaussian of
-# the codes, as in trial 4.
-run_name: vaegan_t6_residual_fitted
+# Trial 6: trial 5 with the R1 gradient penalty and the logistic loss in place of spectral
+# normalisation and the hinge loss, because the discriminator of trial 5 was too weak.
+run_name: vaegan_t6_r1
 seed: 473
 data_config: configs/dataset.yaml
 data_file: data/processed/imagenet10_64_rgb.npz
@@ -15,16 +15,19 @@ objective:
   beta: 1.0
 adversarial:
   enabled: true
-  loss: hinge
+  loss: bce
   lambda_adv: 1.0
   lambda_feature: 1.0
   augment: true
   discriminator:
     architecture: residual
     channels: 32
-  new_codes: fitted
+    spectral_norm: false
+  r1_gamma: 1.0
+  r1_every: 16
+  new_codes: prior
 training:
-  max_steps: 15000
+  max_steps: 10000
   batch_size: 64
   learning_rate: 0.0002
   discriminator_learning_rate: 0.0002

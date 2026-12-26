@@ -40,7 +40,7 @@ from src.models.metrics import evaluate_vae
 from src.models.vae import vae_loss
 from src.models.vaegan import (
     PIXELS, RunningGaussian, adversarial_loss, augment, build_discriminator, build_vae, discriminator_loss,
-    draw_augmentation, feature_loss,
+    draw_augmentation, feature_loss, r1_penalty,
 )
 from src.utils.checkpoint import load_checkpoint, save_checkpoint
 from src.utils.predictions import require_filled_predictions
@@ -173,6 +173,8 @@ def train(cfg: dict, data=None, device: str | None = None, use_fid: bool = True)
         else contextlib.nullcontext
     kind, w_adv, w_feat = adv["loss"], float(adv["lambda_adv"]), float(adv["lambda_feature"])
     beta, sigma2, use_augment = float(objective["beta"]), float(objective["sigma2"]), bool(adv["augment"])
+    r1_gamma, r1_every = float(adv.get("r1_gamma", 0)), int(adv.get("r1_every", 16))
+    last_penalty = torch.zeros((), device=device)
     decay, sums, count = float(tr["ema_decay"]), {}, 0
     if device.type == "cuda":
         torch.backends.cudnn.benchmark = True
@@ -218,8 +220,12 @@ def train(cfg: dict, data=None, device: str | None = None, use_fid: bool = True)
                 loss_d = discriminator_loss(kind, real_l, rebuilt_l, new_l)
                 opt_disc.zero_grad(set_to_none=True)
                 loss_d.backward()
+                if r1_gamma > 0 and step % r1_every == 0:  # every few steps, with a weight that makes up for it
+                    penalty = r1_penalty(disc, augment(x, t[0]))
+                    (0.5 * r1_gamma * r1_every * penalty).backward()
+                    last_penalty = penalty.detach()
                 opt_disc.step()
-                log(d_loss=loss_d, p_real=torch.sigmoid(real_l).mean(), p_rebuilt=torch.sigmoid(rebuilt_l).mean(),
+                log(r1=last_penalty, d_loss=loss_d, p_real=torch.sigmoid(real_l).mean(), p_rebuilt=torch.sigmoid(rebuilt_l).mean(),
                     p_new=torch.sigmoid(new_l).mean(),
                     d_accuracy=((real_l > 0).float().mean() + 0.5 * ((rebuilt_l < 0).float().mean() + (new_l < 0).float().mean())) / 2)
 
