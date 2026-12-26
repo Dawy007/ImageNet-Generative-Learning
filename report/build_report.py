@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import csv
 import html
+import json
 import re
 import tempfile
 from pathlib import Path
@@ -108,22 +109,101 @@ def t_ae_vs_vae():
                    num(r["fid_class_conditional"], 1), pct(r["classifier_agreement"])] for r in rows("autoencoder_vs_vae.csv")])
 
 
-def team() -> list[dict]:
-    """The five members of report/members.csv. An empty field is shown as a marked gap, so that it is not overlooked."""
+def t_team():
+    """The five members of report/members.csv; the empty cells are filled in by the team."""
     with (ROOT / "report/members.csv").open(newline="", encoding="utf-8") as stream:
         people = list(csv.DictReader(stream))
-    for i, person in enumerate(people, 1):
-        for key, text in (("name", f"[Name of member {i}]"), ("work", "[work of this member]")):
-            person[key] = html.escape(person[key], quote=False) if person[key].strip() else f"<mark>{text}</mark>"
-    return people
+    return table(["Member", "ID", "Contribution"], [[p["member"], p["id"], p["contribution"]] for p in people]).replace("<table>", "<table class=team>")
 
 
-def members() -> str:
-    return "<p><b>Team members</b><br>" + "<br>".join(p["name"] for p in team()) + "</p>"
+def t_neighbours():
+    data = rows("autoencoder_latent_neighbours.csv")
+    return table(["", *(r["class"] for r in data)], [[r["class"], *(num(100 * float(v)) for k, v in r.items() if k != "class")] for r in data])
 
 
-def member_work() -> str:
-    return "\n".join(f"- **{p['name']}**" + (f" (Git author *{p['git_author']}*)" if p["git_author"] else "") + f": {p['work']}" for p in team())
+def t_m1_trials():
+    body = []
+    for r in rows("probe_hyperparameter_trials.csv"):
+        body.append([M1_NAMES[r["model"]], f"lr {r['learning_rate']}, weight decay {r['weight_decay']}" + (f", {r['hidden_dim']} hidden units" if r["hidden_dim"] else ""), r])
+    for r in rows("finetune_hyperparameter_trials.csv"):
+        body.append(["Fine-tuned encoder", f"lr encoder {r['encoder_lr']}, head {r['head_lr']}, weight decay {r['weight_decay']}", r])
+    for r in rows("supervised_hyperparameter_trials.csv"):
+        body.append(["Supervised baseline", f"lr {r['lr']}, weight decay {r['weight_decay']}", r])
+    return table(["Model", "Setting", "Best step", "VAL acc. %", "VAL F1 %", ""],
+                 [[m, t, num(r["best_step"]), pct(r["val_accuracy"]), pct(r["val_macro_f1"]), "chosen" if r["selected"] == "True" else ""] for m, t, r in body])
+
+
+def t_m1_per_class():
+    with (TABLES / "table_1_3_test_confusion_matrix.csv").open() as stream:
+        m = [[int(float(v)) for v in line] for line in csv.reader(stream)]
+    body = []
+    for i, r in enumerate(rows("table_1_1_dataset.csv")):
+        hit, asked, true = m[i][i], sum(line[i] for line in m), sum(m[i])
+        body.append([r["name"], f"{hit} of {true}", pct(hit / true), pct(hit / asked), pct(2 * hit / (asked + true))])
+    return table(["Class", "Correct", "Recall %", "Precision %", "F1 %"], body)
+
+
+def t_vae_grid_other():
+    body = [r for r in rows("../local_vae/runs/grid_comparison.csv") if r["reconstruction_method"] != "gaussian"]
+    names = {"laplace": "Laplace", "mse": "squared error"}
+    return table(["Loss", "Code size", "β", "MSE per pixel", "Reconstruction", "KL", "Negative ELBO (β = 1)", "Active numbers"],
+                 [[names[r["reconstruction_method"]], r["latent_dim"], f"{float(r['beta']):g}", num(r["val_mse_per_pixel"], 4), num(r["val_reconstruction"], 1), num(r["val_kl"], 1),
+                   num(r["val_objective_beta1"], 1), r["active_units"]] for r in body])
+
+
+def t_code_distances():
+    return table(["Codes", "Distance to the mean code", "Distance between two codes", "Distance to the nearest TRAIN code", "RMSE between two decoded images"],
+                 [[r["codes"], num(r["distance_to_mean_code"], 1), num(r["distance_between_codes"], 1), num(r["distance_to_nearest_train_code"], 1), num(r["rmse_between_decoded_images"], 3)]
+                  for r in rows("latent_code_distances_grid_gaussian_z256_b1.csv")])
+
+
+def t_held_out():
+    show = lambda v: v if v == "not usable" else num(v, 1)  # noqa: E731
+    return table(["Model of each class", "All TRAIN labels", "Labelled 10 %"],
+                 [[r["model_of_each_class"], show(r["all TRAIN labels"]), show(r["labelled 10 %"])] for r in rows("latent_held_out_likelihood_grid_gaussian_z256_b1.csv")])
+
+
+def t_covariance_images():
+    groups: dict[str, list] = {}
+    for r in rows("latent_covariance_images_grid_gaussian_z256_b1.csv"):
+        groups.setdefault(r["covariance"], []).append(r)
+    mean = lambda g, k: sum(float(r[k]) for r in g) / len(g)  # noqa: E731
+    return table(["Covariance", "FID (mean of 3 draws)", "Classifier agreement %"], [[k, num(mean(g, "fid"), 1), pct(mean(g, "classifier_agreement"))] for k, g in groups.items()])
+
+
+def t_resnet_per_class():
+    body = [r for r in rows("resnet_answers_percent.csv") if r["images"] == "real VAL images"]
+    names = [r["class"] for r in body]
+    out = []
+    for r in body:
+        wrong = max((n for n in names if n != r["class"]), key=lambda n: float(r[n]))
+        own = float(r[r["class"]])
+        out.append([r["class"], num(own, 1), num(100 * own / sum(float(q[r["class"]]) for q in body), 1), f"{wrong} ({num(r[wrong], 1)} %)"])
+    return table(["Class", "Recall %", "Precision %", "Most frequent wrong answer"], out)
+
+
+def t_discriminator_check():
+    return table(["Discriminator", "Spectral norm", "Learning rate", "Augmentation", "Loss", "Accuracy, steps 1-50 %", "Accuracy, steps 201-250 %"],
+                 [[{"dcgan": "slide 32"}.get(r["discriminator"], r["discriminator"]), "yes" if r["spectral_norm"] == "True" else "no", r["learning_rate"], r["augmentation"], r["loss"],
+                   pct(r["accuracy_steps_1_50"]), pct(r["accuracy_steps_201_250"])] for r in rows("vaegan_discriminator_check.csv")])
+
+
+def t_step5_images():
+    return table(["Class", "Generated images", "Recognised as this class %"], [[r["class"], r["generated_images"], pct(r["agreement"])] for r in rows("usefulness_image_agreement.csv")], 10)
+
+
+def t_step5_seeds():
+    body = []
+    for path in sorted((ROOT / "results/runs/m2_usefulness").glob("*.json")):
+        r = json.loads(path.read_text(encoding="utf-8"))
+        m = r["metrics"]
+        body.append((r["config"]["model"] != "resnet", r["config"]["synthetic_ratio"], r["seed"],
+                     [NAMES[r["config"]["model"]], f"{r['config']['synthetic_ratio']:g}", r["seed"], num(m["best_step"]), pct(m["val_accuracy"]), pct(m["val_macro_f1"]), pct(m["test_accuracy"]), pct(m["test_macro_f1"])]))
+    return table(["Model", "Ratio", "Seed", "Best step", "VAL acc. %", "VAL F1 %", "TEST acc. %", "TEST F1 %"], [b[3] for b in sorted(body, key=lambda b: b[:3])])
+
+
+def t_checkpoints():
+    return table(["Checkpoint", "Evaluated on", "SHA-256 (first 16 characters)"], [[r["checkpoint_id"], r["split_evaluation"], r["sha256"][:16]] for r in rows("../checkpoints.csv") if not r["checkpoint_id"].startswith("step5_")])
 
 
 def t_classifiers():
@@ -213,11 +293,16 @@ def t_cost():
 
 
 def t_contributions():
-    return table(["Git author", "Commits", "Active days", "Code lines + / −", "Notebook lines + / −", "Other lines + / −", "With AI co-author", "Main files"],
-                 [[r["member"], r["commits"], r["active_days"], f"{num(r['code_added'])} / {num(r['code_removed'])}", f"{num(r['notebook_added'])} / {num(r['notebook_removed'])}",
-                   f"{num(r['other_added'])} / {num(r['other_removed'])}", r["commits_with_ai_co_author"], r["main_files"].replace("; ", ", ").replace("src/", "")] for r in rows("contributions.csv")])
+    data, body, i = rows("contributions.csv"), [], 0
+    for r in data:
+        i += r["member"] != "Claude"
+        body.append(["AI tool (Claude)" if r["member"] == "Claude" else f"Account {i}", r["commits"], r["active_days"], f"{num(r['code_added'])} / {num(r['code_removed'])}",
+                     f"{num(r['notebook_added'])} / {num(r['notebook_removed'])}", f"{num(r['other_added'])} / {num(r['other_removed'])}", r["commits_with_ai_co_author"],
+                     r["main_files"].replace("; ", ", ").replace("src/", "")])
+    return table(["Git account", "Commits", "Active days", "Code lines + / −", "Notebook lines + / −", "Other lines + / −", "With AI co-author", "Main files"], body)
 
 
+LONG = {"m1_trials", "vae_grid_other", "step5_seeds"}  # these tables may continue on the next page
 CSS = """
 @page { size: A4; margin: 18mm 17mm 18mm; @bottom-center { content: counter(page) " / " counter(pages); font: 8pt sans-serif; color: #77756f } }
 @page :first { @bottom-center { content: none } }
@@ -228,14 +313,16 @@ h1 { font-size: 16pt; color: #1f3864; margin: 20pt 0 8pt; break-after: avoid; bo
 h2 { font-size: 12pt; color: #1f3864; margin: 15pt 0 5pt; break-after: avoid } h3 { font-size: 10pt; margin: 11pt 0 3pt; break-after: avoid }
 p { margin: 0 0 7pt } ul, ol { margin: 0 0 7pt; padding-left: 16pt } li { margin-bottom: 2.5pt }
 table { border-collapse: collapse; width: 100%; font-size: 7.6pt; line-height: 1.32; margin: 5pt 0 10pt; font-family: "DejaVu Sans", Arial, sans-serif; break-inside: avoid }
+table.long { break-inside: auto } tr { break-inside: avoid }
 th { text-align: left; background: #e9eef6; border-bottom: 1pt solid #1f3864; padding: 3.5pt 4pt; vertical-align: bottom } td { border-bottom: .4pt solid #d5d4ce; padding: 3pt 4pt; vertical-align: top; overflow-wrap: break-word }
 tr.best td { background: #fdf3ec; font-weight: bold } .tcap { font: bold 8.6pt "DejaVu Sans", sans-serif; margin: 9pt 0 2pt; break-after: avoid }
 figure { margin: 8pt auto 11pt; text-align: center; break-inside: avoid } figure img { max-width: 100% } figcaption { font-size: 8pt; color: #44433f; text-align: left; margin-top: 3pt }
 code { font: 8.2pt "DejaVu Sans Mono", monospace; background: #f3f2ee; padding: 0 2pt } pre { background: #f3f2ee; padding: 6pt; font-size: 7.8pt; line-height: 1.35; white-space: pre-wrap }
-.cover { text-align: center; padding-top: 52mm } .cover .t { font-size: 25pt; font-weight: bold; color: #1f3864; line-height: 1.25 } .cover .s { font-size: 13pt; margin: 9pt 0 26pt; color: #44433f } .cover p { font-size: 10pt }
-blockquote { border-left: 3pt solid #c4511b; margin: 6pt 0 9pt; padding: 3pt 9pt; background: #fdf6f1 } blockquote p { margin: 0 }
+.cover { text-align: center; padding-top: 26mm } .cover .t { font-size: 25pt; font-weight: bold; color: #1f3864; line-height: 1.25 } .cover .s { font-size: 13pt; margin: 9pt 0 26pt; color: #44433f } .cover p { font-size: 10pt }
+blockquote { break-inside: avoid; border-left: 3pt solid #c4511b; margin: 6pt 0 9pt; padding: 3pt 9pt; background: #fdf6f1 } blockquote p { margin: 0 }
 .toc ul { list-style: none; padding-left: 0; margin: 0 } .toc ul ul { padding-left: 14pt; font-size: 8.8pt } .toc li { margin: 2.6pt 0 } .toc a { color: #1a1a19; text-decoration: none }
-.toc a::after { content: leader(".") target-counter(attr(href), page) } mark { background: #ffe58a }
+.toc a::after { content: leader(".") target-counter(attr(href), page) } table.team td { height: 34pt; border: .6pt solid #9aa3b5 } table.team th { border: .6pt solid #9aa3b5 } table.team th:nth-child(1) { width: 17% } table.team th:nth-child(2) { width: 20% }
+.cover table.team { text-align: left; margin-top: 16pt; font-size: 9pt }
 .eq { text-align: center; font-style: italic; margin: 6pt 0 8pt }
 """
 
@@ -260,8 +347,7 @@ def main() -> None:
         return f'\n<figure><img src="{light(FIGURES / name, Path(temporary.name)).as_uri()}" style="width:{width}"><figcaption><b>Figure {counter["figure"]}.</b> {caption}</figcaption></figure>\n'
 
     source = re.sub(r"\{\{figure (.+?)\}\}", figure, source, flags=re.S)
-    source = source.replace("{{members}}", members()).replace("{{member_work}}", member_work())
-    source = re.sub(r"\{\{table (\w+)\}\}", lambda m: "\n" + globals()[f"t_{m.group(1)}"]() + "\n", source)
+    source = re.sub(r"\{\{table (\w+)\}\}", lambda m: "\n" + globals()[f"t_{m.group(1)}"]().replace("<table>", "<table class=long>" if m.group(1) in LONG else "<table>") + "\n", source)
     body = markdown.markdown(source, extensions=["extra", "sane_lists", "toc"], extension_configs={"toc": {"toc_depth": "1-2"}})
     document = f"<html lang=en><head><meta charset=utf-8><title>CSE473 Milestone 2 report</title><style>{CSS}</style></head><body>{body}</body></html>"
     out = ROOT / "report/milestone2_report.pdf"

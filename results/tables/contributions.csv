@@ -1,5 +1,5 @@
 member,commits,active_days,code_added,code_removed,notebook_added,notebook_removed,other_added,other_removed,commits_with_ai_co_author,main_files
-Ibrahim Eldawy,44,6,7398,190,573,0,28369,273,37,src/analysis/milestone1.py; src/training/train_classifiers.py; src/models/vaegan.py; src/training/train_vaegan.py
+Ibrahim Eldawy,45,6,7618,192,573,0,28404,276,38,src/analysis/milestone1.py; src/training/train_classifiers.py; src/models/vaegan.py; src/training/train_vaegan.py
 moi515,18,5,6251,1320,573,0,26542,2931,0,src/training/run_optimizer_study.py; src/training/run_efficientnet_study.py; src/training/run_vit_study.py; src/training/run_resnet_study.py
 Seif Mohamed,17,3,1991,949,0,573,3898,17215,6,src/training/train_vae.py; src/analysis/autoencoder_inspect.py; src/training/train_autoencoder.py; src/analysis/latent_space.py
 ahmed74-cmd,7,5,390,55,0,0,1887,4,0,src/training/run_baseline_pretrained_study.py; src/training/recover_pretrained_record.py; src/training/train_classifiers.py; src/analysis/milestone1.py

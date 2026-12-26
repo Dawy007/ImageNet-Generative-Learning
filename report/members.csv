@@ -1,6 +1,6 @@
-name,git_author,work
-,moi515,"The probe and fine-tuning studies on the autoencoder encoder in Milestone 1; the three classifiers and the optimiser study (steps 1 and 2), including the hand-written AdamW."
-,Seif Mohamed,"The plain autoencoder of Milestone 1 and its latent-space analysis; new images from the VAE decoder (step 3), the mixture comparison and the analysis of the codes."
-,Ibrahim Eldawy,"The dataset, the VAE and its 48-run grid; the VAE-GAN (step 4), generated images as training data (step 5) and this report."
-,ahmed74-cmd,"The supervised baseline, the pretrained reference and the tables of Milestone 1."
-,,
+member,id,contribution
+Member 1,,
+Member 2,,
+Member 3,,
+Member 4,,
+Member 5,,
