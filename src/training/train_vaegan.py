@@ -71,6 +71,12 @@ class TrainFid:
         return out
 
 
+def rate_factor(step: int, steps: int, decay_from: float) -> float:
+    """1 until `decay_from` (a share of all steps), then a straight line down to 0.05 at the end."""
+    start = decay_from * steps
+    return 1.0 if step < start else 1.0 - 0.95 * (step - start) / max(1.0, steps - start)
+
+
 @torch.no_grad()
 def update_average(average: torch.nn.Module, model: torch.nn.Module, decay: float) -> None:
     for a, p in zip(average.parameters(), model.parameters()):
@@ -190,6 +196,10 @@ def train(cfg: dict, data=None, device: str | None = None, use_fid: bool = True)
     started = time.time()
     try:
         while step < steps:
+            factor = rate_factor(step, steps, float(tr.get("decay_from", 1.0)))
+            for optimizer, key in ((opt_vae, "learning_rate"), (opt_disc, "discriminator_learning_rate")):
+                if optimizer is not None:
+                    optimizer.param_groups[0]["lr"] = float(tr[key]) * factor
             epoch, number = divmod(step, per_epoch)
             order = torch.randperm(n, generator=torch.Generator().manual_seed(seed * 100003 + epoch))
             x = x_train[order[number * batch:(number + 1) * batch].to(device)].contiguous(memory_format=torch.channels_last)

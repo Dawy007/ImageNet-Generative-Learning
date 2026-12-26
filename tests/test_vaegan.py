@@ -12,7 +12,7 @@ from src.models.vaegan import (
     DCGANDiscriminator, ResidualDiscriminator, RunningGaussian, adversarial_loss, augment, build_discriminator, build_vae,
     discriminator_loss, draw_augmentation, feature_loss, r1_penalty,
 )
-from src.training.train_vaegan import spread_of, train, update_average
+from src.training.train_vaegan import rate_factor, spread_of, train, update_average
 
 
 def test_slide_discriminator_has_the_layers_of_slide_32():
@@ -180,3 +180,8 @@ def test_training_with_r1_and_no_spectral_normalisation(tmp_path, tiny_data):
     cfg["adversarial"].update(loss="bce", r1_gamma=1.0, r1_every=2, discriminator={"architecture": "residual", "channels": 4, "spectral_norm": False})
     record = train(cfg, tiny_data, "cpu", use_fid=False)
     assert record["status"] == "finished" and record["history"][-1]["r1"] > 0
+
+
+def test_learning_rate_fades_out_only_after_the_chosen_share():
+    assert rate_factor(49, 100, 0.5) == 1 and rate_factor(75, 100, 0.5) == pytest.approx(0.525) and rate_factor(100, 100, 0.5) == pytest.approx(0.05)
+    assert rate_factor(99, 100, 1.0) == 1
