@@ -1,0 +1,163 @@
+{
+  "run_id": "vae_control",
+  "kind": "vae_control",
+  "member": "Ibrahim Eldawy",
+  "commit": "4bcbd981a3ed0675b4334e001bcf1d7f8cec34ba",
+  "config": {
+    "run_name": "vae_control",
+    "seed": 473,
+    "data_config": "configs/dataset.yaml",
+    "data_file": "data/processed/imagenet10_64_rgb.npz",
+    "model": {
+      "latent_dim": 256,
+      "architecture": "residual",
+      "start_from": null,
+      "channels": 32
+    },
+    "objective": {
+      "reconstruction_likelihood": "gaussian",
+      "sigma2": 0.1,
+      "beta": 1.0
+    },
+    "adversarial": {
+      "enabled": false,
+      "loss": "bce",
+      "lambda_adv": 1.0,
+      "lambda_feature": 0.0,
+      "augment": false,
+      "discriminator": {
+        "architecture": "dcgan",
+        "spectral_norm": false
+      }
+    },
+    "training": {
+      "max_steps": 15000,
+      "batch_size": 64,
+      "learning_rate": 0.0001,
+      "discriminator_learning_rate": 0.0002,
+      "betas": [
+        0.0,
+        0.99
+      ],
+      "ema_decay": 0.9995,
+      "horizontal_flip": true,
+      "amp": true,
+      "decay_from": 0.5
+    },
+    "evaluation": {
+      "every_steps": 2500,
+      "fid_samples": 5000,
+      "fid_implementation": "torch-fidelity"
+    },
+    "output": {
+      "checkpoint_dir": "checkpoints/vaegan",
+      "run_record_dir": "results/runs"
+    }
+  },
+  "seed": 473,
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "train_time_s": 778.305,
+  "peak_gpu_mem_mb": 6138.0,
+  "status": "finished",
+  "sessions": 1,
+  "metrics": {
+    "mse_per_pixel": 0.012381850267067934,
+    "recon": 760.7408804086539,
+    "kl": 200.14381408691406,
+    "neg_elbo": 960.8846944955679,
+    "active_units": 256,
+    "mean_code_mse": 0.011217605884258564,
+    "sample_spread": 0.27748310565948486,
+    "fid_fitted_gaussian": 195.25974163730967,
+    "best_step": 10000,
+    "training_steps": 15000
+  },
+  "parameters": {
+    "encoder": 9075776,
+    "decoder": 5371555,
+    "discriminator": 0
+  },
+  "history": [
+    {
+      "step": 2500,
+      "recon": 1274.6467,
+      "kl": 175.7859875,
+      "val_mse_per_pixel": 0.016900905676377125,
+      "val_recon": 1038.3916447566105,
+      "val_kl": 158.06704711914062,
+      "val_neg_elbo": 1196.4586918757511,
+      "val_active_units": 256,
+      "val_mean_code_mse": 0.01585872491200765,
+      "sample_spread": 0.2381846159696579,
+      "fid_fitted_gaussian": 223.57643267317468
+    },
+    {
+      "step": 5000,
+      "recon": 916.683,
+      "kl": 192.6735125,
+      "val_mse_per_pixel": 0.014868437021206587,
+      "val_recon": 913.5167705829326,
+      "val_kl": 172.4819793701172,
+      "val_neg_elbo": 1085.9987499530498,
+      "val_active_units": 256,
+      "val_mean_code_mse": 0.013803698588640261,
+      "sample_spread": 0.24283480644226074,
+      "fid_fitted_gaussian": 204.659021809212
+    },
+    {
+      "step": 7500,
+      "recon": 810.22865,
+      "kl": 201.3361,
+      "val_mse_per_pixel": 0.013878053105794467,
+      "val_recon": 852.6675828200121,
+      "val_kl": 179.09893798828125,
+      "val_neg_elbo": 1031.7665208082933,
+      "val_active_units": 256,
+      "val_mean_code_mse": 0.012749669490716396,
+      "sample_spread": 0.25270915031433105,
+      "fid_fitted_gaussian": 198.95386992557832
+    },
+    {
+      "step": 10000,
+      "recon": 747.04945,
+      "kl": 207.6871875,
+      "val_mse_per_pixel": 0.012381850267067934,
+      "val_recon": 760.7408804086539,
+      "val_kl": 200.14381408691406,
+      "val_neg_elbo": 960.8846944955679,
+      "val_active_units": 256,
+      "val_mean_code_mse": 0.011217605884258564,
+      "sample_spread": 0.27748310565948486,
+      "fid_fitted_gaussian": 195.25974163730967
+    },
+    {
+      "step": 12500,
+      "recon": 698.24205,
+      "kl": 212.8034,
+      "val_mse_per_pixel": 0.011930944079007858,
+      "val_recon": 733.0372042142427,
+      "val_kl": 210.2238311767578,
+      "val_neg_elbo": 943.2610353910005,
+      "val_active_units": 256,
+      "val_mean_code_mse": 0.01057255500402206,
+      "sample_spread": 0.30170610547065735,
+      "fid_fitted_gaussian": 196.6580706925833
+    },
+    {
+      "step": 15000,
+      "recon": 668.20015,
+      "kl": 216.0855,
+      "val_mse_per_pixel": 0.011883036570671277,
+      "val_recon": 730.0937669020432,
+      "val_kl": 216.3374786376953,
+      "val_neg_elbo": 946.4312455397385,
+      "val_active_units": 256,
+      "val_mean_code_mse": 0.010488587526174691,
+      "sample_spread": 0.31082016229629517,
+      "fid_fitted_gaussian": 196.89672640697313
+    }
+  ],
+  "checkpoint_sha256": {
+    "vae_control_best.pt": "ce00e9bd0ab46f9ffb4114a712c1411f74366eaf8e562f0405e84f2763e25665"
+  }
+}
