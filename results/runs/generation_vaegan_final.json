@@ -1,0 +1,74 @@
+{
+  "run_id": "generation_vaegan_final",
+  "kind": "generation",
+  "member": "Ibrahim Eldawy",
+  "commit": "2314f2b4e3b86197adcdabbd990679388921d529",
+  "config": {
+    "seed": 473,
+    "data_config": "configs/dataset.yaml",
+    "data_file": "data/processed/imagenet10_64_rgb.npz",
+    "vae": {
+      "run_id": "vaegan_final",
+      "run_record_dir": "results/runs",
+      "checkpoint_dir": "checkpoints/vaegan"
+    },
+    "latent_gaussian": {
+      "overall_covariance": "full",
+      "class_covariance": "ledoit_wolf"
+    },
+    "class_conditional_method": "one_gaussian_per_class",
+    "classifier": {
+      "run_id": "resnet",
+      "builder": "src.models.resnet_classifier:ResNet64",
+      "kwargs": {
+        "num_classes": 10,
+        "dropout": 0.0
+      },
+      "checkpoint": "checkpoints/resnet_best.pt",
+      "sha256": "1ba3b8655092153e25b4027f8237f913d06e20a57bc3e47ca01d6c57249a7a26"
+    },
+    "quality_metrics": {
+      "implementation": "torch-fidelity",
+      "reference_split": "train",
+      "generated_images_per_model": 5000,
+      "batch_size": 64
+    },
+    "figures": {
+      "grid_samples": 64,
+      "samples_per_class": 8
+    },
+    "output": {
+      "run_record_dir": "results/runs",
+      "tables_dir": "results/tables",
+      "figures_dir": "results/figures"
+    }
+  },
+  "seed": 473,
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "train_time_s": 95.989,
+  "peak_gpu_mem_mb": 1067.7,
+  "status": "finished",
+  "sessions": 1,
+  "metrics": {
+    "val_mse_per_pixel": 0.027370086786074516,
+    "training_time_s": 6067.337,
+    "generated_images": 5000,
+    "copy_train_rebuild_rmse_median": 0.16152030229568481,
+    "copy_nearest_train_rmse_min": 0.10734152793884277,
+    "copy_nearest_train_rmse_median": 0.16537466645240784,
+    "copy_val_rebuild_nearest_train_rmse_median": 0.16699251532554626,
+    "copy_share_closer_than_rebuild": 0.4274,
+    "copy_val_rebuild_share_closer_than_rebuild": 0.43538461538461537,
+    "classifier_agreement": 0.385,
+    "judge": "resnet",
+    "judge_accuracy_val_real": 0.7807692307692308,
+    "judge_accuracy_val_rebuilds": 0.3730769230769231,
+    "fid_standard_normal": 123.656582447485,
+    "fid_fitted_gaussian": 115.57817441262927,
+    "fid_class_conditional": 104.74168858039491
+  },
+  "checkpoint_sha256": {
+    "vaegan_final": "81bb8816f179dd92667d4ae3172bca3047adde903a59bb7c64dc52ce1e4fa5f9",
+    "resnet": "1ba3b8655092153e25b4027f8237f913d06e20a57bc3e47ca01d6c57249a7a26"
+  }
+}

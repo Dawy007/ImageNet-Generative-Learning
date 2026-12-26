@@ -1,0 +1,12 @@
+gaussian,covariance,train_codes,latent_dim,shrinkage,jitter
+all classes,full,11700,256,0.0,0.0
+Acorn squash,ledoit_wolf,1170,256,0.03666932334166985,0.0
+Stone wall,ledoit_wolf,1170,256,0.018257880810345708,0.0
+Pop bottle / soda bottle,ledoit_wolf,1170,256,0.03476850191060733,0.0
+Eft,ledoit_wolf,1170,256,0.030438126601104825,0.0
+Forklift,ledoit_wolf,1170,256,0.03375159247776,0.0
+Clog / geta / patten / sabot,ledoit_wolf,1170,256,0.03277311758347127,0.0
+Greater Swiss Mountain dog,ledoit_wolf,1170,256,0.03412106953626872,0.0
+Miniature pinscher,ledoit_wolf,1170,256,0.03543840923418403,0.0
+Slug,ledoit_wolf,1170,256,0.030063909235782418,0.0
+King snake / kingsnake,ledoit_wolf,1170,256,0.027844540313317408,0.0

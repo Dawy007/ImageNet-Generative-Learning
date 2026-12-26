@@ -1,0 +1,11 @@
+class,closest_train_rmse,classifier_agreement
+Acorn squash,0.11664104461669922,0.304
+Stone wall,0.07160517573356628,0.002
+Pop bottle / soda bottle,0.10723733901977539,0.046
+Eft,0.08327053487300873,0.024
+Forklift,0.11098910868167877,0.0
+Clog / geta / patten / sabot,0.10658430308103561,0.048
+Greater Swiss Mountain dog,0.08293803036212921,0.022
+Miniature pinscher,0.10672534257173538,0.0
+Slug,0.08817644417285919,0.966
+King snake / kingsnake,0.0865420550107956,0.044

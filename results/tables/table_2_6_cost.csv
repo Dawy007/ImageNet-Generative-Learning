@@ -1,0 +1,10 @@
+model,task,parameters,training_time_s,peak_gpu_mem_mb,ms_per_image,gpu
+Residual network (ResNet64),classification,2797610,1436.495,1865.2,0.6655672000488266,NVIDIA GeForce RTX 2050
+Efficient network (EfficientNet64),classification,938714,1045.616,2760.1,0.44773159999749623,NVIDIA GeForce RTX 2050
+Vision transformer (ViT64),classification,2277706,716.461,1448.1,0.30131460004486144,NVIDIA GeForce RTX 2050
+Fine-tuned encoder,classification,2193226,46.314,1330.8,0.02053919993340969,NVIDIA GeForce RTX 2050
+Supervised baseline,classification,2193226,35.161,1302.5,0.00960038799985341,Tesla T4
+Pretrained ResNet-18 (reference),classification,11181642,,,0.8952410139991116,Tesla T4
+grid_gaussian_z256_b1,generation,4531779,62.826,825.2,0.019900279687590228,NVIDIA GeForce RTX 4060 Laptop GPU
+vae_control,generation,14447331,778.305,6138.0,0.24772736913973858,NVIDIA GeForce RTX 4060 Laptop GPU
+vaegan_final,generation,17212068,6067.337,6241.5,0.24523876796820332,NVIDIA GeForce RTX 4060 Laptop GPU

@@ -86,14 +86,15 @@ def table_trials(runs: list[dict]) -> None:
     for run in runs:
         c, m, h = run["config"], run["metrics"], run.get("history", [])
         a = c["adversarial"]
+        best = min(h, key=lambda p: p["fid_fitted_gaussian"], default={})  # an interrupted run has no final metrics
         rows.append({"run_id": run["run_id"], "status": run["status"], "networks": c["model"]["architecture"],
                      "discriminator": a["discriminator"]["architecture"] if a["enabled"] else "none",
                      "loss": a["loss"] if a["enabled"] else "", "spectral_norm": bool(a["discriminator"].get("spectral_norm", a["discriminator"]["architecture"] == "residual")) if a["enabled"] else "",
                      "augment": a["augment"] if a["enabled"] else "", "lambda_adv": a["lambda_adv"] if a["enabled"] else 0,
                      "lambda_feature": a["lambda_feature"] if a["enabled"] else 0, "beta": c["objective"]["beta"],
-                     "steps": h[-1]["step"] if h else 0, "best_step": m.get("best_step", ""),
-                     "best_fid": m.get("fid_fitted_gaussian", ""), "last_fid": h[-1].get("fid_fitted_gaussian", "") if h else "",
-                     "val_mse_per_pixel": m.get("mean_code_mse", ""), "sample_spread": m.get("sample_spread", ""),
+                     "steps": h[-1]["step"] if h else 0, "best_step": m.get("best_step", best.get("step", "")),
+                     "best_fid": m.get("fid_fitted_gaussian", best.get("fid_fitted_gaussian", "")), "last_fid": h[-1].get("fid_fitted_gaussian", "") if h else "",
+                     "val_mse_per_pixel": m.get("mean_code_mse", best.get("val_mean_code_mse", "")), "sample_spread": m.get("sample_spread", best.get("sample_spread", "")),
                      "last_d_accuracy": h[-1].get("d_accuracy", "") if h else "", "training_time_s": run["train_time_s"],
                      "peak_gpu_mem_mb": run["peak_gpu_mem_mb"]})
     write(TABLES / "vaegan_trials.csv", rows)
@@ -111,12 +112,12 @@ def loss_panels(run: dict, axes, title: str, reference_fid: float | None) -> Non
     axes[1].set_ylim(0, 1)
     style(axes[1], "P(real) given by the discriminator")
     axes[2].plot(x, [p["val_mean_code_mse"] for p in h], color=BLUE, lw=2)
-    axes[2].set_ylim(bottom=0)
+    axes[2].set_ylim(0, 1.15 * max(p["val_mean_code_mse"] for p in h))
     style(axes[2], "VAL reconstruction error per pixel")
     axes[3].plot(x, [p["fid_fitted_gaussian"] for p in h], color=ORANGE, lw=2, label="this run")
     if reference_fid:
         axes[3].axhline(reference_fid, color=MUTED, lw=1.2, ls="--", label="VAE without discriminator")
-    axes[3].set_ylim(bottom=0)
+    axes[3].set_ylim(0, 1.4 * max(reference_fid or 0, *(p["fid_fitted_gaussian"] for p in h)))
     style(axes[3], "FID of new images (lower is better)")
 
 
