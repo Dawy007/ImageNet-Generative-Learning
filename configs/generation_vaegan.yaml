@@ -1,0 +1,46 @@
+# Step 4: new images from the decoder of the final VAE-GAN.
+# Every other setting is the same as in configs/generation.yaml, so the rows of Table 2.3 can be compared.
+seed: 473
+data_config: configs/dataset.yaml
+data_file: data/processed/imagenet10_64_rgb.npz   # ignored by Git; or use --data
+
+vae:
+  run_id: vaegan_final
+  run_record_dir: results/runs
+  checkpoint_dir: checkpoints/vaegan   # <run_id>_best.pt; ignored by Git
+
+# Gaussians fitted to TRAIN codes: full | ledoit_wolf | diagonal.
+# Overall: 11,700 codes for 256 latent numbers, so the full covariance is reliable.
+# Per class: only about 1,170 codes for 256 latent numbers. The slides call the full
+# covariance reliable up to a latent size of about 128, so Ledoit-Wolf shrinkage is used.
+latent_gaussian:
+  overall_covariance: full
+  class_covariance: ledoit_wolf
+class_conditional_method: one_gaussian_per_class
+
+# The classifier that judges the class-conditional samples: the ResNet of Milestone 2 step 1
+# (VAL accuracy 0.781, recorded in results/runs/resnet.json on the branch feat/m2-resnet of the
+# shared repository). To use another judge, change this section: `builder`
+# is any "module:callable" that returns the network, and the network must accept images in
+# [0, 1] with shape (B, 3, 64, 64).
+classifier:
+  run_id: resnet
+  builder: src.models.resnet_classifier:ResNet64
+  kwargs: {num_classes: 10, dropout: 0.0}
+  checkpoint: checkpoints/resnet_best.pt
+  sha256: 1ba3b8655092153e25b4027f8237f913d06e20a57bc3e47ca01d6c57249a7a26  # null = do not check
+
+quality_metrics:
+  implementation: torch-fidelity       # one named FID library for every generator
+  reference_split: train
+  generated_images_per_model: 5000
+  batch_size: 64
+
+figures:
+  grid_samples: 64
+  samples_per_class: 8
+
+output:
+  run_record_dir: results/runs
+  tables_dir: results/tables
+  figures_dir: results/figures

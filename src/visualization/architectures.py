@@ -49,7 +49,7 @@ def overview(vae, disc, path):
     ax.add_patch(Polygon([(1.8, 2.5), (1.8, 4.2), (3.3, 3.8), (3.3, 2.9)], ec=NAVY, fc=BLUE_FILL, lw=1.4))
     ax.text(2.5, 3.35, f"Encoder\n{count(vae.encoder) / 1e6:.1f} M", ha="center", va="center", fontsize=9, color=INK)
     box(ax, 3.75, 2.95, 1.25, 0.8, "mean, variance\n256 + 256")
-    box(ax, 3.75, 1.2, 1.25, 0.95, "Gaussian fitted\nto the codes\nz = m + L eps", ORANGE, ORANGE_FILL, 8)
+    box(ax, 3.75, 1.2, 1.25, 0.95, "random code\nz from N(0, I)", ORANGE, ORANGE_FILL, 8)
     ax.add_patch(Polygon([(5.6, 2.45), (5.6, 3.05), (7.1, 3.6), (7.1, 1.9)], ec=NAVY, fc=BLUE_FILL, lw=1.4))
     ax.text(6.4, 2.75, f"Decoder\n{count(vae.decoder) / 1e6:.1f} M", ha="center", va="center", fontsize=9, color=INK)
     box(ax, 7.6, 3.05, 1.2, 0.65, "rebuild")
@@ -57,7 +57,6 @@ def overview(vae, disc, path):
     box(ax, 9.75, 2.1, 1.9, 1.3, f"Discriminator\n{count(disc) / 1e6:.1f} M\nreal or generated?", GREEN, GREEN_FILL, 9)
     arrow(ax, (1.3, 3.35), (1.8, 3.35))
     arrow(ax, (3.3, 3.35), (3.75, 3.35))
-    arrow(ax, (4.37, 2.95), (4.37, 2.15), MUTED, "--")
     arrow(ax, (5.0, 3.3), (5.6, 2.85))
     arrow(ax, (5.0, 1.7), (5.6, 2.6), ORANGE)
     arrow(ax, (7.1, 3.1), (7.6, 3.37))
@@ -118,12 +117,12 @@ def residual_blocks(path):
 def main() -> None:
     out = Path("results/figures")
     vae, disc, slide, m1 = build_vae({"latent_dim": 256, "architecture": "residual"}), ResidualDiscriminator(spectral=False), DCGANDiscriminator(), VAE(256)
-    overview(vae, disc, out / "m2_vaegan_overview.png")
+    overview(vae, slide, out / "m2_vaegan_overview.png")
     n = lambda m: f"{count(m):,}"  # noqa: E731
     d = [slide.blocks[i] for i in range(4)]
     chain([(64, "image\n64 x 64 x 3", "in")] + [(s, f"conv 4x4\nstride 2\nLeakyReLU\n{s} x {s} x {c}", n(b)) for s, c, b in zip((32, 16, 8, 4), (64, 128, 256, 512), d)]
           + [(4, "flatten\n8,192", ""), (4, "linear\n1 logit", n(slide.head)), (4, "sigmoid\nP(real)", "")],
-          f"Discriminator of slide 32 (trials 1 to 4): {count(slide):,} weights, trained from scratch", out / "m2_discriminator_slide.png", GREEN, GREEN_FILL)
+          f"Discriminator of slide 32 (trials 1 to 4, 7 to 11 and the final run): {count(slide):,} weights, trained from scratch", out / "m2_discriminator_slide.png", GREEN, GREEN_FILL)
     b = disc.blocks
     chain([(64, "image\n64 x 64 x 3", "in")] + [(s, f"residual block\n{s} x {s} x {c}", n(k)) for s, c, k in zip((32, 16, 8, 4), (32, 64, 128, 256), b)]
           + [(4, "spread\nchannel +\nres. block\n4 x 4 x 512", n(disc.last)), (4, "sum over\npositions\n512", ""), (4, "linear\n1 logit", n(disc.head))],
