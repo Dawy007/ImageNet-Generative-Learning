@@ -137,7 +137,7 @@ def main() -> None:
     chain([(64, "image\n64x64x3", "in")] + [(s, f"conv 4x4\nstride 2, BN\nLeakyReLU\n{s} x {s} x {c}", n(m1.encoder.conv[i])) for i, (s, c) in enumerate(zip((32, 16, 8, 4), (32, 64, 128, 256)))]
           + [(4, "mean 256\nlog-var\n256", f"{count(m1.encoder.fc_mu) * 2:,}"), (4, "code z\nlinear\n4,096", n(m1.decoder.fc))]
           + [(s, f"transposed\nconv 4x4\n{s} x {s} x {c}", f"{sum(p.numel() for j in idx for p in m1.decoder.deconv[j].parameters()):,}") for s, c, idx in ((8, 128, [0]), (16, 64, [1]), (32, 32, [2]), (64, 3, [3]))],
-          f"Milestone 1 VAE: {count(m1):,} weights", out / "m2_vae_m1_block_diagram.png")
+          f"VAE of steps 3 and 5: {count(m1):,} weights", out / "m2_vae_m1_block_diagram.png")
     residual_blocks(out / "m2_residual_blocks.png")
 
 

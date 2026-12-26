@@ -4,7 +4,7 @@ Three networks are trained together: the encoder and the decoder of a VAE, and a
 discriminator that learns to tell TRAIN images from images made by the decoder.
 
 Two sizes of encoder and decoder are available:
-  "m1"        the unchanged Milestone 1 VAE (src/models/vae.py)
+  "m1"        the unchanged VAE (src/models/vae.py)
   "residual"  deeper residual networks; the code z also enters every decoder block
 Two discriminators:
   "dcgan"     the network of slide 32: four 4x4 convolutions with stride 2, one linear layer
@@ -106,7 +106,7 @@ class ResidualDecoder(nn.Module):
 
 
 def build_vae(model_cfg: dict) -> VAE:
-    """The encoder-decoder pair named by `architecture` (default: the Milestone 1 VAE)."""
+    """The encoder-decoder pair named by `architecture` (default: the original VAE)."""
     latent_dim = int(model_cfg["latent_dim"])
     architecture = model_cfg.get("architecture", "m1")
     vae = VAE(latent_dim)

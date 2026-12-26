@@ -169,6 +169,7 @@ def main() -> None:
     parser.add_argument("--runs", nargs="+", required=True)
     parser.add_argument("--labels", nargs="+", help="names for the figures, in the order of --runs")
     parser.add_argument("--samples", type=int, default=10000)
+    parser.add_argument("--figures-only", action="store_true", help="draw the figures again; measure nothing, no TEST")
     args = parser.parse_args()
     cfg = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -190,7 +191,8 @@ def main() -> None:
     for run_id, label in zip(args.runs, labels):
         run, weights = find_run(run_id)
         vae = load_vae(run, weights, device)
-        speed[run_id] = generation_speed(vae, device)
+        if not args.figures_only:
+            speed[run_id] = generation_speed(vae, device)
         rebuild_rows.append((label, decode(vae, encode(vae, x_val[show], device), device)))
         for a, b in pairs:
             ends = encode(vae, np.stack([first[a], first[b]]), device)
@@ -203,6 +205,10 @@ def main() -> None:
                 "fitted_gaussian": fit_gaussian(codes, "full").sample(n, stream(1)),
                 "class_conditional": torch.cat([g.sample(n // k, stream(2 + c)) for c, g in enumerate(gaussians)])}
         for name, z in sets.items():
+            if args.figures_only:
+                if name == "class_conditional":
+                    samples[label] = decode(vae, z, device)
+                continue
             images = decode(vae, z, device)
             row = {"generator": run_id, "codes": name, "images": n, **fid(images, kid=True), "classifier_agreement": ""}
             if name == "class_conditional":
@@ -210,12 +216,14 @@ def main() -> None:
                 row["classifier_agreement"] = agreement(predict(judge, images, device), requested, k)[0]
             quality.append(row)
             print(row, flush=True)
-        probes.append({"encoder": run_id, **{m: v for m, v in probe_encoder(run_id, vae, data, k, seed, device).items()}})
-        print(probes[-1], flush=True)
+        if not args.figures_only:
+            probes.append({"encoder": run_id, **{m: v for m, v in probe_encoder(run_id, vae, data, k, seed, device).items()}})
+            print(probes[-1], flush=True)
         del vae, run
-    (tables / "generation_speed.json").write_text(json.dumps(speed, indent=2))
-    write_rows(tables / "generation_fid_kid_10000.csv", quality)
-    write_rows(tables / "representation_linear_probe.csv", probes)
+    if not args.figures_only:
+        (tables / "generation_speed.json").write_text(json.dumps(speed, indent=2))
+        write_rows(tables / "generation_fid_kid_10000.csv", quality)
+        write_rows(tables / "representation_linear_probe.csv", probes)
     rows_figure(rebuild_rows, "The same VAL images, rebuilt by each generator", figures / "m2_rebuilds_vae_vs_vaegan.png", 10.5)
     for (a, b), rows in morphs.items():
         rows_figure(rows, f"Interpolation: {names[a]} to {names[b]}", figures / f"m2_interpolation_{a}_{b}.png", 10.5)

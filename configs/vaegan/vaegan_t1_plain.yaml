@@ -1,4 +1,4 @@
-# Trial 1: the Milestone 1 VAE plus the discriminator of slide 32, with no stabilisation.
+# Trial 1: the original VAE plus the discriminator of slide 32, with no stabilisation.
 run_name: vaegan_t1_plain
 seed: 473
 data_config: configs/dataset.yaml

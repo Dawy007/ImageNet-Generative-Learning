@@ -27,7 +27,8 @@ The rest of the project is summarised at the end. The full report is
 
 | Part | State |
 |---|---|
-| Milestone 1: dataset, VAE grid, plain autoencoder, classifiers | Done; records are in `results/` |
+| Milestone 1: dataset, **plain autoencoder** (not variational), classifiers on its encoder | Done; `ae_z256` was selected, records in `results/ae/` and `results/runs/` |
+| Bonus: the VAE, a separate model with a 48-run grid | Done; it is the generator of Milestone 2, records in `results/local_vae/` |
 | Milestone 2, step 1: three classifiers | Done; ResNet64 is the best (VAL macro-F1 0.780) |
 | Milestone 2, step 2: five optimisers | Done; SGD with Nesterov momentum, learning rate 0.03, was selected |
 | **Milestone 2, step 3: new images** | **Done: run on the real dataset. See [the results](#results).** |
@@ -36,7 +37,7 @@ The rest of the project is summarised at the end. The full report is
 
 ## Step 3 in short
 
-In Milestone 1 the VAE rebuilt photographs: image, encoder, code, decoder, image. In step 3
+During its training the VAE rebuilt photographs: image, encoder, code, decoder, image. In step 3
 there is no photograph. We make a **new code** ourselves and give it to the decoder, which
 turns it into a **new image**. No network is trained.
 
@@ -53,7 +54,7 @@ With one Gaussian for each class, we can ask for an image of a chosen class.
 
 ### 1. The VAE
 
-We use the Milestone 1 run `grid_gaussian_z256_b1`: 256 latent numbers, beta 1, Gaussian
+We use the VAE run `grid_gaussian_z256_b1`: 256 latent numbers, beta 1, Gaussian
 likelihood, 50 epochs. Its VAL error is 0.0118 per pixel.
 
 A VAE encoder does not give one code but a small distribution, with a mean and a variance.
@@ -145,7 +146,7 @@ The first run downloads the InceptionV3 weights for FID (about 96 MB).
 | Message | Reason |
 |---|---|
 | `VAE checkpoint not found` or `Classifier checkpoint not found` | The file is not in the folder above. |
-| `VAL MSE is ... but the record ... says ...` | The VAE weights or the dataset are not the ones from Milestone 1. |
+| `VAL MSE is ... but the record ... says ...` | The VAE weights or the dataset are not the ones of the recorded VAE run. |
 | `SHA-256 differs` | The classifier file is not the recorded one. If you retrained it on purpose, change `classifier.sha256` in the config. |
 
 ## What you get
@@ -316,7 +317,7 @@ clearly worse, so how the numbers move together does matter.
 - **Copy check.** The distance is the pixel RMSE on a 0 to 1 scale. A copied image would
   be about as far from its source as a TRAIN image is from its own rebuild. The figure
   prints that distance, so a much larger value means a new image.
-- **VAL error.** Table 2.3 rebuilds images from the mean codes. Milestone 1 used sampled
+- **VAL error.** Table 2.3 rebuilds images from the mean codes. The VAE grid used sampled
   codes, so its value (0.0118) is slightly different.
 
 ## Choices to defend in the report
@@ -351,7 +352,7 @@ spectral normalisation. The checkpoint with the lowest FID against TRAIN is kept
 
 | Generator | FID, fitted Gaussian | FID, one per class | FID, N(0, I) | Agreement | VAL error per pixel | Training |
 |---|---|---|---|---|---|---|
-| VAE of Milestone 1 | 200.8 | 198.7 | 205.7 | 15.4 % | **0.0105** | 1 min |
+| VAE | 200.8 | 198.7 | 205.7 | 15.4 % | **0.0105** | 1 min |
 | Larger VAE, no discriminator (control) | 195.3 | 189.7 | 203.2 | 14.6 % | 0.0112 | 13 min |
 | **VAE-GAN** | **115.6** | **104.7** | **123.7** | **38.5 %** | 0.0274 | 101 min |
 
@@ -370,7 +371,7 @@ python -m src.training.train_vaegan --config configs/vaegan/vae_control.yaml
 python -m src.analysis.generate_images --config configs/generation_vaegan.yaml
 python -m src.analysis.generate_images --config configs/generation_vae_control.yaml
 python -m src.analysis.compare_generators --runs grid_gaussian_z256_b1 vae_control vaegan_final \
-  --labels "VAE (Milestone 1)" "Larger VAE" "VAE-GAN"
+  --labels "VAE" "Larger VAE" "VAE-GAN"
 ```
 
 `compare_generators` evaluates a linear probe on TEST once for each encoder. The TEST gate
@@ -418,9 +419,16 @@ python -m src.analysis.milestone2 --final vaegan_final --control vae_control \
            vaegan_t9_large_decoder vaegan_t10_colour_only vaegan_t11_balanced \
   --failed vaegan_t1_plain vaegan_t4_fitted_codes vaegan_t9_large_decoder
 python -m src.visualization.architectures       # block diagrams
+python -m src.analysis.project_figures           # figures of the autoencoder and the VAE grid
+python -m src.analysis.autoencoder_generation    # extra: plain autoencoder against VAE as generators
 python -m src.analysis.contributions            # contribution table and weekly chart
 python report/build_report.py                   # PDF; needs `pip install weasyprint markdown`
 ```
+
+The names of the five members are read from `report/members.csv`; empty fields are marked in yellow
+in the PDF. `autoencoder_generation` needs `results/ae/checkpoints/ae_z256_rerun_last.pt`, a second
+training of `ae_z256` with the same settings. Its record is kept in `results/ae/reruns/`, because
+`train_classifiers` chooses the autoencoder from all records in `results/ae/runs/`.
 
 To reproduce one number, check a checkpoint of `results/checkpoints.csv`:
 
@@ -447,7 +455,7 @@ ImageNet folders instead, see `python -m src.data.build_subset --help`.
 
 ### VAE
 
-`src/models/vae.py`, trained with `src/training/train_vae.py`. The Milestone 1 grid had 48
+`src/models/vae.py`, trained with `src/training/train_vae.py`. The grid had 48
 runs: four latent sizes, four beta values and three reconstruction losses. The comparison is
 in `results/local_vae/runs/grid_comparison.csv`. The planned run with KL warm-up has not
 been done. The first five VAE runs are in `results/runs/`.

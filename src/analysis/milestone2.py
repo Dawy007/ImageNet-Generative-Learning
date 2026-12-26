@@ -219,7 +219,7 @@ def checkpoint_list(generators: list[str], notes: dict) -> None:
 
     add("resnet", "resnet", "checkpoints/resnet_best.pt", RUNS / "resnet.json", "VAL; TEST once", "step 1, judge of the generated images")
     add("grid_gaussian_z256_b1", "generator", "results/local_vae/checkpoints/grid_gaussian_z256_b1_last.pt",
-        "results/local_vae/runs/grid_gaussian_z256_b1.json", "VAL only", "Milestone 1 VAE")
+        "results/local_vae/runs/grid_gaussian_z256_b1.json", "VAL only", "VAE of step 3")
     for run_id in generators:
         add(run_id, "generator", f"checkpoints/vaegan/{run_id}_best.pt", RUNS / f"{run_id}.json", "VAL only", notes.get(run_id, ""))
     for record in sorted((RUNS / "m2_usefulness").glob("*.json")):

@@ -18,7 +18,7 @@ models:
     optimizer: sgd_nesterov
     learning_rate: 0.03
     kwargs: {momentum: 0.9, nesterov: true, weight_decay: 0.0001}
-  # Extra from the project brief: the encoder of the Milestone 1 VAE, fine-tuned with the
+  # Extra from the project brief: the encoder of the VAE, fine-tuned with the
   # optimiser setting chosen for the fine-tuned encoder in Milestone 1.
   fine_tuned_vae_encoder:
     run_id: grid_gaussian_z256_b1
