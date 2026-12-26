@@ -22,7 +22,8 @@ from src.models.vaegan import augment, build_discriminator, discriminator_loss, 
 
 VARIANTS = (("residual", False, 2e-4, "full", "bce"), ("residual", True, 2e-4, "full", "hinge"), ("dcgan", True, 2e-4, "full", "hinge"),
             ("dcgan", False, 2e-4, "full", "bce"), ("residual", True, 8e-4, "full", "hinge"), ("dcgan", True, 8e-4, "full", "hinge"),
-            ("residual", True, 2e-4, "light", "hinge"), ("dcgan", True, 2e-4, "light", "hinge"))
+            ("residual", True, 2e-4, "light", "hinge"), ("dcgan", True, 2e-4, "light", "hinge"),
+            ("residual", True, 2e-4, "colour", "hinge"), ("dcgan", True, 2e-4, "colour", "hinge"))
 
 
 def learning_speed(vae, x_train, architecture, spectral, lr, strength, loss, steps=250, batch=64) -> tuple[float, float]:

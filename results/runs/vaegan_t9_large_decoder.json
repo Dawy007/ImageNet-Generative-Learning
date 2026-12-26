@@ -1,0 +1,139 @@
+{
+  "run_id": "vaegan_t9_large_decoder",
+  "kind": "vae_gan",
+  "member": "Ibrahim Eldawy",
+  "commit": "084113845eee700229b8558eedda8f041099da1b",
+  "config": {
+    "run_name": "vaegan_t9_large_decoder",
+    "seed": 473,
+    "data_config": "configs/dataset.yaml",
+    "data_file": "data/processed/imagenet10_64_rgb.npz",
+    "model": {
+      "latent_dim": 256,
+      "architecture": "residual",
+      "start_from": null,
+      "channels": 32
+    },
+    "objective": {
+      "reconstruction_likelihood": "gaussian",
+      "sigma2": 0.1,
+      "beta": 1.0
+    },
+    "adversarial": {
+      "enabled": true,
+      "loss": "hinge",
+      "lambda_adv": 1.0,
+      "lambda_feature": 1.0,
+      "augment": true,
+      "discriminator": {
+        "architecture": "dcgan",
+        "spectral_norm": true
+      },
+      "augment_strength": "light",
+      "new_codes": "prior"
+    },
+    "training": {
+      "max_steps": 15000,
+      "batch_size": 64,
+      "learning_rate": 0.0002,
+      "discriminator_learning_rate": 0.0002,
+      "betas": [
+        0.0,
+        0.99
+      ],
+      "ema_decay": 0.999,
+      "horizontal_flip": true,
+      "amp": true
+    },
+    "evaluation": {
+      "every_steps": 2500,
+      "fid_samples": 5000,
+      "fid_implementation": "torch-fidelity"
+    },
+    "output": {
+      "checkpoint_dir": "checkpoints/vaegan",
+      "run_record_dir": "results/runs"
+    }
+  },
+  "seed": 473,
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "train_time_s": 783.486,
+  "peak_gpu_mem_mb": 6231.1,
+  "status": "interrupted",
+  "sessions": 1,
+  "metrics": {},
+  "parameters": {
+    "encoder": 9075776,
+    "decoder": 5371555,
+    "discriminator": 2764737
+  },
+  "history": [
+    {
+      "step": 2500,
+      "r1": 0.0,
+      "d_loss": 1.9866169921875,
+      "p_real": 0.4703068359375,
+      "p_rebuilt": 0.46124267578125,
+      "p_new": 0.471568408203125,
+      "d_accuracy": 0.5055171875,
+      "adversarial": 0.1732583984375,
+      "feature": 0.02690853576660156,
+      "recon": 2067.9396,
+      "kl": 217.912725,
+      "val_mse_per_pixel": 0.0258355931746654,
+      "val_recon": 1587.3388446514423,
+      "val_kl": 189.52188110351562,
+      "val_neg_elbo": 1776.860725754958,
+      "val_active_units": 256,
+      "val_mean_code_mse": 0.023991016974815954,
+      "sample_spread": 0.268616259098053,
+      "fid_fitted_gaussian": 174.47636177301212,
+      "p_val": 0.4493279457092285
+    },
+    {
+      "step": 5000,
+      "r1": 0.0,
+      "d_loss": 1.9929375,
+      "p_real": 0.46010576171875,
+      "p_rebuilt": 0.455222412109375,
+      "p_new": 0.4614966796875,
+      "d_accuracy": 0.503375,
+      "adversarial": 0.1928997314453125,
+      "feature": 0.024762432861328124,
+      "recon": 1682.0294,
+      "kl": 239.733525,
+      "val_mse_per_pixel": 0.024622769416906894,
+      "val_recon": 1512.8229529747596,
+      "val_kl": 217.82815551757812,
+      "val_neg_elbo": 1730.6511084923377,
+      "val_active_units": 256,
+      "val_mean_code_mse": 0.02320557423127003,
+      "sample_spread": 0.26569104194641113,
+      "fid_fitted_gaussian": 168.68331728423874,
+      "p_val": 0.4656577706336975
+    },
+    {
+      "step": 7500,
+      "r1": 0.0,
+      "d_loss": 1.984548046875,
+      "p_real": 0.475331494140625,
+      "p_rebuilt": 0.46969462890625,
+      "p_new": 0.4732583984375,
+      "d_accuracy": 0.509234375,
+      "adversarial": 0.14861021728515625,
+      "feature": 0.02848455810546875,
+      "recon": 1687.0584,
+      "kl": 247.124975,
+      "val_mse_per_pixel": 0.023766220135566517,
+      "val_recon": 1460.1965651292066,
+      "val_kl": 236.7348175048828,
+      "val_neg_elbo": 1696.9313826340895,
+      "val_active_units": 256,
+      "val_mean_code_mse": 0.022536938312726143,
+      "sample_spread": 0.2619500160217285,
+      "fid_fitted_gaussian": 160.10800955461525,
+      "p_val": 0.49508601427078247
+    }
+  ],
+  "error": "KeyboardInterrupt()"
+}

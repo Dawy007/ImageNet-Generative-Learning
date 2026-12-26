@@ -72,11 +72,12 @@ def test_light_augmentation_has_no_cutout_and_smaller_colour_changes():
     assert t["brightness"].abs().max() <= 0.2 and (t["saturation"] - 1).abs().max() <= 0.4 and (t["contrast"] - 1).abs().max() <= 0.2
     grey = {**t, "brightness": 0 * t["brightness"], "contrast": 0 * t["contrast"] + 1, "shift": 0 * t["shift"]}
     assert torch.allclose(augment(torch.full((500, 3, 64, 64), 0.7), grey), torch.tensor(0.7), atol=1e-5)
+    assert not draw_augmentation(50, "cpu", "colour")["shift"].any()
     with pytest.raises(ValueError):
         draw_augmentation(2, "cpu", "x")
 
 
-@pytest.mark.parametrize("strength", ["full", "light"])
+@pytest.mark.parametrize("strength", ["full", "light", "colour"])
 def test_augment_is_paired_differentiable_and_can_be_switched_off(strength):
     x = torch.rand(3, 3, 64, 64, requires_grad=True)
     t = draw_augmentation(3, "cpu", strength)

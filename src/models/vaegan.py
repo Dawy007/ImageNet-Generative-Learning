@@ -244,16 +244,19 @@ class RunningGaussian(nn.Module):
 def draw_augmentation(n: int, device, strength: str = "full") -> dict:
     """Random numbers of one differentiable augmentation per image (Zhao et al., 2020).
 
-    "light" keeps the shifts, uses 40 % of the colour changes and leaves the cutout out. The full
-    strength made the discriminator slow to learn (see the report).
+    "light"   keeps the shifts, uses 40 % of the colour changes and leaves the cutout out;
+    "colour"  is "light" without the shifts.
+    Random shifts make the discriminator slow to learn, colour changes do not
+    (results/tables/vaegan_discriminator_check.csv).
     """
-    if strength not in ("full", "light"):
-        raise ValueError(f"unknown augmentation strength '{strength}'; choose 'full' or 'light'")
+    if strength not in ("full", "light", "colour"):
+        raise ValueError(f"unknown augmentation strength '{strength}'; choose 'full', 'light' or 'colour'")
+    reach = 0 if strength == "colour" else 8
     k = 1.0 if strength == "full" else 0.4
     unit = lambda: 2 * torch.rand(n, 1, 1, 1, device=device) - 1  # noqa: E731  uniform in [-1, 1]
     cutout = torch.randint(0, 65, (n, 2), device=device)
     return {"brightness": 0.5 * k * unit(), "saturation": 1 + k * unit(), "contrast": 1 + 0.5 * k * unit(),
-            "shift": torch.randint(-8, 9, (n, 2), device=device),
+            "shift": torch.randint(-reach, reach + 1, (n, 2), device=device),
             "cutout": cutout if strength == "full" else torch.full_like(cutout, 500)}  # 500: outside the image
 
 
