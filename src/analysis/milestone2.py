@@ -182,7 +182,8 @@ def figure_usefulness() -> None:
                 axes[1].errorbar(x, [float(r[f"{split}_accuracy_mean"]) for r in own], yerr=[float(r[f"{split}_accuracy_std"]) for r in own],
                                  color=colour, ls=line, lw=2, marker="o", ms=5, capsize=3, label=f"{label}, {split.upper()}")
     axes[1].set_xticks([0, 0.25, 0.5, 1])
-    axes[1].legend(frameon=False, fontsize=8)
+    axes[1].set_ylim(axes[1].get_ylim()[0], axes[1].get_ylim()[1] + 0.05)
+    axes[1].legend(frameon=False, fontsize=8, ncol=2, loc="upper center", handlelength=3.5)
     style(axes[1], "All ratios (extra)", "generated images per real image", "accuracy")
     fig.tight_layout()
     _save(fig, FIGURES / "m2_accuracy_by_ratio.png")

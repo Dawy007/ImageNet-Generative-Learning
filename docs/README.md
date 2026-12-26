@@ -3,9 +3,11 @@
 A course project on ten ImageNet classes at 64 x 64 pixels. Milestone 1 learns compact
 codes of the images. Milestone 2 trains classifiers and generates new images.
 
-This README explains **Milestone 2, step 3: new images from the VAE decoder**: the idea,
-what we built, how to run it and how to read the results. The rest of the project is
-summarised at the end.
+This README explains **Milestone 2, step 3: new images from the VAE decoder** in detail, and
+then [step 4 (VAE-GAN)](#step-4-the-vae-gan) and
+[step 5 (generated images as training data)](#step-5-generated-images-as-training-data).
+The rest of the project is summarised at the end. The full report is
+[`report/milestone2_report.pdf`](../report/milestone2_report.pdf).
 
 - [Status](#status)
 - [Step 3 in short](#step-3-in-short)
@@ -16,7 +18,9 @@ summarised at the end.
 - [Inside the latent space](#inside-the-latent-space)
 - [How to read the results](#how-to-read-the-results)
 - [Choices to defend in the report](#choices-to-defend-in-the-report)
-- [What comes next](#what-comes-next)
+- [Step 4: the VAE-GAN](#step-4-the-vae-gan)
+- [Step 5: generated images as training data](#step-5-generated-images-as-training-data)
+- [Milestone 2 tables, figures and report](#milestone-2-tables-figures-and-report)
 - [The rest of the project](#the-rest-of-the-project)
 
 ## Status
@@ -24,11 +28,11 @@ summarised at the end.
 | Part | State |
 |---|---|
 | Milestone 1: dataset, VAE grid, plain autoencoder, classifiers | Done; records are in `results/` |
-| Milestone 2, step 1: three classifiers | Trained and evaluated on the branch `feat/m2-resnet`, which also contains the ViT and EfficientNet work |
-| Milestone 2, step 2: five optimisers | Done on the branch `feat/m2-optimizer-results` |
+| Milestone 2, step 1: three classifiers | Done; ResNet64 is the best (VAL macro-F1 0.780) |
+| Milestone 2, step 2: five optimisers | Done; SGD with Nesterov momentum, learning rate 0.03, was selected |
 | **Milestone 2, step 3: new images** | **Done: run on the real dataset. See [the results](#results).** |
-| Milestone 2, step 4: discriminator (VAE-GAN) | Not started |
-| Milestone 2, step 5: usefulness at 10 % of the labels | Not started |
+| **Milestone 2, step 4: discriminator (VAE-GAN)** | **Done: FID 115.6 against 200.8 for the VAE. See [step 4](#step-4-the-vae-gan).** |
+| **Milestone 2, step 5: usefulness at 10 % of the labels** | **Done: at ratio 1 the generated images hurt on VAL. See [step 5](#step-5-generated-images-as-training-data).** |
 
 ## Step 3 in short
 
@@ -331,16 +335,98 @@ The code is in `src/analysis/generate_images.py` (the whole workflow),
 (the three measures) and `src/visualization/generation.py` (the figures). The tests are in
 `tests/test_generation.py`.
 
-## What comes next
+## Step 4: the VAE-GAN
 
-- **Another judge**, such as the best step 2 network: put it in the `classifier` section of
-  `configs/generation.yaml` and run step 3 again.
-- **Step 4:** train the VAE-GAN and save it like a Milestone 1 VAE run: `<run_id>_last.pt`
-  and a JSON run record. Then change `vae.run_id` and its folders in the config. The
-  Gaussians are fitted again on the new codes, and Table 2.3 gets a second row.
-- **Step 5:** only 10 % of the labels may be used. Call `fit_class_gaussians` with the codes
-  and labels of the `label10` split, not of all TRAIN images. The `ledoit_wolf_scaled`
-  covariance describes held-out codes best with so few labels.
+A discriminator learns to tell TRAIN images from decoder images, and the decoder learns to fool
+it. This punishes the blur of the VAE. No pretrained network is used in any loss.
+
+```text
+discriminator       hinge loss on TRAIN images, rebuilds and new images
+encoder, decoder    (reconstruction + beta KL) / 12,288 + 1 x adversarial + 1 x feature loss
+```
+
+The feature loss compares an image and its rebuild inside our own discriminator. The final model
+has a residual encoder and decoder (256 latent numbers) and the discriminator of slide 32 with
+spectral normalisation. The checkpoint with the lowest FID against TRAIN is kept.
+
+| Generator | FID, fitted Gaussian | FID, one per class | FID, N(0, I) | Agreement | VAL error per pixel | Training |
+|---|---|---|---|---|---|---|
+| VAE of Milestone 1 | 200.8 | 198.7 | 205.7 | 15.4 % | **0.0105** | 1 min |
+| Larger VAE, no discriminator (control) | 195.3 | 189.7 | 203.2 | 14.6 % | 0.0112 | 13 min |
+| **VAE-GAN** | **115.6** | **104.7** | **123.7** | **38.5 %** | 0.0274 | 101 min |
+
+- The images are much sharper, but the rebuilds are less exact.
+- The control shows that the gain comes from the discriminator, not from the larger networks.
+- Training times are for an RTX 4060 Laptop GPU with 8 GB.
+- Eleven trials came before the final run. All records, failures included, are in
+  `results/runs/vaegan_t*.json` and `results/tables/vaegan_trials.csv`. The first one, without
+  any stabilisation, collapsed.
+
+![New images of every class](../results/figures/m2_class_samples_vae_vs_vaegan.png)
+
+```bash
+python -m src.training.train_vaegan --config configs/vaegan/vaegan_final.yaml   # continues after a stop
+python -m src.training.train_vaegan --config configs/vaegan/vae_control.yaml
+python -m src.analysis.generate_images --config configs/generation_vaegan.yaml
+python -m src.analysis.generate_images --config configs/generation_vae_control.yaml
+python -m src.analysis.compare_generators --runs grid_gaussian_z256_b1 vae_control vaegan_final \
+  --labels "VAE (Milestone 1)" "Larger VAE" "VAE-GAN"
+```
+
+`compare_generators` evaluates a linear probe on TEST once for each encoder. The TEST gate
+refuses a second time, so keep `results/test_evals.json`.
+
+| File | Content |
+|---|---|
+| `src/models/vaegan.py` | Networks, augmentation and loss terms |
+| `src/training/train_vaegan.py` | Training, FID during training, stop and resume |
+| `src/analysis/compare_generators.py` | FID and KID with 10,000 images, linear probe, rebuilds, interpolation |
+| `src/analysis/check_discriminators.py` | How fast each discriminator learns on a frozen decoder |
+| `tests/test_vaegan.py` | Tests |
+
+## Step 5: generated images as training data
+
+The best classifier (ResNet64 with the best setting of step 2) is trained at 10 % of the labels,
+with and without generated images. The class Gaussians are fitted on the 117 labelled codes of
+each class only, so the label budget stays at 10 %. Mean and standard deviation of three seeds:
+
+| Generated images per real image | VAL macro-F1 | TEST macro-F1 | Against ratio 0 (VAL) |
+|---|---|---|---|
+| 0 | **52.9 ± 0.8 %** | 44.7 ± 2.3 % | |
+| 0.25 (extra) | 52.6 ± 2.2 % | 45.3 ± 1.6 % | no real difference |
+| 0.5 (extra) | 52.1 ± 0.9 % | 45.3 ± 1.3 % | no real difference |
+| 1 | 50.2 ± 0.7 % | 43.6 ± 1.0 % | hurts |
+
+- At ratio 1 the images hurt on VAL. On TEST the difference is within the spread.
+- Only 39 % of these images show the requested class to the judge, so many act like wrong labels
+  (`python -m src.analysis.check_step5_images`).
+- The fine-tuned VAE encoder was also tried; its differences are small and change direction.
+
+```bash
+python -m src.training.run_usefulness_study     # 24 runs; finished runs are skipped
+```
+
+The settings are in `configs/usefulness.yaml`, the code in
+`src/training/run_usefulness_study.py` and the tests in `tests/test_usefulness.py`.
+
+## Milestone 2 tables, figures and report
+
+```bash
+python -m src.analysis.milestone2 --final vaegan_final --control vae_control \
+  --trials vaegan_t1_plain vaegan_t2_stable vaegan_t3_strong_adv vaegan_t4_fitted_codes \
+           vaegan_t5_residual vaegan_t6_r1 vaegan_t7_light_augment vaegan_t8_light_fitted \
+           vaegan_t9_large_decoder vaegan_t10_colour_only vaegan_t11_balanced \
+  --failed vaegan_t1_plain vaegan_t4_fitted_codes vaegan_t9_large_decoder
+python -m src.visualization.architectures       # block diagrams
+python -m src.analysis.contributions            # contribution table and weekly chart
+python report/build_report.py                   # PDF; needs `pip install weasyprint markdown`
+```
+
+To reproduce one number, check a checkpoint of `results/checkpoints.csv`:
+
+```bash
+python -m src.evaluation.evaluate_checkpoint --id vaegan_final --split val
+```
 
 ## The rest of the project
 
