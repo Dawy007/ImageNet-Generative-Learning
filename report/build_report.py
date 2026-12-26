@@ -37,7 +37,7 @@ def num(v, digits=0):
 
 
 def pm(r, key, digits=1):
-    return f"{pct(r[key + '_mean'], digits)} ± {pct(r[key + '_std'], digits)}"
+    return f"{pct(r[key + '_mean'], digits)}\u00a0±\u00a0{pct(r[key + '_std'], digits)}"
 
 
 def duration(v):
@@ -54,7 +54,7 @@ def table(head: list[str], body: list[list], best: int | None = None) -> str:
     return text + "</tbody></table>"
 
 
-NAMES = {"grid_gaussian_z256_b1": "VAE (Milestone 1)", "vaegan_final": "VAE-GAN (final)", "vae_control": "VAE, residual, no discriminator",
+NAMES = {"grid_gaussian_z256_b1": "VAE", "vaegan_final": "VAE-GAN (final)", "vae_control": "VAE, residual, no discriminator",
          "resnet": "Best classifier (ResNet64)", "fine_tuned_vae_encoder": "Fine-tuned VAE encoder"}
 
 
@@ -62,6 +62,68 @@ def t_dataset():
     return table(["Label", "Class", "WordNet ID", "TRAIN", "VAL", "TEST"],
                  [[r["local_label"], r["name"], w, r["train"], r["val"], r["test"]] for r, w in zip(rows("table_1_1_dataset.csv"), (
                      "n07717410 n04326547 n03983396 n01631663 n03384352 n03047690 n02107574 n02107312 n01945685 n01734418").split())])
+
+
+def t_autoencoder():
+    body = rows("../ae/tables/table_1_2_autoencoder.csv")
+    names = {"ae_z64": "default", "ae_z16": "smaller code", "ae_z256": "larger code", "ae_z64_denoise": "denoising"}
+    return table(["Run", "Change", "Code size", "VAL MSE per pixel", "Weights", "Training", "GPU memory"],
+                 [[r["run"], names[r["run"]], r["latent_dim"], num(r["val_mse_per_pixel"], 4), num(r["parameters"]), f"{num(r['training_time_s'])} s", num(r["peak_gpu_mem_mb"]) + " MB"]
+                  for r in body], [r["chosen"] for r in body].index("True"))
+
+
+M1_NAMES = {"linear_probe": "Linear probe", "mlp_probe": "MLP probe", "fine_tuned_encoder": "Fine-tuned encoder", "supervised_encoder": "Supervised baseline",
+            "pretrained_resnet18": "Pretrained ResNet-18 (reference)"}
+
+
+def t_m1_classifiers():
+    data = {r["run_id"]: r for r in rows("table_1_3_classifiers.csv")}
+    return table(["Model", "VAL acc. %", "VAL F1 %", "TEST acc. %", "TEST F1 %", "Weights trained", "Training", "ms / image", "GPU memory"],
+                 [[label, pct(data[k]["val_accuracy"]), pct(data[k]["val_macro_f1"]), pct(data[k]["test_accuracy"]), pct(data[k]["test_macro_f1"]), num(data[k]["parameters"]),
+                   duration(data[k]["training_time_s"]), num(data[k]["inference_ms_per_image"], 2), (num(data[k]["peak_gpu_mem_mb"]) + " MB") if data[k]["peak_gpu_mem_mb"] else "not recorded"]
+                  for k, label in M1_NAMES.items()], 3)
+
+
+def t_label_efficiency():
+    data = {r["model"]: r for r in rows("table_1_4_label_efficiency.csv")}
+    body = []
+    for k, label in M1_NAMES.items():
+        if k in data:
+            r = data[k]
+            body.append([label, *(pm(r, f"label10_{m}") for m in ("val_accuracy", "val_macro_f1", "test_accuracy", "test_macro_f1")), pct(r["full_val_macro_f1"]), pct(r["full_test_macro_f1"])])
+    return table(["Model", "VAL acc. %", "VAL F1 %", "TEST acc. %", "TEST F1 %", "All labels: VAL F1 %", "All labels: TEST F1 %"], body)
+
+
+def t_vae_grid():
+    body = [r for r in rows("../local_vae/runs/grid_comparison.csv") if r["reconstruction_method"] == "gaussian"]
+    return table(["Code size", "β", "MSE per pixel", "Reconstruction", "KL", "Negative ELBO (β = 1)", "Active numbers", "Training"],
+                 [[r["latent_dim"], f"{float(r['beta']):g}", num(r["val_mse_per_pixel"], 4), num(r["val_reconstruction"], 1), num(r["val_kl"], 1), num(r["val_objective_beta1"], 1), r["active_units"], duration(r["training_time_s"])]
+                  for r in body], [r["run_id"] for r in body].index("grid_gaussian_z256_b1"))
+
+
+def t_ae_vs_vae():
+    label = {"ae": "Plain autoencoder", "vae": "VAE"}
+    return table(["Model", "VAL error per pixel", "Spread of the codes, median (range)", "FID, N(0, I)", "FID, fitted Gaussian", "FID, one per class", "Classifier agreement %"],
+                 [[label[r["model"]], num(r["val_mse_per_pixel"], 4), f"{num(r['code_std_median'], 2)} ({num(r['code_std_min'], 2)} to {num(r['code_std_max'], 2)})", num(r["fid_standard_normal"], 1), num(r["fid_fitted_gaussian"], 1),
+                   num(r["fid_class_conditional"], 1), pct(r["classifier_agreement"])] for r in rows("autoencoder_vs_vae.csv")])
+
+
+def team() -> list[dict]:
+    """The five members of report/members.csv. An empty field is shown as a marked gap, so that it is not overlooked."""
+    with (ROOT / "report/members.csv").open(newline="", encoding="utf-8") as stream:
+        people = list(csv.DictReader(stream))
+    for i, person in enumerate(people, 1):
+        for key, text in (("name", f"[Name of member {i}]"), ("work", "[work of this member]")):
+            person[key] = html.escape(person[key], quote=False) if person[key].strip() else f"<mark>{text}</mark>"
+    return people
+
+
+def members() -> str:
+    return "<p><b>Team members</b><br>" + "<br>".join(p["name"] for p in team()) + "</p>"
+
+
+def member_work() -> str:
+    return "\n".join(f"- **{p['name']}**" + (f" (Git author *{p['git_author']}*)" if p["git_author"] else "") + f": {p['work']}" for p in team())
 
 
 def t_classifiers():
@@ -118,7 +180,7 @@ def t_by_class():
 
 def t_vaegan_trials():
     return table(["Run", "Networks", "Discriminator", "Spectral norm", "λ adv", "λ feat", "Steps", "Best FID", "Last FID", "VAL error", "Spread", "D acc. %"],
-                 [[r["run_id"].replace("vaegan_", "").replace("_", " "), {"m1": "Milestone 1"}.get(r["networks"], r["networks"]), {"dcgan": "slide 32, ", "none": "–"}.get(r["discriminator"], r["discriminator"] + ", ") + r["loss"], "yes" if r["spectral_norm"] == "True" else "no" if r["loss"] else "–",
+                 [[r["run_id"].replace("vaegan_", "").replace("_", " "), {"m1": "original VAE"}.get(r["networks"], r["networks"]), {"dcgan": "slide 32, ", "none": "–"}.get(r["discriminator"], r["discriminator"] + ", ") + r["loss"], "yes" if r["spectral_norm"] == "True" else "no" if r["loss"] else "–",
                    r["lambda_adv"], r["lambda_feature"], num(r["steps"]), num(r["best_fid"], 1), num(r["last_fid"], 1), num(r["val_mse_per_pixel"], 4),
                    num(r["sample_spread"], 2), pct(r["last_d_accuracy"], 0)] for r in rows("vaegan_trials.csv")], len(rows("vaegan_trials.csv")) - 1)
 
@@ -172,6 +234,8 @@ figure { margin: 8pt auto 11pt; text-align: center; break-inside: avoid } figure
 code { font: 8.2pt "DejaVu Sans Mono", monospace; background: #f3f2ee; padding: 0 2pt } pre { background: #f3f2ee; padding: 6pt; font-size: 7.8pt; line-height: 1.35; white-space: pre-wrap }
 .cover { text-align: center; padding-top: 52mm } .cover .t { font-size: 25pt; font-weight: bold; color: #1f3864; line-height: 1.25 } .cover .s { font-size: 13pt; margin: 9pt 0 26pt; color: #44433f } .cover p { font-size: 10pt }
 blockquote { border-left: 3pt solid #c4511b; margin: 6pt 0 9pt; padding: 3pt 9pt; background: #fdf6f1 } blockquote p { margin: 0 }
+.toc ul { list-style: none; padding-left: 0; margin: 0 } .toc ul ul { padding-left: 14pt; font-size: 8.8pt } .toc li { margin: 2.6pt 0 } .toc a { color: #1a1a19; text-decoration: none }
+.toc a::after { content: leader(".") target-counter(attr(href), page) } mark { background: #ffe58a }
 .eq { text-align: center; font-style: italic; margin: 6pt 0 8pt }
 """
 
@@ -196,8 +260,9 @@ def main() -> None:
         return f'\n<figure><img src="{light(FIGURES / name, Path(temporary.name)).as_uri()}" style="width:{width}"><figcaption><b>Figure {counter["figure"]}.</b> {caption}</figcaption></figure>\n'
 
     source = re.sub(r"\{\{figure (.+?)\}\}", figure, source, flags=re.S)
+    source = source.replace("{{members}}", members()).replace("{{member_work}}", member_work())
     source = re.sub(r"\{\{table (\w+)\}\}", lambda m: "\n" + globals()[f"t_{m.group(1)}"]() + "\n", source)
-    body = markdown.markdown(source, extensions=["extra", "sane_lists"])
+    body = markdown.markdown(source, extensions=["extra", "sane_lists", "toc"], extension_configs={"toc": {"toc_depth": "1-2"}})
     document = f"<html lang=en><head><meta charset=utf-8><title>CSE473 Milestone 2 report</title><style>{CSS}</style></head><body>{body}</body></html>"
     out = ROOT / "report/milestone2_report.pdf"
     HTML(string=document, base_url=str(ROOT)).write_pdf(out)
