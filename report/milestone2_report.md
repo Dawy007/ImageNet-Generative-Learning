@@ -277,7 +277,7 @@ All networks in this section take 64 × 64 × 3 images in [0, 1] and start from 
 - **Predictions first.** The predictions for the classifiers, the optimisers, the discriminator and the generated training data were written in `results/predictions.md` before the runs. The step 5 script refuses to start without its prediction. No prediction was written for the VAE grid and for step 3.
 - **Seeds.** The base seed is 473. Repeated runs use 473, 474 and 475. Results are given as mean ± sample standard deviation. A difference counts as real only if it is larger than the larger of the two standard deviations.
 - **One FID library.** All FID and KID values come from `torch-fidelity`, with the same TRAIN reference.
-- **Run records.** Every run, also a failed one, has a JSON file with its settings, seed, GPU, time, memory and curves.
+- **Run records.** Every run, also a failed one, has a JSON file with its settings, seed, GPU, time, memory and curves. `results/checkpoints.csv` lists every checkpoint with its SHA-256. Weights and images are not in Git.
 - **Hardware.** Autoencoder runs of Milestone 1: NVIDIA Quadro P1000. VAE grid: RTX 4060 Laptop. Steps 1 and 2: NVIDIA RTX 2050. Steps 4 and 5: NVIDIA RTX 4060 Laptop, 8 GB. Every table with times names the GPU.
 - **Precision.** The optimiser study and step 5 use mixed precision (float16) when a GPU is present.
 
@@ -302,7 +302,6 @@ python -m src.training.run_usefulness_study
 python -m src.evaluation.evaluate_checkpoint --id vaegan_final --split val
 ```
 
-`results/checkpoints.csv` lists every checkpoint with its SHA-256. Weights and images are not in Git.
 
 # 8. Milestone 2: results {.new}
 
