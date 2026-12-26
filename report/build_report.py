@@ -12,9 +12,11 @@ from __future__ import annotations
 import csv
 import html
 import re
+import tempfile
 from pathlib import Path
 
 import markdown
+from PIL import Image
 from weasyprint import HTML
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -115,8 +117,8 @@ def t_by_class():
 
 
 def t_vaegan_trials():
-    return table(["Run", "Networks", "Discriminator", "Loss", "Stabilised", "λ adv", "λ feat", "Steps", "Best FID", "Last FID", "VAL error", "Spread", "D accuracy %"],
-                 [[r["run_id"].replace("vaegan_", ""), r["networks"], r["discriminator"], r["loss"] or "–", "yes" if r["spectral_norm"] == "True" else "no" if r["loss"] else "–",
+    return table(["Run", "Networks", "Discriminator", "Spectral norm", "λ adv", "λ feat", "Steps", "Best FID", "Last FID", "VAL error", "Spread", "D acc. %"],
+                 [[r["run_id"].replace("vaegan_", "").replace("_", " "), {"m1": "Milestone 1"}.get(r["networks"], r["networks"]), {"dcgan": "slide 32, ", "none": "–"}.get(r["discriminator"], r["discriminator"] + ", ") + r["loss"], "yes" if r["spectral_norm"] == "True" else "no" if r["loss"] else "–",
                    r["lambda_adv"], r["lambda_feature"], num(r["steps"]), num(r["best_fid"], 1), num(r["last_fid"], 1), num(r["val_mse_per_pixel"], 4),
                    num(r["sample_spread"], 2), pct(r["last_d_accuracy"], 0)] for r in rows("vaegan_trials.csv")], len(rows("vaegan_trials.csv")) - 1)
 
@@ -159,11 +161,12 @@ CSS = """
 @page :first { @bottom-center { content: none } }
 body { font: 9.7pt/1.48 "DejaVu Serif", Georgia, serif; color: #1a1a19 }
 h1, h2, h3, th, figcaption, .cover { font-family: "DejaVu Sans", Arial, sans-serif }
-h1 { font-size: 16pt; color: #1f3864; margin: 0 0 8pt; break-before: page; border-bottom: 1.5pt solid #1f3864; padding-bottom: 4pt }
+h1 { font-size: 16pt; color: #1f3864; margin: 20pt 0 8pt; break-after: avoid; border-bottom: 1.5pt solid #1f3864; padding-bottom: 4pt }
+.cover + h1, h1.new { break-before: page; margin-top: 0 }
 h2 { font-size: 12pt; color: #1f3864; margin: 15pt 0 5pt; break-after: avoid } h3 { font-size: 10pt; margin: 11pt 0 3pt; break-after: avoid }
 p { margin: 0 0 7pt } ul, ol { margin: 0 0 7pt; padding-left: 16pt } li { margin-bottom: 2.5pt }
 table { border-collapse: collapse; width: 100%; font-size: 7.6pt; line-height: 1.32; margin: 5pt 0 10pt; font-family: "DejaVu Sans", Arial, sans-serif; break-inside: avoid }
-th { text-align: left; background: #e9eef6; border-bottom: 1pt solid #1f3864; padding: 3.5pt 4pt; vertical-align: bottom } td { border-bottom: .4pt solid #d5d4ce; padding: 3pt 4pt; vertical-align: top; overflow-wrap: anywhere }
+th { text-align: left; background: #e9eef6; border-bottom: 1pt solid #1f3864; padding: 3.5pt 4pt; vertical-align: bottom } td { border-bottom: .4pt solid #d5d4ce; padding: 3pt 4pt; vertical-align: top; overflow-wrap: break-word }
 tr.best td { background: #fdf3ec; font-weight: bold } .tcap { font: bold 8.6pt "DejaVu Sans", sans-serif; margin: 9pt 0 2pt; break-after: avoid }
 figure { margin: 8pt auto 11pt; text-align: center; break-inside: avoid } figure img { max-width: 100% } figcaption { font-size: 8pt; color: #44433f; text-align: left; margin-top: 3pt }
 code { font: 8.2pt "DejaVu Sans Mono", monospace; background: #f3f2ee; padding: 0 2pt } pre { background: #f3f2ee; padding: 6pt; font-size: 7.8pt; line-height: 1.35; white-space: pre-wrap }
@@ -173,14 +176,24 @@ blockquote { border-left: 3pt solid #c4511b; margin: 6pt 0 9pt; padding: 3pt 9pt
 """
 
 
+def light(path: Path, folder: Path) -> Path:
+    """Photo grids are embedded as JPEG, so that the PDF stays small; diagrams and curves stay PNG."""
+    if path.stat().st_size < 500_000:
+        return path
+    out = folder / f"{path.stem}.jpg"
+    Image.open(path).convert("RGB").save(out, quality=90, subsampling=0)
+    return out
+
+
 def main() -> None:
+    temporary = tempfile.TemporaryDirectory()
     source = (ROOT / "report/milestone2_report.md").read_text(encoding="utf-8")
     counter = {"figure": 0}
 
     def figure(match):
         name, width, caption = (part.strip() for part in match.group(1).split("|", 2))
         counter["figure"] += 1
-        return f'\n<figure><img src="{(FIGURES / name).as_uri()}" style="width:{width}"><figcaption><b>Figure {counter["figure"]}.</b> {caption}</figcaption></figure>\n'
+        return f'\n<figure><img src="{light(FIGURES / name, Path(temporary.name)).as_uri()}" style="width:{width}"><figcaption><b>Figure {counter["figure"]}.</b> {caption}</figcaption></figure>\n'
 
     source = re.sub(r"\{\{figure (.+?)\}\}", figure, source, flags=re.S)
     source = re.sub(r"\{\{table (\w+)\}\}", lambda m: "\n" + globals()[f"t_{m.group(1)}"]() + "\n", source)

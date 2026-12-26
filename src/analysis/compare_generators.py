@@ -219,7 +219,8 @@ def main() -> None:
     rows_figure(rebuild_rows, "The same VAL images, rebuilt by each generator", figures / "m2_rebuilds_vae_vs_vaegan.png", 10.5)
     for (a, b), rows in morphs.items():
         rows_figure(rows, f"Interpolation: {names[a]} to {names[b]}", figures / f"m2_interpolation_{a}_{b}.png", 10.5)
-    class_grid_figure(samples, requested, names, 8, figures / "m2_class_samples_vae_vs_vaegan.png")
+    both = {label: samples[label] for label in (labels[0], labels[-1])}  # the first and the last run: VAE and VAE-GAN
+    class_grid_figure(both, requested, names, 8, figures / "m2_class_samples_vae_vs_vaegan.png")
 
 
 if __name__ == "__main__":
