@@ -1,0 +1,45 @@
+# Trial 11: trial 10 with a better balance between the two sides: learning rate 1e-4 for the
+# encoder and decoder, 4e-4 for the discriminator, and two discriminator steps per decoder step.
+run_name: vaegan_t11_balanced
+seed: 473
+data_config: configs/dataset.yaml
+data_file: data/processed/imagenet10_64_rgb.npz
+model:
+  latent_dim: 256
+  architecture: residual
+  start_from: null
+  channels: 32
+objective:
+  reconstruction_likelihood: gaussian
+  sigma2: 0.1
+  beta: 1.0
+adversarial:
+  enabled: true
+  loss: hinge
+  lambda_adv: 1.0
+  lambda_feature: 1.0
+  augment: true
+  discriminator:
+    architecture: dcgan
+    spectral_norm: true
+  augment_strength: colour
+  new_codes: prior
+training:
+  max_steps: 15000
+  batch_size: 64
+  learning_rate: 0.0001
+  discriminator_learning_rate: 0.0004
+  betas:
+  - 0.0
+  - 0.99
+  ema_decay: 0.999
+  horizontal_flip: true
+  amp: true
+  discriminator_steps: 2
+evaluation:
+  every_steps: 2500
+  fid_samples: 5000
+  fid_implementation: torch-fidelity
+output:
+  checkpoint_dir: checkpoints/vaegan
+  run_record_dir: results/runs

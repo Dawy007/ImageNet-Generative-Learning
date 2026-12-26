@@ -173,7 +173,7 @@ def train(cfg: dict, data=None, device: str | None = None, use_fid: bool = True)
         else contextlib.nullcontext
     kind, w_adv, w_feat = adv["loss"], float(adv["lambda_adv"]), float(adv["lambda_feature"])
     beta, sigma2, use_augment = float(objective["beta"]), float(objective["sigma2"]), bool(adv["augment"])
-    strength = adv.get("augment_strength", "full")
+    strength, d_steps = adv.get("augment_strength", "full"), int(tr.get("discriminator_steps", 1))
     r1_gamma, r1_every = float(adv.get("r1_gamma", 0)), int(adv.get("r1_every", 16))
     last_penalty = torch.zeros((), device=device)
     decay, sums, count = float(tr["ema_decay"]), {}, 0
@@ -213,19 +213,27 @@ def train(cfg: dict, data=None, device: str | None = None, use_fid: bool = True)
                 with amp():
                     rebuilt = vae.decode(z).float()
 
-            if use_gan:  # ---- turn 1: the discriminator
-                t = [draw_augmentation(batch, device, strength) if use_augment else None for _ in range(3)]
-                with amp():
-                    logits, _ = disc(torch.cat([augment(x, t[0]), augment(rebuilt.detach(), t[1]), augment(new.detach(), t[2])]))
-                real_l, rebuilt_l, new_l = logits.float().split(batch)
-                loss_d = discriminator_loss(kind, real_l, rebuilt_l, new_l)
-                opt_disc.zero_grad(set_to_none=True)
-                loss_d.backward()
-                if r1_gamma > 0 and step % r1_every == 0:  # every few steps, with a weight that makes up for it
-                    penalty = r1_penalty(disc, augment(x, t[0]))
-                    (0.5 * r1_gamma * r1_every * penalty).backward()
-                    last_penalty = penalty.detach()
-                opt_disc.step()
+            if use_gan:  # ---- turn 1: the discriminator, once or several times
+                for turn in range(d_steps):
+                    if turn == 0:
+                        real, fake = x, made.detach()
+                    else:  # further steps see other TRAIN images and freshly generated images
+                        real = x_train[torch.randint(0, n, (batch,), device=device)].contiguous(memory_format=torch.channels_last)
+                        with torch.no_grad(), amp():
+                            other = vae.reparameterize(*(v.float() for v in vae.encode(real)))
+                            fake = vae.decode(torch.cat([other, torch.randn_like(other)])).float()
+                    t = [draw_augmentation(batch, device, strength) if use_augment else None for _ in range(3)]
+                    with amp():
+                        logits, _ = disc(torch.cat([augment(real, t[0]), augment(fake[:batch], t[1]), augment(fake[batch:], t[2])]))
+                    real_l, rebuilt_l, new_l = logits.float().split(batch)
+                    loss_d = discriminator_loss(kind, real_l, rebuilt_l, new_l)
+                    opt_disc.zero_grad(set_to_none=True)
+                    loss_d.backward()
+                    if r1_gamma > 0 and turn == 0 and step % r1_every == 0:  # every few steps, with a weight that makes up for it
+                        penalty = r1_penalty(disc, augment(real, t[0]))
+                        (0.5 * r1_gamma * r1_every * penalty).backward()
+                        last_penalty = penalty.detach()
+                    opt_disc.step()
                 log(r1=last_penalty, d_loss=loss_d, p_real=torch.sigmoid(real_l).mean(), p_rebuilt=torch.sigmoid(rebuilt_l).mean(),
                     p_new=torch.sigmoid(new_l).mean(),
                     d_accuracy=((real_l > 0).float().mean() + 0.5 * ((rebuilt_l < 0).float().mean() + (new_l < 0).float().mean())) / 2)
