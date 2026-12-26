@@ -64,7 +64,13 @@ def summarise(commits: list[dict]) -> list[dict]:
     return sorted(rows, key=lambda r: -r["commits"])
 
 
-def weekly_chart(commits: list[dict], rows: list[dict], path: Path) -> None:
+def account_names(rows: list[dict]) -> dict[str, str]:
+    """Neutral names in the order of the table; commits of the AI tool stay marked as such."""
+    people = [r["member"] for r in rows if r["member"] != "Claude"]
+    return {**{name: f"Account {i}" for i, name in enumerate(people, 1)}, "Claude": "AI tool (Claude)"}
+
+
+def weekly_chart(commits: list[dict], rows: list[dict], path: Path, labels: dict | None = None) -> None:
     by_email = {}
     for c in commits:
         by_email.setdefault(c["email"], []).append(c)
@@ -77,7 +83,7 @@ def weekly_chart(commits: list[dict], rows: list[dict], path: Path) -> None:
         counts = Counter(monday(c["day"]) for c in own)
         bars = ax.bar(range(len(weeks)), [counts[w] for w in weeks], color=colour, width=0.7)
         ax.bar_label(bars, [str(counts[w]) if counts[w] else "" for w in weeks], fontsize=8, padding=1)
-        ax.set_ylabel(row["member"], rotation=0, ha="right", va="center", fontsize=9)
+        ax.set_ylabel((labels or {}).get(row["member"], row["member"]), rotation=0, ha="right", va="center", fontsize=9)
         ax.set_yticks([])
         ax.margins(y=0.3)
         ax.spines[["top", "right", "left"]].set_visible(False)
@@ -99,6 +105,7 @@ def main() -> None:
         writer.writeheader()
         writer.writerows(rows)
     weekly_chart(commits, rows, Path("results/figures/contributions_weekly.png"))
+    weekly_chart(commits, rows, Path("results/figures/contributions_weekly_no_names.png"), account_names(rows))  # for the report
     for row in rows:
         print({k: row[k] for k in ("member", "commits", "active_days", "code_added", "code_removed", "commits_with_ai_co_author")})
 

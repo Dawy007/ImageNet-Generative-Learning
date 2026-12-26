@@ -421,12 +421,13 @@ python -m src.analysis.milestone2 --final vaegan_final --control vae_control \
 python -m src.visualization.architectures       # block diagrams
 python -m src.analysis.project_figures           # figures of the autoencoder and the VAE grid
 python -m src.analysis.autoencoder_generation    # extra: plain autoencoder against VAE as generators
+python -m src.analysis.report_details --networks # more figures; the matrices need weights and dataset
 python -m src.analysis.contributions            # contribution table and weekly chart
 python report/build_report.py                   # PDF; needs `pip install weasyprint markdown`
 ```
 
-The names of the five members are read from `report/members.csv`; empty fields are marked in yellow
-in the PDF. `autoencoder_generation` needs `results/ae/checkpoints/ae_z256_rerun_last.pt`, a second
+The member table on the first page is read from `report/members.csv` (member, ID, contribution).
+Fill in the empty cells there and build the report again. `autoencoder_generation` needs `results/ae/checkpoints/ae_z256_rerun_last.pt`, a second
 training of `ae_z256` with the same settings. Its record is kept in `results/ae/reruns/`, because
 `train_classifiers` chooses the autoencoder from all records in `results/ae/runs/`.
 
